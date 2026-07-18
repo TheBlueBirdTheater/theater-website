@@ -57,7 +57,15 @@ const visitInfoFields = {
   doorsOpenMinutesBefore: z.number().optional(),
   runTime: z.string().optional(),
   concessionsNote: z.string().optional(),
-  accessibilityNote: z.string().optional(),
+  accessibility: z
+    .object({
+      wheelchairSeating: z.boolean().optional(),
+      assistiveListening: z.boolean().optional(),
+      aslAvailable: z.boolean().optional(),
+      audioDescriptionAvailable: z.boolean().optional(),
+      note: z.string().optional(),
+    })
+    .optional(),
 };
 
 const shows = defineCollection({
@@ -74,6 +82,7 @@ const shows = defineCollection({
           date: dateString,
           time: timeString,
           label: z.string().optional(),
+          accessibilityTag: z.string().optional(),
         })
       ),
       venue: z.string(),
@@ -240,6 +249,7 @@ const events = defineCollection({
                 z.object({
                   time: timeString,
                   label: z.string().optional(),
+                  accessibilityTag: z.string().optional(),
                 })
               )
               .optional(),

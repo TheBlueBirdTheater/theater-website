@@ -18,6 +18,7 @@ import { getVenueContact } from '@data/venue';
 import { formatDate } from '@utils/dates';
 import { getShowStatus } from '@utils/shows';
 import { getNextShowing, type Showing } from '@utils/showings';
+import { formatAccessibilitySummary } from '@utils/accessibility';
 
 export async function getStaticPaths() {
   const shows = await getCollection('shows');
@@ -39,7 +40,12 @@ const performingGroup = data.performingGroup ?? OPTP_NAME;
 
 const venueAddress = `${data.venue}, ${contact.address.streetAddress}, ${contact.address.addressLocality}, ${contact.address.addressRegion} ${contact.address.postalCode}`;
 
-const showings: Showing[] = data.runDates.map((rd) => ({ date: rd.date, time: rd.time, label: rd.label }));
+const showings: Showing[] = data.runDates.map((rd) => ({
+  date: rd.date,
+  time: rd.time,
+  label: rd.label,
+  accessibilityTag: rd.accessibilityTag,
+}));
 const { next: nextShowing, isPast: allShowingsPast } = getNextShowing(showings);
 
 const parkingFaq = await getEntry('faqs', 'venue-parking');
@@ -106,7 +112,10 @@ const breadcrumbSchema = buildBreadcrumbSchema([
           value={data.runDates.length === 0
             ? 'TBA'
             : data.runDates
-                .map((rd) => (rd.label ? `${rd.label}: ${formatDate(rd.date)}` : formatDate(rd.date)))
+                .map((rd) => {
+                  const dateLabel = rd.label ? `${rd.label}: ${formatDate(rd.date)}` : formatDate(rd.date);
+                  return rd.accessibilityTag ? `${dateLabel} (${rd.accessibilityTag})` : dateLabel;
+                })
                 .join(' · ')}
         />
         <InfoRow label="Venue" value={data.venue} />
@@ -136,7 +145,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
           runTime={data.runTime}
           parkingAnswer={parkingFaq?.data.answer}
           locationAnswer={locationFaq?.data.answer}
-          accessibilityNote={data.accessibilityNote}
+          accessibilityNote={formatAccessibilitySummary(data.accessibility)}
           concessionsNote={data.concessionsNote}
           dressCode={data.dressCode}
         />

@@ -3,6 +3,8 @@ export interface Showing {
   /** HH:MM 24-hour. Undefined means the time for this date is still TBA. */
   time?: string;
   label?: string;
+  /** e.g. "ASL-Interpreted", "Sensory-Friendly" — an accommodation specific to this performance. */
+  accessibilityTag?: string;
 }
 
 export interface NextShowingResult {

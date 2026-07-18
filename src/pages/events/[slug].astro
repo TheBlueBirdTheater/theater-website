@@ -15,6 +15,7 @@ import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { getVenueContact, THEATRE_NAME } from '@data/venue';
 import { formatDate, formatEventDates } from '@utils/dates';
 import { getNextShowing, type Showing } from '@utils/showings';
+import { formatAccessibilitySummary } from '@utils/accessibility';
 
 export async function getStaticPaths() {
   const events = await getCollection('events');
@@ -37,7 +38,7 @@ const venueAddress = `${THEATRE_NAME}, ${contact.address.streetAddress}, ${conta
 
 const showings: Showing[] = data.showDates.flatMap((sd) =>
   sd.times && sd.times.length > 0
-    ? sd.times.map((t) => ({ date: sd.date, time: t.time, label: t.label }))
+    ? sd.times.map((t) => ({ date: sd.date, time: t.time, label: t.label, accessibilityTag: t.accessibilityTag }))
     : [{ date: sd.date }]
 );
 const { next: nextShowing, isPast: allShowingsPast } = getNextShowing(showings);
@@ -118,6 +119,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
                   {sd.times.map((t, i) => (
                     <>
                       {t.label ? `${t.label}: ${t.time}` : t.time}
+                      {t.accessibilityTag && ` (${t.accessibilityTag})`}
                       {i < sd.times!.length - 1 && ' & '}
                     </>
                   ))}
@@ -154,7 +156,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
           runTime={data.runTime}
           parkingAnswer={parkingFaq?.data.answer}
           locationAnswer={locationFaq?.data.answer}
-          accessibilityNote={data.accessibilityNote}
+          accessibilityNote={formatAccessibilitySummary(data.accessibility)}
           concessionsNote={data.concessionsNote}
           dressCode={data.dressCode}
         />

@@ -28,6 +28,7 @@ function formatShowingOption(showing: Showing): string {
   const dateLabel = optionFormatter.format(new Date(`${showing.date}T00:00:00`));
   const parts = [dateLabel, showing.time ? formatTime(showing.time) : 'Time TBA'];
   if (showing.label) parts.push(showing.label);
+  if (showing.accessibilityTag) parts.push(showing.accessibilityTag);
   return parts.join(' · ');
 }
 

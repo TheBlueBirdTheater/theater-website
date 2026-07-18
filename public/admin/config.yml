@@ -63,6 +63,13 @@ collections:
               required: false,
               hint: 'e.g. "Opening Night", "Matinee"',
             }
+          - {
+              label: Accessibility Tag,
+              name: accessibilityTag,
+              widget: string,
+              required: false,
+              hint: 'e.g. "ASL-Interpreted", "Sensory-Friendly" — leave blank if not applicable to this specific performance.',
+            }
       - { label: Venue, name: venue, widget: string }
       - { label: Ticket URL, name: ticketUrl, widget: string }
       - {
@@ -101,13 +108,46 @@ collections:
           required: false,
           hint: 'e.g. "Snacks and drinks available in the lobby" — leave blank if not applicable.',
         }
-      - {
-          label: Accessibility Note,
-          name: accessibilityNote,
-          widget: string,
-          required: false,
-          hint: 'e.g. "Wheelchair-accessible seating available" — leave blank if unknown.',
-        }
+      - label: Accessibility
+        name: accessibility
+        widget: object
+        required: false
+        fields:
+          - {
+              label: Wheelchair-Accessible Seating,
+              name: wheelchairSeating,
+              widget: boolean,
+              default: false,
+              required: false,
+            }
+          - {
+              label: Assistive Listening Devices,
+              name: assistiveListening,
+              widget: boolean,
+              default: false,
+              required: false,
+            }
+          - {
+              label: ASL Interpretation Available on Request,
+              name: aslAvailable,
+              widget: boolean,
+              default: false,
+              required: false,
+            }
+          - {
+              label: Audio Description Available on Request,
+              name: audioDescriptionAvailable,
+              widget: boolean,
+              default: false,
+              required: false,
+            }
+          - {
+              label: Additional Note,
+              name: note,
+              widget: string,
+              required: false,
+              hint: "Anything not covered above.",
+            }
       - {
           label: Performing Group,
           name: performingGroup,
@@ -295,6 +335,13 @@ collections:
                   required: false,
                   hint: 'e.g. "Matinee", "Evening"',
                 }
+              - {
+                  label: Accessibility Tag,
+                  name: accessibilityTag,
+                  widget: string,
+                  required: false,
+                  hint: 'e.g. "ASL-Interpreted", "Sensory-Friendly" — leave blank if not applicable to this specific showtime.',
+                }
       - {
           label: Host,
           name: host,
@@ -341,13 +388,46 @@ collections:
           required: false,
           hint: 'e.g. "Snacks and drinks available in the lobby" — leave blank if not applicable.',
         }
-      - {
-          label: Accessibility Note,
-          name: accessibilityNote,
-          widget: string,
-          required: false,
-          hint: 'e.g. "Wheelchair-accessible seating available" — leave blank if unknown.',
-        }
+      - label: Accessibility
+        name: accessibility
+        widget: object
+        required: false
+        fields:
+          - {
+              label: Wheelchair-Accessible Seating,
+              name: wheelchairSeating,
+              widget: boolean,
+              default: false,
+              required: false,
+            }
+          - {
+              label: Assistive Listening Devices,
+              name: assistiveListening,
+              widget: boolean,
+              default: false,
+              required: false,
+            }
+          - {
+              label: ASL Interpretation Available on Request,
+              name: aslAvailable,
+              widget: boolean,
+              default: false,
+              required: false,
+            }
+          - {
+              label: Audio Description Available on Request,
+              name: audioDescriptionAvailable,
+              widget: boolean,
+              default: false,
+              required: false,
+            }
+          - {
+              label: Additional Note,
+              name: note,
+              widget: string,
+              required: false,
+              hint: "Anything not covered above.",
+            }
 
   - name: gallery
     label: Gallery
