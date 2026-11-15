@@ -91,3 +91,20 @@ Note: `astro-webmcp` does **not** generate an `llms.txt` file — that's a separ
 convention ([llmstxt.org](https://llmstxt.org)) for summarizing a site for LLM chat clients. This
 site has its own `/llms.txt` route (`src/pages/llms.txt.ts`), built directly from content
 collections so it can't drift from the real page list and show/event schedule.
+
+## Ludus
+
+Ticketing, donations and the audition-interest form run on the OPTP Ludus account
+(`optp.ludus.com`, set in `src/data/ludus-subdomain.ts`). The `ludusFallbackUrl`,
+`ludusAuditionInterestFormUrl` and `donationPlatformUrl` content fields must point at that host —
+the build fails otherwise.
+
+- **Whitelist every production domain.** In Ludus, go to More → Embed Widget and add each domain
+  the site is served from (the custom domain and any `*.netlify.app` URL). The ticket widget and
+  the newsletter subscribe widget fail silently on a domain that isn't whitelisted.
+- **Keep the Embed Widget premium feature on.** Turning it off breaks both widgets.
+- **Google Analytics.** In Ludus, go to Settings → Advanced → Google Analytics and enter the same
+  GA4 property the site uses. Ludus then sends Viewed Event, Add To Cart and Purchase events.
+- **Website referral code.** For every new event, go to Events → More → Share → New Referral Code
+  and create a code named `website`. Sales made through it show as "Ref Code" in the Orders/Tickets
+  report. (Site links don't append the code yet — see the open items for the referral link format.)

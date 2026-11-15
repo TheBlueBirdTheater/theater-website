@@ -1,0 +1,35 @@
+---
+import { getEntry } from 'astro:content';
+import Button from '@components/Button.astro';
+import { formatDate } from '@utils/dates';
+import type { TicketState } from '@utils/shows';
+
+interface Props {
+  state: TicketState;
+  href: string;
+  onSaleDate?: string;
+  variant?: 'primary' | 'secondary' | 'ghost' | 'inverse';
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+  label?: string;
+}
+
+const { state, href, onSaleDate, variant = 'primary', size = 'md', class: className, label = 'Get Tickets' } =
+  Astro.props as Props;
+
+const { data: copy } = (await getEntry('siteCopy', 'siteCopy'))!;
+const onSaleText =
+  state === 'upcoming' && onSaleDate ? copy.ticketsOnSaleLabel.replace('{date}', formatDate(onSaleDate)) : '';
+---
+
+{state === 'onSale' && (
+  <Button href={href} variant={variant} size={size} class={className}>{label}</Button>
+)}
+{state === 'upcoming' && (
+  <span
+    class:list={['btn btn-disabled', size === 'lg' && 'btn-lg', size === 'sm' && 'btn-sm', className]}
+    aria-disabled="true"
+  >
+    {onSaleText}
+  </span>
+)}

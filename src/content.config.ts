@@ -1,6 +1,22 @@
 import { defineCollection, type SchemaContext } from 'astro:content';
 import { glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { LUDUS_SUBDOMAIN } from './data/ludus-subdomain';
+
+/**
+ * A URL that must live on OPTP's Ludus account (`https://<subdomain>.ludus.com/...`). Catches a
+ * CMS edit pasting a link from the wrong account (or a typo) at build time.
+ */
+const ludusUrl = z.string().refine(
+  (value) => {
+    try {
+      return new URL(value).hostname === `${LUDUS_SUBDOMAIN}.ludus.com`;
+    } catch {
+      return false;
+    }
+  },
+  { message: `Must be a URL on ${LUDUS_SUBDOMAIN}.ludus.com (the OPTP Ludus account).` }
+);
 
 /**
  * glob()'s default id generation runs filenames through github-slugger, which
@@ -171,8 +187,9 @@ const showSchema = ({ image }: SchemaContext) =>
       })
     ),
     venue: z.string(),
-    ticketUrl: z.string(),
     ticketPrice: z.string().optional(),
+    /** Optional: before this date, ticket buttons show "on sale" copy instead of linking out. */
+    ticketsOnSaleDate: dateString.optional(),
     /** Ludus show/event ID — scopes an inline LudusWidget to just this production instead of the whole account. */
     ludusShowId: z.string().optional(),
     ...visitInfoFields,
@@ -293,7 +310,7 @@ const history = defineCollection({
 const donate = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/donate' }),
   schema: rejectPlaceholders(z.object({
-    donationPlatformUrl: z.string(),
+    donationPlatformUrl: ludusUrl,
     pageTitle: z.string(),
     amountHelperText: z.string().optional(),
     nonprofitNote: z.string().optional(),
@@ -432,8 +449,9 @@ const eventSchema = ({ image }: SchemaContext) =>
      * uses the site default if there's no image either.
      */
     ogImage: z.string().optional(),
-    ticketUrl: z.string().optional(),
     ticketPrice: z.string().optional(),
+    /** Optional: before this date, ticket buttons show "on sale" copy instead of linking out. */
+    ticketsOnSaleDate: dateString.optional(),
     /** Ludus show/event ID — scopes an inline LudusWidget to just this production instead of the whole account. */
     ludusShowId: z.string().optional(),
     ...visitInfoFields,
@@ -568,7 +586,7 @@ const siteSettings = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/siteSettings', generateId: literalFilenameId }),
   schema: rejectPlaceholders(z.object({
     /** General Ludus ticketing portal (all events/sections) — linked directly from the Tickets page, not used as a per-show fallback (that's the site's own /tickets/ page instead). */
-    ludusFallbackUrl: z.string(),
+    ludusFallbackUrl: ludusUrl,
     /**
      * Ludus Direct Form for general audition interest (More -> Forms in the Ludus admin, shared
      * as a Direct Form so it isn't tied to a specific event) — captures sign-ups into the CRM
@@ -577,7 +595,7 @@ const siteSettings = defineCollection({
      * /auditions/sign-up-soon/ page. Left unset until that form actually exists in Ludus —
      * everything that reads it degrades to the existing mailto/placeholder behavior until then.
      */
-    ludusAuditionInterestFormUrl: z.string().optional(),
+    ludusAuditionInterestFormUrl: ludusUrl.optional(),
   })),
 });
 
@@ -594,6 +612,10 @@ const siteCopy = defineCollection({
     newsletterTitle: z.string(),
     newsletterDescription: z.string(),
     venueInfoStripTitle: z.string(),
+    /** Shown next to ticket prices — OPTP passes Ludus service fees on to patrons. */
+    ticketFeeNote: z.string(),
+    /** Replaces "Get Tickets" before a show's `ticketsOnSaleDate`. `{date}` is replaced with the formatted date. */
+    ticketsOnSaleLabel: z.string(),
     /** Social-share image for the Home page. Falls back to the site default when omitted. */
     ogImage: z.string().optional(),
   })),

@@ -8,15 +8,17 @@ import LudusWidget from '@components/LudusWidget.astro';
 import { buildEventSchema, buildBreadcrumbSchema, OPTP_NAME } from '@utils/schema';
 import { getCurrentShow } from '@utils/shows';
 import { getUpcomingWhatsOn } from '@utils/whatsOn';
-import { getVenueContact, getTicketUrl } from '@data/venue';
+import { getVenueContact, getTicketUrl, THEATRE_NAME } from '@data/venue';
+import { getTicketState } from '@utils/shows';
+import TicketButton from '@components/TicketButton.astro';
 import { formatDateRange, formatEventDates } from '@utils/dates';
 import { toVenueIsoString } from '@utils/showings';
 import { getEntry } from 'astro:content';
 
 const currentShow = await getCurrentShow();
-const firstRunDate = currentShow?.data.runDates[0];
 const contact = await getVenueContact();
 const { data: siteSettings } = (await getEntry('siteSettings', 'siteSettings'))!;
+const { data: siteCopy } = (await getEntry('siteCopy', 'siteCopy'))!;
 const currentShowTicketUrl = currentShow ? getTicketUrl(currentShow.data.ludusShowId) : undefined;
 
 // Every upcoming show/event, so this page never shows just one production while others are
@@ -25,19 +27,45 @@ const currentShowTicketUrl = currentShow ? getTicketUrl(currentShow.data.ludusSh
 const upcoming = await getUpcomingWhatsOn(20);
 const restOfUpcoming = upcoming.filter((item) => item.entry.id !== currentShow?.id);
 
-const eventSchema = currentShow && firstRunDate
-  ? buildEventSchema({
-      name: currentShow.data.title,
-      startDate: toVenueIsoString(firstRunDate) ?? firstRunDate.date,
-      url: `/shows/${currentShow.id}/`,
-      venueName: currentShow.data.venue,
+// One Event per upcoming show/event (first showing), same shape as the homepage's featured Event.
+const upcomingEventSchemas = upcoming.flatMap((item) => {
+  if (item.kind === 'show') {
+    const { data } = item.entry;
+    const first = data.runDates[0];
+    if (!first) return [];
+    return [
+      buildEventSchema({
+        name: data.title,
+        startDate: toVenueIsoString(first) ?? first.date,
+        url: `/shows/${item.entry.id}/`,
+        venueName: data.venue,
+        venueAddress: contact.address,
+        performerName: data.performingGroup ?? OPTP_NAME,
+        offerUrl: getTicketUrl(data.ludusShowId),
+        offerPrice: data.ticketPrice,
+        description: data.synopsis,
+      }),
+    ];
+  }
+  const { data } = item.entry;
+  const first = data.showDates[0];
+  if (!first) return [];
+  const firstTime = first.times?.[0];
+  return [
+    buildEventSchema({
+      name: data.title,
+      startDate: (firstTime ? toVenueIsoString({ date: first.date, time: firstTime.time }) : null) ?? first.date,
+      url: `/events/${item.entry.id}/`,
+      venueName: THEATRE_NAME,
       venueAddress: contact.address,
-      performerName: currentShow.data.performingGroup ?? OPTP_NAME,
-      offerUrl: currentShowTicketUrl,
-      offerPrice: currentShow.data.ticketPrice,
-      description: currentShow.data.synopsis,
-    })
-  : null;
+      performerName: data.host,
+      offerUrl: getTicketUrl(data.ludusShowId),
+      offerPrice: data.ticketPrice,
+      description: data.description,
+      imageUrl: data.image?.src,
+    }),
+  ];
+});
 
 const breadcrumbSchema = buildBreadcrumbSchema([
   { name: 'Home', url: '/' },
@@ -46,7 +74,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 ---
 
 <DefaultLayout title="Tickets" description="Buy tickets to upcoming OPTP productions and events at the Blue Bird Theatre in Orangeburg, SC.">
-  {eventSchema && <Schema schema={eventSchema} />}
+  {upcomingEventSchemas.length > 0 && <Schema schema={upcomingEventSchemas} />}
   <Schema schema={breadcrumbSchema} />
 
   <div class="mx-auto max-w-(--container-narrow) px-4 py-16">
@@ -61,8 +89,20 @@ const breadcrumbSchema = buildBreadcrumbSchema([
         </div>
         {/* Only a real Ludus link is worth a button here — currentShowTicketUrl falling back to
            "/tickets/" would just point back at the page the visitor is already on. */}
+        {currentShow.data.ticketPrice && (
+          <p class="font-body text-base-content/70 mt-4 text-sm">
+            {currentShow.data.ticketPrice} ({siteCopy.ticketFeeNote})
+          </p>
+        )}
         {currentShowTicketUrl && currentShowTicketUrl !== '/tickets/' && (
-          <Button href={currentShowTicketUrl} variant="primary" size="lg" class="mt-6">Buy Tickets</Button>
+          <TicketButton
+            state={getTicketState({ onSaleDate: currentShow.data.ticketsOnSaleDate, allShowingsPast: false })}
+            href={currentShowTicketUrl}
+            onSaleDate={currentShow.data.ticketsOnSaleDate}
+            size="lg"
+            label="Buy Tickets"
+            class="mt-6"
+          />
         )}
       </div>
     )}
@@ -80,14 +120,17 @@ const breadcrumbSchema = buildBreadcrumbSchema([
               item.kind === 'show' ? formatDateRange(item.entry.data.runDates) : formatEventDates(item.entry.data.showDates);
             const ticketUrl = getTicketUrl(item.entry.data.ludusShowId);
             const ticketPrice = item.entry.data.ticketPrice;
+            const onSaleDate = item.entry.data.ticketsOnSaleDate;
+            // `upcoming` never includes past items, so only the on-sale date matters here.
+            const ticketState = getTicketState({ onSaleDate, allShowingsPast: false });
             return (
               <li class="flex flex-wrap items-center justify-between gap-3 p-5">
                 <div>
                   <a href={href} class="font-heading text-base-content text-lg font-semibold hover:underline">{title}</a>
-                  <p class="font-body text-base-content/70 mt-1 text-sm">{dateLabel}{ticketPrice ? ` — ${ticketPrice}` : ''}</p>
+                  <p class="font-body text-base-content/70 mt-1 text-sm">{dateLabel}{ticketPrice ? ` — ${ticketPrice} (${siteCopy.ticketFeeNote})` : ''}</p>
                 </div>
                 {ticketUrl !== '/tickets/' ? (
-                  <Button href={ticketUrl} variant="secondary">Get Tickets</Button>
+                  <TicketButton state={ticketState} href={ticketUrl} onSaleDate={onSaleDate} variant="secondary" />
                 ) : (
                   <a href={href} class="font-body text-base-content/70 text-sm font-medium">More details →</a>
                 )}

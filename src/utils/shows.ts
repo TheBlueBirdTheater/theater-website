@@ -46,6 +46,24 @@ export function getEventStatus(
   );
 }
 
+export type TicketState = 'onSale' | 'upcoming' | 'past';
+
+/**
+ * Whether a "Get Tickets" button should link out, show an "on sale {date}" label, or be hidden
+ * because the last showing has passed. Evaluated at build time, like getShowStatus.
+ */
+export function getTicketState(
+  opts: { onSaleDate?: string; allShowingsPast: boolean },
+  today: Date = new Date()
+): TicketState {
+  if (opts.allShowingsPast) return 'past';
+  if (opts.onSaleDate) {
+    const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    if (todayMidnight < parseDate(opts.onSaleDate)) return 'upcoming';
+  }
+  return 'onSale';
+}
+
 export async function getCurrentShow() {
   const currentSeason = getCurrentSeason();
   const shows = (await getCollection('shows')).filter((show) => show.data.season === currentSeason);

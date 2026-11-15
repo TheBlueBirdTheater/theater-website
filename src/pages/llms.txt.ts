@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getEntry } from 'astro:content';
 import { getWhatsOnGroups } from '@utils/whatsOn';
-import { SITE_URL, OPTP_NAME, THEATRE_NAME } from '@data/venue';
+import { SITE_URL, OPTP_NAME, THEATRE_NAME, getVenueContact } from '@data/venue';
 
 /**
  * llms.txt (https://llmstxt.org) — a plain-text index for LLM clients, separate from and not
@@ -45,12 +45,23 @@ export const GET: APIRoute = async () => {
     link('Gallery', '/gallery/', 'Photos from past productions and events.'),
   ];
 
+  const { data: siteSettings } = (await getEntry('siteSettings', 'siteSettings'))!;
+  const contact = await getVenueContact();
+  const ticketLines = [
+    `- Buy online: ${url('/tickets/')} — each show and event links to secure checkout on Ludus. Prices are plus Ludus service fees.`,
+    `- Full ticketing portal: ${siteSettings.ludusFallbackUrl}`,
+    `- Box office: ${contact.phone} or ${contact.email}`,
+  ];
+
   const body = `# ${THEATRE_NAME} / ${OPTP_NAME}
 
 > ${history.intro}
 
 ## Now Playing & Upcoming
 ${showLines.length > 0 ? showLines.join('\n') : '- Nothing currently scheduled — check back soon.'}
+
+## Tickets
+${ticketLines.join('\n')}
 
 ## Pages
 ${pageLines.join('\n')}

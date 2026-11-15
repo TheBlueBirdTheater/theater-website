@@ -3,7 +3,7 @@ import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
 import Breadcrumb from '@components/Breadcrumb.astro';
 import { Image } from 'astro:assets';
-import Button from '@components/Button.astro';
+import TicketButton from '@components/TicketButton.astro';
 import ImagePlaceholder from '@components/ImagePlaceholder.astro';
 import ShareButton from '@components/ShareButton.astro';
 import InfoRow from '@components/InfoRow.astro';
@@ -23,6 +23,7 @@ import { getNextShowing, toVenueIsoString, type Showing } from '@utils/showings'
 import { formatAccessibilitySummary } from '@utils/accessibility';
 import { isBuildableSeason } from '@utils/seasons';
 import { truncate } from '@utils/text';
+import { getTicketState } from '@utils/shows';
 
 export async function getStaticPaths() {
   const events = await getCollection('events', ({ data }) => !data.draft);
@@ -54,6 +55,8 @@ const showings: Showing[] = data.showDates.flatMap((sd) =>
     : [{ date: sd.date }]
 );
 const { next: nextShowing, isPast: allShowingsPast } = getNextShowing(showings);
+const ticketState = getTicketState({ onSaleDate: data.ticketsOnSaleDate, allShowingsPast });
+const { data: siteCopy } = (await getEntry('siteCopy', 'siteCopy'))!;
 
 const parkingFaq = await getEntry('faqs', 'venue-parking');
 const locationFaq = await getEntry('faqs', 'venue-location');
@@ -151,9 +154,13 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
       </div>
 
       <div class="mt-7">
-        {data.ticketPrice && <p class="font-body text-base-content/70 mb-3 text-sm">{data.ticketPrice}</p>}
+        {data.ticketPrice && ticketState !== 'past' && (
+          <p class="font-body text-base-content/70 mb-3 text-sm">
+            {data.ticketPrice} <span class="text-base-content/60">({siteCopy.ticketFeeNote})</span>
+          </p>
+        )}
         <div class="flex flex-wrap items-center gap-3">
-          <Button href={ticketUrl} variant="primary" size="lg">Get Tickets</Button>
+          <TicketButton state={ticketState} href={ticketUrl} onSaleDate={data.ticketsOnSaleDate} size="lg" />
           <AddToCalendar
             title={data.title}
             address={venueAddress}

@@ -50,8 +50,11 @@ placeholder" section — that's the one place this list is kept up to date, rath
 ## Ticket links (Ludus)
 
 Show and event ticket links point to [Ludus](https://www.ludus.com), a third-party ticketing/
-box-office platform. A show or event can carry its own `ludusShowId` field for a direct link to
-its Ludus page; without one, visitors land on the site's own `/tickets/` page instead, which in
+box-office platform. `ludusShowId` is the only ticket-link field on a show or event: it gives a direct link to
+its Ludus page (there is no separate ticket URL). Set the optional `ticketsOnSaleDate` to show a
+"Tickets on sale {date}" label instead of the button until that date; the button is hidden
+automatically once the last showing has passed. Prices render with the "plus Ludus service fees"
+note from Site-Wide Copy. Without a `ludusShowId`, visitors land on the site's own `/tickets/` page instead, which in
 turn reads a general Ludus link from the `siteSettings` collection — so a show never ends up with
 a dead ticket link just because it doesn't have its own Ludus ID yet. For how Ludus itself works
 (not this project's specific integration, but the platform's own features and workflows), see

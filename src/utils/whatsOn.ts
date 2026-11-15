@@ -2,6 +2,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 import { getCurrentSeason } from '@utils/seasons';
 import { getNextShowing, toUtcInstant, type Showing } from '@utils/showings';
 import { getTicketUrl } from '@data/venue';
+import { getTicketState } from '@utils/shows';
 
 export type WhatsOnItem =
   | { kind: 'show'; entry: CollectionEntry<'shows'> }
@@ -111,7 +112,10 @@ export async function getNextShowingSiteWide(season: string = getCurrentSeason()
       showTitle: show.data.title,
       showHref: `/shows/${show.id}/`,
       kind: 'show',
-      ticketUrl: getTicketUrl(show.data.ludusShowId),
+      // No button before the on-sale date (the banner has no room for an "on sale" label).
+      ticketUrl: getTicketState({ onSaleDate: show.data.ticketsOnSaleDate, allShowingsPast: false }) === 'onSale'
+        ? getTicketUrl(show.data.ludusShowId)
+        : undefined,
       ticketPrice: show.data.ticketPrice,
     };
   }
@@ -134,7 +138,9 @@ export async function getNextShowingSiteWide(season: string = getCurrentSeason()
       showTitle: event.data.title,
       showHref: `/events/${event.id}/`,
       kind: 'event',
-      ticketUrl: getTicketUrl(event.data.ludusShowId),
+      ticketUrl: getTicketState({ onSaleDate: event.data.ticketsOnSaleDate, allShowingsPast: false }) === 'onSale'
+        ? getTicketUrl(event.data.ludusShowId)
+        : undefined,
       ticketPrice: event.data.ticketPrice,
     };
   }

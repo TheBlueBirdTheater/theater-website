@@ -1,14 +1,14 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { getEntry, type CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import Badge from '@components/Badge.astro';
-import Button from '@components/Button.astro';
 import Icon from '@components/Icon.astro';
 import ImagePlaceholder from '@components/ImagePlaceholder.astro';
 import { JR_OPTP_NAME, getTicketUrl } from '@data/venue';
 import { formatDateRange } from '@utils/dates';
-import { getShowStatus } from '@utils/shows';
+import { getShowStatus, getTicketState } from '@utils/shows';
+import TicketButton from '@components/TicketButton.astro';
 
 interface Props {
   show: CollectionEntry<'shows'> | CollectionEntry<'archivedShows'>;
@@ -32,6 +32,11 @@ const expandId = `show-expand-${show.collection}-${show.id}`;
 const status = getShowStatus(show as CollectionEntry<'shows'>);
 const showBadge = !(status === 'upcoming' && hideUpcomingBadge);
 const ticketUrl = getTicketUrl(data.ludusShowId);
+// Archived shows have no ticketsOnSaleDate field.
+const onSaleDate = 'ticketsOnSaleDate' in data ? data.ticketsOnSaleDate : undefined;
+const ticketPrice = 'ticketPrice' in data ? data.ticketPrice : undefined;
+const ticketState = getTicketState({ onSaleDate, allShowingsPast: status === 'past' });
+const { data: copy } = (await getEntry('siteCopy', 'siteCopy'))!;
 
 const cardClasses = [
   'bg-base-100 flex flex-col overflow-hidden rounded-lg border shadow-card',
@@ -92,8 +97,13 @@ const badgeClasses = [
       <div class="show-expand" id={expandId}>
         <div class="pt-4">
           <p class="font-body text-base-content/80 text-sm">{data.synopsis}</p>
+          {!archived && ticketPrice && ticketState !== 'past' && (
+            <p class="font-body text-base-content/70 mt-3 text-xs">
+              {ticketPrice} ({copy.ticketFeeNote})
+            </p>
+          )}
           {!archived && (
-            <Button href={ticketUrl} variant="secondary" size="sm" class="mt-4">Get Tickets</Button>
+            <TicketButton state={ticketState} href={ticketUrl} onSaleDate={onSaleDate} variant="secondary" size="sm" class="mt-4" />
           )}
         </div>
       </div>

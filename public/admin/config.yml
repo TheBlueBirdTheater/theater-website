@@ -45,6 +45,18 @@ collections:
               widget: string,
               hint: 'Appended after "© 1981–{year} Orangeburg Part-Time Players, " in the footer.',
             }
+          - {
+              label: Ticket Fee Note,
+              name: ticketFeeNote,
+              widget: string,
+              hint: 'Shown next to ticket prices, e.g. "plus Ludus service fees". Fees are passed on to patrons at checkout.',
+            }
+          - {
+              label: Tickets On Sale Label,
+              name: ticketsOnSaleLabel,
+              widget: string,
+              hint: 'Shown instead of "Get Tickets" before a show''s on-sale date. Use {date} where the date should appear.',
+            }
           - { label: Newsletter Eyebrow, name: newsletterEyebrow, widget: string }
           - { label: Newsletter Title, name: newsletterTitle, widget: string }
           - { label: Newsletter Description, name: newsletterDescription, widget: text }
@@ -153,7 +165,14 @@ collections:
               hint: 'e.g. "ASL-Interpreted", "Sensory-Friendly" — leave blank if not applicable to this specific performance.',
             }
       - { label: Venue, name: venue, widget: string }
-      - { label: Ticket URL, name: ticketUrl, widget: string }
+      - {
+          label: Tickets On Sale Date,
+          name: ticketsOnSaleDate,
+          widget: string,
+          required: false,
+          pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Format: YYYY-MM-DD, e.g. 2026-12-10"],
+          hint: 'Leave blank if tickets are already on sale. Before this date, the Get Tickets button is replaced with a "Tickets on sale ..." label.',
+        }
       - {
           label: Ticket Price,
           name: ticketPrice,
@@ -448,7 +467,14 @@ collections:
           required: false,
           hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) — NOT the event image above, which is usually the wrong aspect ratio. Leave blank to use the site's generic default share image.",
         }
-      - { label: Ticket/Info URL, name: ticketUrl, widget: string, required: false }
+      - {
+          label: Tickets On Sale Date,
+          name: ticketsOnSaleDate,
+          widget: string,
+          required: false,
+          pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Format: YYYY-MM-DD, e.g. 2026-12-10"],
+          hint: 'Leave blank if tickets are already on sale. Before this date, the Get Tickets button is replaced with a "Tickets on sale ..." label.',
+        }
       - {
           label: Ticket Price,
           name: ticketPrice,

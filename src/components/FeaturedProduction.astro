@@ -6,7 +6,9 @@ import Button from '@components/Button.astro';
 import ImagePlaceholder from '@components/ImagePlaceholder.astro';
 import { getTicketUrl } from '@data/venue';
 import { formatDateRange, formatEventDates } from '@utils/dates';
-import { getShowStatus, getEventStatus } from '@utils/shows';
+import { getShowStatus, getEventStatus, getTicketState } from '@utils/shows';
+import TicketButton from '@components/TicketButton.astro';
+import { getEntry } from 'astro:content';
 
 interface Props {
   item: WhatsOnItem;
@@ -28,6 +30,7 @@ const view =
         presenter: item.entry.data.performingGroup ?? 'Orangeburg Part-Time Players',
         ticketUrl: getTicketUrl(item.entry.data.ludusShowId),
         ticketPrice: item.entry.data.ticketPrice,
+        onSaleDate: item.entry.data.ticketsOnSaleDate,
       }
     : {
         title: item.entry.data.title,
@@ -41,7 +44,12 @@ const view =
         presenter: item.entry.data.host,
         ticketUrl: getTicketUrl(item.entry.data.ludusShowId),
         ticketPrice: item.entry.data.ticketPrice,
+        onSaleDate: item.entry.data.ticketsOnSaleDate,
       };
+
+// Featured items are never past (getUpcomingWhatsOn filters them out).
+const ticketState = getTicketState({ onSaleDate: view.onSaleDate, allShowingsPast: view.status === 'past' });
+const { data: copy } = (await getEntry('siteCopy', 'siteCopy'))!;
 ---
 
 <section class="mx-auto max-w-(--container-max) px-4 py-14 md:py-16" data-reveal>
@@ -71,10 +79,12 @@ const view =
         {view.dateLabel}
         {view.presenter && ` · Presented by ${view.presenter}`}
       </p>
-      {view.ticketPrice && <p class="font-body text-base-content/70 mt-1 text-sm">{view.ticketPrice}</p>}
+      {view.ticketPrice && (
+        <p class="font-body text-base-content/70 mt-1 text-sm">{view.ticketPrice} ({copy.ticketFeeNote})</p>
+      )}
       <div class="mt-7 flex flex-wrap gap-3">
         {view.ticketUrl && (
-          <Button href={view.ticketUrl} variant="primary" size="lg">Get Tickets</Button>
+          <TicketButton state={ticketState} href={view.ticketUrl} onSaleDate={view.onSaleDate} variant="primary" size="lg" />
         )}
         <Button href={view.href} variant={view.ticketUrl ? 'secondary' : 'primary'} size="lg">Learn More</Button>
       </div>

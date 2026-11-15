@@ -4,7 +4,6 @@ import Schema from '@components/Schema.astro';
 import Breadcrumb from '@components/Breadcrumb.astro';
 import { Image } from 'astro:assets';
 import Badge from '@components/Badge.astro';
-import Button from '@components/Button.astro';
 import ImagePlaceholder from '@components/ImagePlaceholder.astro';
 import ShareButton from '@components/ShareButton.astro';
 import InfoRow from '@components/InfoRow.astro';
@@ -19,7 +18,8 @@ import { buildEventSchema, buildBreadcrumbSchema, OPTP_NAME } from '@utils/schem
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { getVenueContact, getTicketUrl } from '@data/venue';
 import { formatDate, formatTime } from '@utils/dates';
-import { getShowStatus } from '@utils/shows';
+import { getShowStatus, getTicketState } from '@utils/shows';
+import TicketButton from '@components/TicketButton.astro';
 import { getNextShowing, toVenueIsoString, type Showing } from '@utils/showings';
 import { formatAccessibilitySummary } from '@utils/accessibility';
 import { isAuditionActive } from '@utils/auditions';
@@ -58,6 +58,8 @@ const showings: Showing[] = data.runDates.map((rd) => ({
   accessibilityTag: rd.accessibilityTag,
 }));
 const { next: nextShowing, isPast: allShowingsPast } = getNextShowing(showings);
+const ticketState = getTicketState({ onSaleDate: data.ticketsOnSaleDate, allShowingsPast });
+const { data: siteCopy } = (await getEntry('siteCopy', 'siteCopy'))!;
 
 const parkingFaq = await getEntry('faqs', 'venue-parking');
 const locationFaq = await getEntry('faqs', 'venue-location');
@@ -149,8 +151,13 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
         <VenueMap address={venueAddress} lat={contact.mapLat} lng={contact.mapLng} />
       </div>
 
-      <div class="mt-7 flex flex-wrap items-center gap-3">
-        <Button href={ticketUrl} variant="primary" size="lg">Get Tickets</Button>
+      {data.ticketPrice && ticketState !== 'past' && (
+        <p class="font-body text-base-content/70 mt-7 text-sm">
+          {data.ticketPrice} <span class="text-base-content/60">({siteCopy.ticketFeeNote})</span>
+        </p>
+      )}
+      <div class:list={['flex flex-wrap items-center gap-3', data.ticketPrice && ticketState !== 'past' ? 'mt-3' : 'mt-7']}>
+        <TicketButton state={ticketState} href={ticketUrl} onSaleDate={data.ticketsOnSaleDate} size="lg" />
         <AddToCalendar
           title={data.title}
           address={venueAddress}

@@ -10,7 +10,8 @@ export const OPTP_NAME = 'Orangeburg Part-Time Players';
 export const JR_OPTP_NAME = 'Junior Orangeburg Part-Time Players';
 export const THEATRE_NAME = 'Blue Bird Theatre';
 // OPTP's Ludus ticketing account subdomain (https://optp.ludus.com) — used by LudusWidget.astro.
-export const LUDUS_SUBDOMAIN = 'optp';
+export { LUDUS_SUBDOMAIN } from './ludus-subdomain';
+import { LUDUS_SUBDOMAIN } from './ludus-subdomain';
 
 export interface VenueContact {
   phone: string;
