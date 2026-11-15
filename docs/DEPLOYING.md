@@ -86,3 +86,8 @@ Netlify — `BaseLayout.astro` only emits the origin-trial `<meta>` tag when tha
 this is skipped for now while the production domain (see above) is still unconfirmed. Once a real
 domain is live, register a token for it and add the env var; tokens are origin-bound and expire
 every 6-12 weeks, so plan to renew it.
+
+Note: `astro-webmcp` does **not** generate an `llms.txt` file — that's a separate, unrelated
+convention ([llmstxt.org](https://llmstxt.org)) for summarizing a site for LLM chat clients. This
+site has its own `/llms.txt` route (`src/pages/llms.txt.ts`), built directly from content
+collections so it can't drift from the real page list and show/event schedule.
