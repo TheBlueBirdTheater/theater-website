@@ -1,6 +1,14 @@
-# base_url is the live Netlify site (see netlify/functions/auth.ts + netlify/functions/callback.ts
-# for the OAuth proxy this points at). If this ever moves to a custom domain, update base_url here
-# and the GitHub OAuth App's callback URL to match, or login will fail.
+# Decap CMS configuration for the Blue Bird Theatre site (Decap 3.19.0, pinned in
+# src/pages/admin.html). Editor-facing wording here is written for theatre volunteers, not
+# developers; see docs/cms/EDITOR_GUIDE.md and docs/cms/CMS_AUDIT.md before changing it.
+#
+# Field `name:` values must match src/content.config.ts exactly; labels and hints can change
+# freely. Renaming a collection `name` orphans open Workflow drafts (branches
+# cms/<collection>/<entry>) — publish or delete them first.
+
+# base_url is the live Netlify site (see netlify/functions/auth.mts + callback.mts for the OAuth
+# proxy this points at). If this ever moves to a custom domain, update base_url here and the
+# GitHub OAuth App's callback URL to match, or login will fail.
 backend:
   name: github
   repo: TheBlueBirdTheater/theater-website
@@ -33,572 +41,299 @@ slug:
   sanitize_replacement: "-"
 
 # Sidebar order is editor-task-first: the things that change most (Shows, Events) at the top,
-# then one "Pages" list holding every page's text (ordered like the site menu), then the
-# repeatable lists (FAQs, photos, people, testimonials, donate cards), then site-wide Settings.
-# Decap has no sidebar headings, so grouping is done with `files` collections, which can point
-# at YAML anywhere under src/content/ without moving it. Renaming a collection `name` orphans
-# open editorial-workflow drafts (branches cms/<collection>/<entry>) — publish or delete them first.
-# See docs/cms/CMS_AUDIT.md.
+# then one "Pages" list holding every page's text, then the repeatable lists (FAQs, photos,
+# people, testimonials, donate cards), then site-wide Settings. Decap has no sidebar headings,
+# so grouping uses `files` collections, which can point at YAML anywhere under src/content/.
+#
+# `editor: { preview: false }` everywhere: the preview pane shows unstyled raw values for
+# YAML data, which doesn't resemble the real page and confuses editors.
 collections:
   - name: shows
     label: "Shows"
     label_singular: "Show"
+    description: "OPTP and Junior OPTP productions. Each show gets its own page and appears on the Home, Shows and Tickets pages. Shows move to the archive automatically two seasons later."
     folder: src/content/shows
     create: true
-    slug: "{{slug}}"
+    slug: "{{title}}"
     extension: yaml
     format: yaml
     media_folder: /src/assets/images/shows
     public_folder: ../../assets/images/shows
+    editor: { preview: false }
+    summary: "{{title}} — {{season}} season"
+    sortable_fields: [title, season]
+    view_groups:
+      - { label: Season, field: season }
     fields:
-      - { label: Title, name: title, widget: string }
-      - { label: Subtitle, name: subtitle, widget: string, required: false }
-      - { label: Synopsis, name: synopsis, widget: text }
-      - {
-          label: Meta Description,
-          name: metaDescription,
-          widget: string,
-          required: false,
-          pattern: ["^.{0,160}$", "Keep it under 160 characters"],
-          hint: "Short description for search results and social shares (~155 characters). Leave blank to auto-generate one from the Synopsis.",
-        }
-      - { label: Poster Image, name: posterImage, widget: image, required: false, hint: "Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other show posters. (The Media tab at the top of the CMS only lists social share images; it can't show these.)" }
-      - { label: Poster Alt Text, name: posterAlt, widget: string }
-      - { label: Artwork Credit, name: artworkCredit, widget: string, required: false, hint: "Licensor credit shown under the poster (e.g. the MTI artwork credit line)." }
-      - {
-          label: Social Share Image (OG Image),
-          name: ogImage,
-          widget: image,
-          media_folder: /public/images/og,
-          public_folder: /images/og,
-          required: false,
-          hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) — NOT the poster, which is usually the wrong aspect ratio. Leave blank to use the site's generic default share image.",
-        }
-      - {
-          label: Season (Year),
-          name: season,
-          widget: string,
-          pattern: ["^\\d{4}$", "Format: 4-digit year, e.g. 2026"],
-          hint: "Which season's program this belongs to — not necessarily the calendar year of its dates (an event just after New Year's can still belong to the prior season). To announce something for next season ahead of time, tag it with next year's number here; it'll get its own page and show under “Coming Next Season” immediately. Entries get archived automatically two seasons after this one.",
-        }
-      - label: Run Dates
+      # --- Basics ---
+      - label: Show Title
+        name: title
+        widget: string
+        hint: "The title as it appears on the poster. The page web address is made from this when the show is first saved, and doesn't change if you edit the title later."
+      - { label: Subtitle, name: subtitle, widget: string, required: false, hint: "Optional. A short line under the title, e.g. 'A Musical Comedy'." }
+      - label: Season
+        name: season
+        widget: string
+        pattern: ["^\\d{4}$", "Enter a 4-digit year, e.g. 2026"]
+        hint: "The year of the OPTP season this show belongs to (usually the year it opens). To announce a show for next season early, enter next year — it will appear under “Coming Next Season”."
+      - label: Performed By
+        name: performingGroup
+        widget: string
+        required: false
+        hint: "Leave empty for an Orangeburg Part-Time Players production. For the youth program, enter exactly: Junior Orangeburg Part-Time Players. For a visiting group, enter their name (the show is then labelled a guest production)."
+      - { label: Synopsis, name: synopsis, widget: text, hint: "What the show is about. Shown on the show's page." }
+      - { label: Director, name: director, widget: string, required: false, hint: "Optional. Shown near the title. Leave empty until confirmed." }
+      # --- Poster ---
+      - label: Poster
+        name: posterImage
+        widget: image
+        required: false
+        hint: "Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other show posters. (The Media tab at the top of the CMS only lists social share images; it can't show these.)"
+      - label: Poster Description (for screen readers)
+        name: posterAlt
+        widget: string
+        hint: "Describe what the poster shows for people who can't see it, e.g. 'Poster for Steel Magnolias showing six women in a beauty salon'. Don't start with 'image of'."
+      - { label: Artwork Credit, name: artworkCredit, widget: string, required: false, hint: "Optional. Shown under the poster. Use the exact credit line the licensing company (e.g. MTI) requires." }
+      # --- Dates & tickets ---
+      - label: Performances
         name: runDates
         widget: list
-        hint: "Leave the whole list empty if no dates are set yet (TBA)."
+        required: false
+        summary: "{{fields.date}} {{fields.time}} {{fields.label}}"
+        hint: "One entry per performance. Leave the list empty if dates aren't announced yet — the site shows 'Dates to be announced'."
         fields:
-          - {
-              label: Date,
-              name: date,
-              widget: string,
-              pattern:
-                ["^\\d{4}-\\d{2}-\\d{2}$", "Format: YYYY-MM-DD, e.g. 2026-12-10"],
-              hint: "Format: YYYY-MM-DD, e.g. 2026-12-10",
-            }
-          - {
-              label: Time,
-              name: time,
-              widget: string,
-              required: false,
-              pattern: ["^\\d{2}:\\d{2}$", "Format: HH:mm (24-hour), e.g. 19:30"],
-              hint: "Format: HH:mm (24-hour), e.g. 19:30. Leave blank if the time isn't set yet (TBA).",
-            }
-          - {
-              label: Label,
-              name: label,
-              widget: string,
-              required: false,
-              hint: 'e.g. "Opening Night", "Matinee"',
-            }
-          - {
-              label: Accessibility Tag,
-              name: accessibilityTag,
-              widget: string,
-              required: false,
-              hint: 'e.g. "ASL-Interpreted", "Sensory-Friendly" — leave blank if not applicable to this specific performance.',
-            }
-      - { label: Venue, name: venue, widget: string }
-      - {
-          label: Tickets On Sale Date,
-          name: ticketsOnSaleDate,
-          widget: string,
-          required: false,
-          pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Format: YYYY-MM-DD, e.g. 2026-12-10"],
-          hint: 'Leave blank if tickets are already on sale. Before this date, the Get Tickets button is replaced with a "Tickets on sale ..." label.',
-        }
-      - {
-          label: Ticket Price,
-          name: ticketPrice,
-          widget: string,
-          required: false,
-          hint: 'e.g. "$15" — leave blank if free or not yet set. Shown in ticket search results.',
-        }
-      - {
-          label: Ludus Show ID,
-          name: ludusShowId,
-          widget: string,
-          required: false,
-          pattern: ['^\d+$', 'Digits only (from the Ludus public share link)'],
-          hint: "Scopes an inline Ludus ticket widget to just this production. Leave blank to skip the inline widget for this show.",
-        }
-      - {
-          label: Dress Code,
-          name: dressCode,
-          widget: string,
-          required: false,
-          hint: 'e.g. "Cocktail attire" — leave blank if there is no dress code.',
-        }
-      - {
-          label: Doors Open (minutes before showtime),
-          name: doorsOpenMinutesBefore,
-          widget: number,
-          value_type: int,
-          required: false,
-          hint: 'e.g. "30" — leave blank if unknown.',
-        }
-      - {
-          label: Run Time,
-          name: runTime,
-          widget: string,
-          required: false,
-          hint: 'e.g. "2 hours, incl. one 15-minute intermission" — leave blank if unknown.',
-        }
-      - {
-          label: Concessions Note,
-          name: concessionsNote,
-          widget: string,
-          required: false,
-          hint: 'e.g. "Snacks and drinks available in the lobby" — leave blank if not applicable.',
-        }
+          - { label: Date, name: date, widget: string, pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Use YYYY-MM-DD, e.g. 2026-12-10"], hint: "Year-month-day, e.g. 2026-12-10" }
+          - { label: Start Time, name: time, widget: string, required: false, pattern: ["^\\d{2}:\\d{2}$", "Use 24-hour HH:mm, e.g. 19:30"], hint: "24-hour time, e.g. 19:30 for 7:30 PM. Leave empty if not set yet." }
+          - { label: Performance Label, name: label, widget: string, required: false, hint: "Optional, e.g. 'Opening Night' or 'Matinee'." }
+          - { label: Accessibility Note for This Performance, name: accessibilityTag, widget: string, required: false, hint: "Optional, e.g. 'ASL-Interpreted' or 'Sensory-Friendly'. Only for this one performance." }
+      - { label: Venue, name: venue, widget: string, default: "Blue Bird Theatre", hint: "Where the show is performed." }
+      - label: Tickets Go On Sale
+        name: ticketsOnSaleDate
+        widget: string
+        required: false
+        pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Use YYYY-MM-DD, e.g. 2026-12-10"]
+        hint: "Leave empty if tickets are already on sale. Before this date the Get Tickets button is replaced by 'Tickets on sale …'."
+      - { label: Ticket Price, name: ticketPrice, widget: string, required: false, hint: "Optional, e.g. '$20 adults, $15 students'. Leave empty if free or not set. The fee note (plus Ludus service fees) is added automatically." }
+      - label: Ludus Show Number
+        name: ludusShowId
+        widget: string
+        required: false
+        pattern: ["^\\d+$", "Numbers only — copy the number from the end of the show's Ludus link"]
+        hint: "Optional. The number at the end of this show's public Ludus link (optp.ludus.com/12345 → 12345). When set, Get Tickets goes straight to this show on Ludus; when empty, it goes to the site's Tickets page."
+      # --- Know before you go ---
+      - { label: Run Time, name: runTime, widget: string, required: false, hint: "Optional, e.g. '2 hours, including one 15-minute intermission'." }
+      - { label: Doors Open (minutes before showtime), name: doorsOpenMinutesBefore, widget: number, value_type: int, min: 0, max: 180, required: false, hint: "Optional, e.g. 30." }
+      - { label: Dress Code, name: dressCode, widget: string, required: false, hint: "Optional. Leave empty if there is none." }
+      - { label: Concessions, name: concessionsNote, widget: string, required: false, hint: "Optional, e.g. 'Snacks and drinks available in the lobby'." }
       - label: Accessibility
         name: accessibility
         widget: object
         required: false
+        collapsed: true
+        hint: "Tick only what is actually available for this show."
         fields:
-          - {
-              label: Wheelchair-Accessible Seating,
-              name: wheelchairSeating,
-              widget: boolean,
-              default: false,
-              required: false,
-            }
-          - {
-              label: Assistive Listening Devices,
-              name: assistiveListening,
-              widget: boolean,
-              default: false,
-              required: false,
-            }
-          - {
-              label: ASL Interpretation Available on Request,
-              name: aslAvailable,
-              widget: boolean,
-              default: false,
-              required: false,
-            }
-          - {
-              label: Audio Description Available on Request,
-              name: audioDescriptionAvailable,
-              widget: boolean,
-              default: false,
-              required: false,
-            }
-          - {
-              label: Additional Note,
-              name: note,
-              widget: string,
-              required: false,
-              hint: "Anything not covered above.",
-            }
-      - label: Auditions
-        name: auditions
-        widget: object
-        required: false
-        hint: "Only fill this in if this specific show has its own audition dates. General audition info always shows on the Auditions page separately."
-        fields:
-          - label: Audition Dates
-            name: auditionDates
-            widget: list
-            required: false
-            hint: "Leave empty if audition dates haven't been announced yet (TBA) — the Auditions page will show 'To be announced' until this is filled in."
-            fields:
-              - {
-                  label: Date,
-                  name: date,
-                  widget: string,
-                  pattern:
-                    [
-                      "^\\d{4}-\\d{2}-\\d{2}$",
-                      "Format: YYYY-MM-DD, e.g. 2026-12-10",
-                    ],
-                  hint: "Format: YYYY-MM-DD, e.g. 2026-12-10",
-                }
-              - {
-                  label: Time,
-                  name: time,
-                  widget: string,
-                  pattern:
-                    ["^\\d{2}:\\d{2}$", "Format: HH:mm (24-hour), e.g. 19:30"],
-                  hint: "Format: HH:mm (24-hour), e.g. 19:30",
-                }
-              - {
-                  label: Location,
-                  name: location,
-                  widget: string,
-                  required: false,
-                }
-          - {
-              label: Callback Date,
-              name: callbackDate,
-              widget: string,
-              required: false,
-              pattern:
-                [
-                  "^\\d{4}-\\d{2}-\\d{2}$",
-                  "Format: YYYY-MM-DD, e.g. 2026-12-10",
-                ],
-              hint: "Format: YYYY-MM-DD, e.g. 2026-12-10",
-            }
-          - label: Requirements
-            name: requirements
-            widget: list
-            required: false
-            field: { label: Requirement, name: value, widget: string }
-          - {
-              label: Sign-Up URL,
-              name: signUpUrl,
-              widget: string,
-              required: false,
-            }
-          - {
-              label: Contact Email,
-              name: contactEmail,
-              widget: string,
-              required: false,
-            }
-          - {
-              label: Notes,
-              name: notes,
-              widget: text,
-              required: false,
-              hint: 'Anything else auditioners should know, e.g. "Prepare 32 bars of a song."',
-            }
-      - {
-          label: Performing Group,
-          name: performingGroup,
-          widget: string,
-          required: false,
-          hint: 'Only needed if this show is NOT an Orangeburg Part-Time Players production. Use "Junior Orangeburg Part-Time Players" for the youth program (tags the show "JR Production"), or another group name for a guest production — e.g. a guest dance recital or comedy night hosted at the Blue Bird Theatre.',
-        }
-      - {
-          label: Director,
-          name: director,
-          widget: string,
-          required: false,
-          hint: 'e.g. Coe Dantzler — leave blank if not yet cast/confirmed.',
-        }
+          - { label: Wheelchair-Accessible Seating, name: wheelchairSeating, widget: boolean, default: false, required: false }
+          - { label: Assistive Listening Devices, name: assistiveListening, widget: boolean, default: false, required: false }
+          - { label: ASL Interpretation Available on Request, name: aslAvailable, widget: boolean, default: false, required: false }
+          - { label: Audio Description Available on Request, name: audioDescriptionAvailable, widget: boolean, default: false, required: false }
+          - { label: Other Accessibility Note, name: note, widget: string, required: false }
+      # --- People ---
       - label: Cast
         name: cast
         widget: list
         required: false
-        field:
-          {
-            label: Cast Member,
-            name: value,
-            widget: string,
-            hint: 'e.g. "[Actor Name] as [Character]"',
-          }
+        hint: "One entry per person, e.g. 'Actor name as Character name'."
+        field: { label: Cast Member, name: value, widget: string }
       - label: Crew
         name: crew
         widget: list
         required: false
-        field:
-          {
-            label: Crew Member,
-            name: value,
-            widget: string,
-            hint: 'e.g. "Director: [Name]"',
-          }
-      - {
-          label: Draft (hide from site),
-          name: draft,
-          widget: boolean,
-          default: false,
-          required: false,
-          hint: "When on, this entry is hidden from the site entirely (listings, its own page, and the sitemap) without deleting it.",
-        }
-
-  - name: events
-    label: "Events"
-    label_singular: "Event"
-    folder: src/content/events
-    create: true
-    slug: "{{slug}}"
-    extension: yaml
-    format: yaml
-    media_folder: /src/assets/images/events
-    public_folder: ../../assets/images/events
-    fields:
-      - { label: Title, name: title, widget: string }
-      - { label: Description, name: description, widget: text }
-      - {
-          label: Meta Description,
-          name: metaDescription,
-          widget: string,
-          required: false,
-          pattern: ["^.{0,160}$", "Keep it under 160 characters"],
-          hint: "Short description for search results and social shares (~155 characters). Leave blank to auto-generate one from the Description.",
-        }
-      - {
-          label: Season (Year),
-          name: season,
-          widget: string,
-          pattern: ["^\\d{4}$", "Format: 4-digit year, e.g. 2026"],
-          hint: "Which season's program this belongs to — not necessarily the calendar year of its dates (an event just after New Year's can still belong to the prior season). To announce something for next season ahead of time, tag it with next year's number here; it'll get its own page and show under “Coming Next Season” immediately. Entries get archived automatically two seasons after this one.",
-        }
-      - label: Show Dates
-        name: showDates
-        widget: list
-        required: false
-        hint: "Add one entry per date this event happens. Within a date, add one or more times if it repeats that day (e.g. a matinee and an evening show). Leave the whole list empty if nothing is announced yet (TBA)."
-        fields:
-          - {
-              label: Date,
-              name: date,
-              widget: string,
-              pattern:
-                ["^\\d{4}-\\d{2}-\\d{2}$", "Format: YYYY-MM-DD, e.g. 2026-12-10"],
-              hint: "Format: YYYY-MM-DD, e.g. 2026-12-10",
-            }
-          - label: Times
-            name: times
-            widget: list
-            required: false
-            hint: "Leave empty if the time is still TBA."
-            fields:
-              - {
-                  label: Time,
-                  name: time,
-                  widget: string,
-                  pattern:
-                    ["^\\d{2}:\\d{2}$", "Format: HH:mm (24-hour), e.g. 19:30"],
-                  hint: "Format: HH:mm (24-hour), e.g. 19:30",
-                }
-              - {
-                  label: Label,
-                  name: label,
-                  widget: string,
-                  required: false,
-                  hint: 'e.g. "Matinee", "Evening"',
-                }
-              - {
-                  label: Accessibility Tag,
-                  name: accessibilityTag,
-                  widget: string,
-                  required: false,
-                  hint: 'e.g. "ASL-Interpreted", "Sensory-Friendly" — leave blank if not applicable to this specific showtime.',
-                }
-      - {
-          label: Host,
-          name: host,
-          widget: string,
-          required: false,
-          hint: "Who's presenting this event, e.g. a guest choir or a private rental — leave blank for venue-hosted events.",
-        }
-      - label: Performers
-        name: performers
-        widget: list
-        required: false
-        hint: "Individual performers or acts featured at this event."
-        field: { label: Performer, name: value, widget: string }
-      - { label: Image, name: image, widget: image, required: false, hint: "Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other event images. (The Media tab at the top of the CMS only lists social share images; it can't show these.)" }
-      - { label: Image Alt Text, name: imageAlt, widget: string, required: false }
-      - { label: Artwork Credit, name: artworkCredit, widget: string, required: false, hint: "Artist, licensor or source credit shown under the image." }
-      - {
-          label: Social Share Image (OG Image),
-          name: ogImage,
-          widget: image,
-          media_folder: /public/images/og,
-          public_folder: /images/og,
-          required: false,
-          hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) — NOT the event image above, which is usually the wrong aspect ratio. Leave blank to use the site's generic default share image.",
-        }
-      - {
-          label: Tickets On Sale Date,
-          name: ticketsOnSaleDate,
-          widget: string,
-          required: false,
-          pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Format: YYYY-MM-DD, e.g. 2026-12-10"],
-          hint: 'Leave blank if tickets are already on sale. Before this date, the Get Tickets button is replaced with a "Tickets on sale ..." label.',
-        }
-      - {
-          label: Ticket Price,
-          name: ticketPrice,
-          widget: string,
-          required: false,
-          hint: 'e.g. "$15" — leave blank if free or not yet set.',
-        }
-      - {
-          label: Ludus Show ID,
-          name: ludusShowId,
-          widget: string,
-          required: false,
-          pattern: ['^\d+$', 'Digits only (from the Ludus public share link)'],
-          hint: "Scopes an inline Ludus ticket widget to just this production. Leave blank to skip the inline widget for this event.",
-        }
-      - {
-          label: Dress Code,
-          name: dressCode,
-          widget: string,
-          required: false,
-          hint: 'e.g. "Cocktail attire" — leave blank if there is no dress code.',
-        }
-      - {
-          label: Doors Open (minutes before showtime),
-          name: doorsOpenMinutesBefore,
-          widget: number,
-          value_type: int,
-          required: false,
-          hint: 'e.g. "30" — leave blank if unknown.',
-        }
-      - {
-          label: Run Time,
-          name: runTime,
-          widget: string,
-          required: false,
-          hint: 'e.g. "2 hours, incl. one 15-minute intermission" — leave blank if unknown.',
-        }
-      - {
-          label: Concessions Note,
-          name: concessionsNote,
-          widget: string,
-          required: false,
-          hint: 'e.g. "Snacks and drinks available in the lobby" — leave blank if not applicable.',
-        }
-      - label: Accessibility
-        name: accessibility
-        widget: object
-        required: false
-        fields:
-          - {
-              label: Wheelchair-Accessible Seating,
-              name: wheelchairSeating,
-              widget: boolean,
-              default: false,
-              required: false,
-            }
-          - {
-              label: Assistive Listening Devices,
-              name: assistiveListening,
-              widget: boolean,
-              default: false,
-              required: false,
-            }
-          - {
-              label: ASL Interpretation Available on Request,
-              name: aslAvailable,
-              widget: boolean,
-              default: false,
-              required: false,
-            }
-          - {
-              label: Audio Description Available on Request,
-              name: audioDescriptionAvailable,
-              widget: boolean,
-              default: false,
-              required: false,
-            }
-          - {
-              label: Additional Note,
-              name: note,
-              widget: string,
-              required: false,
-              hint: "Anything not covered above.",
-            }
-      - label: Auditions
+        hint: "One entry per person, e.g. 'Stage Manager: Person's name'."
+        field: { label: Crew Member, name: value, widget: string }
+      # --- Auditions ---
+      - label: Auditions for This Show
         name: auditions
         widget: object
         required: false
-        hint: "Only fill this in if this specific event has its own audition dates. General audition info always shows on the Auditions page separately."
+        collapsed: true
+        hint: "Only if this show has its own auditions. General audition information is edited under Pages → Auditions & Junior OPTP."
         fields:
-          - label: Audition Dates
+          - label: Audition Sessions
             name: auditionDates
             widget: list
             required: false
-            hint: "Leave empty if audition dates haven't been announced yet (TBA) — the Auditions page will show 'To be announced' until this is filled in."
+            summary: "{{fields.date}} {{fields.time}}"
+            hint: "Leave empty until dates are announced — the Auditions page shows 'To be announced'."
             fields:
-              - {
-                  label: Date,
-                  name: date,
-                  widget: string,
-                  pattern:
-                    [
-                      "^\\d{4}-\\d{2}-\\d{2}$",
-                      "Format: YYYY-MM-DD, e.g. 2026-12-10",
-                    ],
-                  hint: "Format: YYYY-MM-DD, e.g. 2026-12-10",
-                }
-              - {
-                  label: Time,
-                  name: time,
-                  widget: string,
-                  pattern:
-                    ["^\\d{2}:\\d{2}$", "Format: HH:mm (24-hour), e.g. 19:30"],
-                  hint: "Format: HH:mm (24-hour), e.g. 19:30",
-                }
-              - {
-                  label: Location,
-                  name: location,
-                  widget: string,
-                  required: false,
-                }
-          - {
-              label: Callback Date,
-              name: callbackDate,
-              widget: string,
-              required: false,
-              pattern:
-                [
-                  "^\\d{4}-\\d{2}-\\d{2}$",
-                  "Format: YYYY-MM-DD, e.g. 2026-12-10",
-                ],
-              hint: "Format: YYYY-MM-DD, e.g. 2026-12-10",
-            }
-          - label: Requirements
+              - { label: Date, name: date, widget: string, pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Use YYYY-MM-DD, e.g. 2026-12-10"], hint: "Year-month-day, e.g. 2026-12-10" }
+              - { label: Start Time, name: time, widget: string, pattern: ["^\\d{2}:\\d{2}$", "Use 24-hour HH:mm, e.g. 19:30"], hint: "24-hour time, e.g. 18:00 for 6:00 PM" }
+              - { label: Location, name: location, widget: string, required: false, hint: "Optional. Leave empty if at the Blue Bird Theatre." }
+          - { label: Callback Date, name: callbackDate, widget: string, required: false, pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Use YYYY-MM-DD, e.g. 2026-12-10"], hint: "Optional. Year-month-day." }
+          - label: What to Prepare
             name: requirements
             widget: list
             required: false
             field: { label: Requirement, name: value, widget: string }
-          - {
-              label: Sign-Up URL,
-              name: signUpUrl,
-              widget: string,
-              required: false,
-            }
-          - {
-              label: Contact Email,
-              name: contactEmail,
-              widget: string,
-              required: false,
-            }
-          - {
-              label: Notes,
-              name: notes,
-              widget: text,
-              required: false,
-              hint: 'Anything else auditioners should know, e.g. "Prepare 32 bars of a song."',
-            }
-      - {
-          label: Draft (hide from site),
-          name: draft,
-          widget: boolean,
-          default: false,
-          required: false,
-          hint: "When on, this entry is hidden from the site entirely (listings, its own page, and the sitemap) without deleting it.",
-        }
+          - { label: Sign-Up Link, name: signUpUrl, widget: string, required: false, pattern: ["^https://", "Paste the full link, starting with https://"], hint: "Optional. The link for signing up. When empty, the site shows a 'sign-ups coming soon' page." }
+          - { label: Audition Contact Email, name: contactEmail, widget: string, required: false, pattern: ["^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", "Enter a valid email address"] }
+          - { label: Other Notes, name: notes, widget: text, required: false, hint: "Anything else auditioners should know, e.g. 'Prepare 32 bars of a song'." }
+      # --- Advanced ---
+      - label: "Advanced: Search Result Description"
+        name: metaDescription
+        widget: string
+        required: false
+        pattern: ["^.{0,160}$", "Keep it to 160 characters or fewer"]
+        hint: "Optional. The short text Google and link previews show under the title (160 characters max). Leave empty to use the start of the synopsis."
+      - label: "Advanced: Social Share Image"
+        name: ogImage
+        widget: image
+        required: false
+        media_folder: /public/images/og
+        public_folder: /images/og
+        hint: "Optional. A wide picture (1200 × 630 pixels) shown when this page is shared on Facebook or by text. Leave empty to use the poster."
+      - label: "Hide From Website"
+        name: draft
+        widget: boolean
+        default: false
+        required: false
+        hint: "Turn on to hide this show from every page and from search engines without deleting it. (This is different from the Workflow board's Draft column, which is about unpublished edits.)"
+
+  - name: events
+    label: "Events"
+    label_singular: "Event"
+    description: "Concerts, sing-alongs, guest performances and other events that aren't part of the OPTP show season. Each event gets its own page."
+    folder: src/content/events
+    create: true
+    slug: "{{title}}"
+    extension: yaml
+    format: yaml
+    media_folder: /src/assets/images/events
+    public_folder: ../../assets/images/events
+    editor: { preview: false }
+    summary: "{{title}} — {{season}} season"
+    sortable_fields: [title, season]
+    view_groups:
+      - { label: Season, field: season }
+    fields:
+      - label: Event Title
+        name: title
+        widget: string
+        hint: "The page web address is made from this when the event is first saved, and doesn't change if you edit the title later."
+      - label: Season
+        name: season
+        widget: string
+        pattern: ["^\\d{4}$", "Enter a 4-digit year, e.g. 2026"]
+        hint: "The year of the OPTP season this event belongs to (an event just after New Year's can belong to the previous season)."
+      - { label: Description, name: description, widget: text, hint: "What the event is. Shown on the event's page." }
+      - { label: Presented By, name: host, widget: string, required: false, hint: "Optional. Who is presenting it, e.g. a visiting choir. Leave empty if OPTP is hosting." }
+      - label: Performers
+        name: performers
+        widget: list
+        required: false
+        field: { label: Performer, name: value, widget: string }
+      - label: Image
+        name: image
+        widget: image
+        required: false
+        hint: "Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other event images. (The Media tab at the top of the CMS only lists social share images; it can't show these.)"
+      - { label: Image Description (for screen readers), name: imageAlt, widget: string, required: false, hint: "Required when there is an image. Describe what the image shows, e.g. 'Flyer for the sing-along with a blue bird and music notes'." }
+      - { label: Artwork Credit, name: artworkCredit, widget: string, required: false, hint: "Optional. Artist, licensor or source credit shown under the image." }
+      - label: Dates & Times
+        name: showDates
+        widget: list
+        required: false
+        summary: "{{fields.date}}"
+        hint: "One entry per day. Add one or more start times inside each day (e.g. a matinee and an evening show). Leave empty if nothing is announced yet."
+        fields:
+          - { label: Date, name: date, widget: string, pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Use YYYY-MM-DD, e.g. 2026-12-10"], hint: "Year-month-day, e.g. 2026-12-10" }
+          - label: Start Times
+            name: times
+            widget: list
+            required: false
+            summary: "{{fields.time}} {{fields.label}}"
+            hint: "Leave empty if the time isn't set yet."
+            fields:
+              - { label: Start Time, name: time, widget: string, pattern: ["^\\d{2}:\\d{2}$", "Use 24-hour HH:mm, e.g. 19:30"], hint: "24-hour time, e.g. 19:00 for 7:00 PM" }
+              - { label: Label, name: label, widget: string, required: false, hint: "Optional, e.g. 'Matinee'." }
+              - { label: Accessibility Note for This Time, name: accessibilityTag, widget: string, required: false, hint: "Optional, e.g. 'ASL-Interpreted'." }
+      - label: Tickets Go On Sale
+        name: ticketsOnSaleDate
+        widget: string
+        required: false
+        pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Use YYYY-MM-DD, e.g. 2026-12-10"]
+        hint: "Leave empty if tickets are already on sale."
+      - { label: Ticket Price, name: ticketPrice, widget: string, required: false, hint: "Optional, e.g. '$15'. Leave empty if free or not set." }
+      - label: Ludus Show Number
+        name: ludusShowId
+        widget: string
+        required: false
+        pattern: ["^\\d+$", "Numbers only — copy the number from the end of the event's Ludus link"]
+        hint: "Optional. The number at the end of this event's public Ludus link (optp.ludus.com/12345 → 12345). When empty, Get Tickets goes to the site's Tickets page."
+      - { label: Run Time, name: runTime, widget: string, required: false }
+      - { label: Doors Open (minutes before start), name: doorsOpenMinutesBefore, widget: number, value_type: int, min: 0, max: 180, required: false }
+      - { label: Dress Code, name: dressCode, widget: string, required: false }
+      - { label: Concessions, name: concessionsNote, widget: string, required: false }
+      - label: Accessibility
+        name: accessibility
+        widget: object
+        required: false
+        collapsed: true
+        hint: "Tick only what is actually available for this event."
+        fields:
+          - { label: Wheelchair-Accessible Seating, name: wheelchairSeating, widget: boolean, default: false, required: false }
+          - { label: Assistive Listening Devices, name: assistiveListening, widget: boolean, default: false, required: false }
+          - { label: ASL Interpretation Available on Request, name: aslAvailable, widget: boolean, default: false, required: false }
+          - { label: Audio Description Available on Request, name: audioDescriptionAvailable, widget: boolean, default: false, required: false }
+          - { label: Other Accessibility Note, name: note, widget: string, required: false }
+      - label: Auditions for This Event
+        name: auditions
+        widget: object
+        required: false
+        collapsed: true
+        hint: "Only if this event has its own auditions."
+        fields:
+          - label: Audition Sessions
+            name: auditionDates
+            widget: list
+            required: false
+            summary: "{{fields.date}} {{fields.time}}"
+            fields:
+              - { label: Date, name: date, widget: string, pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Use YYYY-MM-DD, e.g. 2026-12-10"], hint: "Year-month-day" }
+              - { label: Start Time, name: time, widget: string, pattern: ["^\\d{2}:\\d{2}$", "Use 24-hour HH:mm, e.g. 19:30"], hint: "24-hour time" }
+              - { label: Location, name: location, widget: string, required: false }
+          - { label: Callback Date, name: callbackDate, widget: string, required: false, pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Use YYYY-MM-DD, e.g. 2026-12-10"] }
+          - label: What to Prepare
+            name: requirements
+            widget: list
+            required: false
+            field: { label: Requirement, name: value, widget: string }
+          - { label: Sign-Up Link, name: signUpUrl, widget: string, required: false, pattern: ["^https://", "Paste the full link, starting with https://"] }
+          - { label: Audition Contact Email, name: contactEmail, widget: string, required: false, pattern: ["^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", "Enter a valid email address"] }
+          - { label: Other Notes, name: notes, widget: text, required: false }
+      - label: "Advanced: Search Result Description"
+        name: metaDescription
+        widget: string
+        required: false
+        pattern: ["^.{0,160}$", "Keep it to 160 characters or fewer"]
+        hint: "Optional. The short text Google and link previews show (160 characters max). Leave empty to use the start of the description."
+      - label: "Advanced: Social Share Image"
+        name: ogImage
+        widget: image
+        required: false
+        media_folder: /public/images/og
+        public_folder: /images/og
+        hint: "Optional. A wide picture (1200 × 630 pixels) for Facebook and text-message previews. Leave empty to use the event image."
+      - label: "Hide From Website"
+        name: draft
+        widget: boolean
+        default: false
+        required: false
+        hint: "Turn on to hide this event everywhere without deleting it. (Different from the Workflow board's Draft column.)"
 
   - name: pages
     label: "Pages"
-    description: "Text and settings for each page of the website."
+    description: "The text on each page of the website. Shows, events, FAQs and photos have their own sections in the sidebar."
+    editor: { preview: false }
     files:
       - name: siteCopy
         label: "Homepage, Footer & Shared Text"
@@ -609,440 +344,326 @@ collections:
           - { label: Homepage Hero Title, name: heroTitle, widget: string }
           - { label: Homepage Hero Description, name: heroDescription, widget: text }
           - { label: Footer Tagline, name: footerTagline, widget: text }
-          - {
-              label: Footer Copyright Note,
-              name: footerCopyrightNote,
-              widget: string,
-              hint: 'Appended after "© 1981–{year} Orangeburg Part-Time Players, " in the footer.',
-            }
-          - {
-              label: Ticket Fee Note,
-              name: ticketFeeNote,
-              widget: string,
-              hint: 'Shown next to ticket prices, e.g. "plus Ludus service fees". Fees are passed on to patrons at checkout.',
-            }
-          - {
-              label: Tickets On Sale Label,
-              name: ticketsOnSaleLabel,
-              widget: string,
-              hint: 'Shown instead of "Get Tickets" before a show''s on-sale date. Use {date} where the date should appear.',
-            }
-          - {
-              label: New Tab Label (screen readers),
-              name: newTabLabel,
-              widget: string,
-              hint: 'Read aloud by screen readers on links that open a new tab, e.g. "(opens in new tab)".',
-            }
+          - { label: Footer Copyright Note, name: footerCopyrightNote, widget: string, hint: 'Appended after "© 1981–{year} Orangeburg Part-Time Players, " in the footer.' }
+          - { label: Ticket Fee Note, name: ticketFeeNote, widget: string }
+          - { label: Tickets On Sale Label, name: ticketsOnSaleLabel, widget: string, hint: "Use {date} where the date should appear." }
+          - { label: New Tab Label (screen readers), name: newTabLabel, widget: string }
           - { label: Animation Pause Button Label, name: motionPauseLabel, widget: string }
           - { label: Animation Play Button Label, name: motionPlayLabel, widget: string }
           - { label: "Legal Pages: Effective Date Label", name: legalEffectiveLabel, widget: string }
           - { label: "Legal Pages: Version Label", name: legalVersionLabel, widget: string }
-          - { label: Footer Est. Label, name: footerEstLabel, widget: string, hint: "Small line under \"Blue Bird Theatre\" in the footer. 1981 is OPTP's founding year." }
+          - { label: Footer Est. Label, name: footerEstLabel, widget: string }
           - { label: History Banner Eyebrow, name: historyBannerEyebrow, widget: string }
-          - { label: History Banner Title, name: historyBannerTitle, widget: string, hint: "Avoid unverifiable comparisons (e.g. \"largest\")." }
+          - { label: History Banner Title, name: historyBannerTitle, widget: string }
           - { label: Newsletter Eyebrow, name: newsletterEyebrow, widget: string }
           - { label: Newsletter Title, name: newsletterTitle, widget: string }
           - { label: Newsletter Description, name: newsletterDescription, widget: text }
           - { label: Newsletter Button Label (homepage), name: newsletterCtaLabel, widget: string }
           - { label: Newsletter Page Title, name: newsletterPageTitle, widget: string }
-          - {
-              label: "Venue Info Strip Title (homepage)",
-              name: venueInfoStripTitle,
-              widget: string,
-            }
-          - {
-              label: Social Share Image (OG Image),
-              name: ogImage,
-              widget: image,
-              media_folder: /public/images/og,
-              public_folder: /images/og,
-              required: false,
-              hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the homepage. Leave blank to use the site's generic default share image.",
-            }
-      - name: stats
-        label: "Stats Band (Home & About)"
-        description: "The row of numbers shown on the homepage and About page."
-        file: src/content/stats/stats.yaml
-        fields:
-          - label: Stats
-            name: items
-            widget: list
-            hint: "Numbers shown in the homepage/about stats band. Order controls display order."
-            fields:
-              - { label: Number, name: value, widget: number, value_type: int }
-              - {
-                  label: Suffix,
-                  name: suffix,
-                  widget: string,
-                  required: false,
-                  hint: 'e.g. "+" or "%"',
-                }
-              - {
-                  label: Label,
-                  name: label,
-                  widget: string,
-                  hint: 'e.g. "Community Productions"',
-                }
+          - { label: Venue Info Strip Title (homepage), name: venueInfoStripTitle, widget: string }
+          - { label: Social Share Image, name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og }
+
       - name: history
         label: "About Page: History"
-        description: "Company and building history and the timeline on the About page."
+        description: "The opening text, mission statement and history timeline on the About page. The opening text also appears on the homepage."
         file: src/content/history/history.yaml
         fields:
-          - {
-              label: Intro,
-              name: intro,
-              widget: text,
-              hint: "Homepage teaser + About page opening line.",
-            }
-          - label: Milestones
+          - { label: Opening Text, name: intro, widget: text, hint: "Shown at the top of the About page and in the homepage history section." }
+          - { label: Mission Statement, name: mission, widget: text, required: false, hint: "Optional. Shown as a large quote on the About page." }
+          - label: Timeline
             name: milestones
             widget: list
+            summary: "{{fields.year}} — {{fields.heading}}"
+            hint: "One entry per milestone, oldest first. Drag to reorder."
             fields:
-              - {
-                  label: Year,
-                  name: year,
-                  widget: string,
-                  pattern: ["^\\d{4}$", "Format: 4-digit year, e.g. 1916"],
-                }
+              - { label: Year, name: year, widget: string, pattern: ["^\\d{4}$", "Enter a 4-digit year, e.g. 1941"] }
               - { label: Heading, name: heading, widget: string }
-              - { label: Body, name: body, widget: text }
-              - {
-                  label: Image,
-                  name: imageUrl,
-                  widget: image,
-                  required: false,
-                  media_folder: /src/assets/images/history,
-                  public_folder: ../../assets/images/history,
-                  hint: "Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other history photos. (The Media tab at the top of the CMS only lists social share images; it can't show these.)",
-                }
-          - {
-              label: Social Share Image (OG Image),
-              name: ogImage,
-              widget: image,
-              media_folder: /public/images/og,
-              public_folder: /images/og,
-              required: false,
-              hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the About page. Leave blank to use the site's generic default share image.",
-            }
+              - { label: Story, name: body, widget: text }
+              - label: Photo
+                name: imageUrl
+                widget: image
+                required: false
+                media_folder: /src/assets/images/history
+                public_folder: ../../assets/images/history
+                hint: "Optional. Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other history photos. (The Media tab at the top of the CMS only lists social share images; it can't show these.)"
+          - { label: "Advanced: Social Share Image", name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og, hint: "Optional. A wide picture (1200 × 630 pixels) for link previews of the About page. Leave empty to use the theater's standard share picture." }
+
+      - name: stats
+        label: "Stats Band (Home & About)"
+        description: "The row of counting-up numbers shown on the homepage and the About page."
+        file: src/content/stats/stats.yaml
+        fields:
+          - label: Numbers
+            name: items
+            widget: list
+            summary: "{{fields.value}}{{fields.suffix}} {{fields.label}}"
+            hint: "Shown left to right in this order. Drag to reorder. Only use numbers you can back up."
+            fields:
+              - { label: Number, name: value, widget: number, value_type: int, min: 0 }
+              - { label: Symbol After the Number, name: suffix, widget: string, required: false, hint: "Optional, e.g. + (for 150+)." }
+              - { label: Caption, name: label, widget: string, hint: "e.g. Community Productions" }
+
       - name: extras
         label: "Auditions & Junior OPTP"
-        description: "Auditions page text for adult and Junior OPTP, the Junior OPTP homepage banner, and the \"Also at the Blue Bird\" note on the Shows page."
+        description: "General audition information on the Auditions page, the Junior OPTP homepage banner, and the “Also at the Blue Bird” note on the Shows page."
         file: src/content/extras/extras.yaml
         fields:
-          - {
-              label: "Also at the Blue Bird (Shows page)",
-              name: alsoAtTheBlueBird,
-              widget: text,
-            }
-          - label: Adult OPTP (Auditions page)
+          - label: Adult OPTP
             name: adultOptp
             widget: object
+            hint: "The Adult OPTP panel on the Auditions page."
             fields:
               - { label: Description, name: description, widget: text }
-              - { label: Audition Window, name: auditionWindow, widget: string }
-              - { label: Contact Email, name: contactEmail, widget: string }
-          - label: Junior OPTP (Auditions page)
+              - { label: When Auditions Happen, name: auditionWindow, widget: string }
+              - { label: Contact Email, name: contactEmail, widget: string, pattern: ["^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", "Enter a valid email address"] }
+          - label: Junior OPTP
             name: juniorOptp
             widget: object
+            hint: "The Junior OPTP panel on the Auditions page and the Junior OPTP banner on the homepage."
             fields:
-              - { label: Age Range, name: ageRange, widget: string }
+              - { label: Ages, name: ageRange, widget: string, hint: "e.g. Ages 6 to 18" }
               - { label: Description, name: description, widget: text }
-              - { label: Audition Window, name: auditionWindow, widget: string }
-              - {
-                  label: Performance Window,
-                  name: performanceWindow,
-                  widget: string,
-                }
-              - { label: Contact Email, name: contactEmail, widget: string }
-              - {
-                  label: Homepage Banner Title,
-                  name: bannerTitle,
-                  widget: string,
-                  hint: "Heading for the Junior OPTP banner on the homepage.",
-                }
-              - {
-                  label: Parent/Guardian Notice,
-                  name: parentNotice,
-                  widget: string,
-                  required: false,
-                  hint: "Shown under the Junior OPTP sign-up button on /auditions/.",
-                }
-          - label: "Audition Sign-Up Coming Soon (page)"
+              - { label: When Auditions Happen, name: auditionWindow, widget: string }
+              - { label: When Performances Happen, name: performanceWindow, widget: string }
+              - { label: Contact Email, name: contactEmail, widget: string, pattern: ["^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", "Enter a valid email address"] }
+              - { label: Homepage Banner Heading, name: bannerTitle, widget: string }
+              - { label: Parent/Guardian Notice, name: parentNotice, widget: string, required: false, hint: "Shown under the Junior OPTP sign-up button, e.g. 'A parent or guardian must complete the form.'" }
+          - label: "“Sign-Ups Coming Soon” Page"
             name: auditionSignUpSoon
             widget: object
             required: false
-            hint: "Shown at /auditions/sign-up-soon when a show/event has no sign-up link yet."
+            collapsed: true
+            hint: "Shown when someone clicks to sign up for a show that doesn't have a sign-up link yet."
             fields:
-              - { label: Title, name: title, widget: string }
-              - { label: Description, name: description, widget: text }
-          - {
-              label: Social Share Image (OG Image),
-              name: ogImage,
-              widget: image,
-              media_folder: /public/images/og,
-              public_folder: /images/og,
-              required: false,
-              hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the Auditions page. Leave blank to use the site's generic default share image.",
-            }
+              - { label: Heading, name: title, widget: string }
+              - { label: Text, name: description, widget: text }
+          - { label: "“Also at the Blue Bird” Note (Shows page)", name: alsoAtTheBlueBird, widget: text }
+          - { label: "Advanced: Social Share Image", name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og, hint: "Optional. A wide picture (1200 × 630 pixels) for link previews of the Auditions page." }
+
       - name: getInvolved
         label: "Get Involved Page"
-        description: "Volunteer roles, steps to join, membership form link, and the homepage Get Involved cards."
+        description: "The Get Involved (volunteer) page, plus the three Get Involved cards on the homepage."
         file: src/content/getInvolved/getInvolved.yaml
         fields:
-          - { label: Volunteer Sign-Up URL, name: signUpUrl, widget: string }
-          - {
-              label: Page Title,
-              name: pageTitle,
-              widget: string,
-              hint: "Main heading on the standalone Get Involved / Volunteer page.",
-            }
-          - {
-              label: Intro,
-              name: intro,
-              widget: text,
-              required: false,
-              hint: "Lead paragraph on the Get Involved / Volunteer page.",
-            }
-          - {
-              label: Homepage Teaser Eyebrow,
-              name: homeTeaserEyebrow,
-              widget: string,
-            }
-          - {
-              label: Homepage Teaser Title,
-              name: homeTeaserTitle,
-              widget: string,
-              hint: "Heading for the 3-card Get Involved teaser on the homepage.",
-            }
-          - label: Homepage Teaser Cards
-            name: homeTeaserCards
-            widget: list
-            required: false
-            hint: "The 3 homepage teaser cards (Audition / Volunteer / Donate) — a short summary, distinct from the detailed Volunteer Roles below."
-            fields:
-              - { label: Title, name: title, widget: string }
-              - { label: Description, name: description, widget: text }
-              - { label: Link, name: href, widget: string }
-              - { label: Button Label, name: buttonLabel, widget: string }
+          - { label: Page Heading, name: pageTitle, widget: string }
+          - { label: Opening Text, name: intro, widget: text, required: false }
+          - { label: Volunteer Sign-Up Link, name: signUpUrl, widget: string, pattern: ["^(https://|mailto:|/)", "Use a full https:// link, a mailto: link, or a site page like /contact/"], hint: "Where the 'Sign Up to Volunteer' button goes." }
           - label: Volunteer Roles
             name: roles
             widget: list
+            summary: "{{fields.title}}"
             fields:
-              - { label: Title, name: title, widget: string }
+              - { label: Role, name: title, widget: string }
               - { label: Description, name: description, widget: text }
-              - {
-                  label: Commitment,
-                  name: commitment,
-                  widget: string,
-                  hint: 'e.g. "one show night per production"',
-                }
-              - {
-                  label: Icon,
-                  name: icon,
-                  widget: string,
-                  required: false,
-                  hint: "Freeform label — not currently rendered on the site.",
-                }
-          - { label: Membership Form URL, name: membershipFormUrl, widget: string, required: false, hint: "Link to the printable membership form (PDF). Leave blank to hide the link." }
-          - { label: Membership Form Link Text, name: membershipFormLabel, widget: string, required: false }
-          - label: Steps
+              - { label: Time Commitment, name: commitment, widget: string, hint: "e.g. 'One show night per production'" }
+              - { label: "Advanced: Icon Name", name: icon, widget: string, required: false, hint: "Not shown on the website at the moment. Leave as is." }
+          - label: How to Join (numbered steps)
             name: steps
             widget: list
-            hint: "Order here controls the numbered display order on the page — drag to reorder."
+            summary: "{{fields.title}}"
+            hint: "Shown as numbered steps in this order. Drag to reorder."
             fields:
-              - { label: Title, name: title, widget: string }
-              - { label: Description, name: description, widget: text }
-          - {
-              label: Social Share Image (OG Image),
-              name: ogImage,
-              widget: image,
-              media_folder: /public/images/og,
-              public_folder: /images/og,
-              required: false,
-              hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the Volunteer page. Leave blank to use the site's generic default share image.",
-            }
+              - { label: Step, name: title, widget: string }
+              - { label: Details, name: description, widget: text }
+          - { label: Membership Form Link, name: membershipFormUrl, widget: string, required: false, pattern: ["^(https://|/)", "Use a full https:// link or a site file like /files/membership.pdf"], hint: "Optional. Link to the printable membership form. The download link only appears when this is filled in." }
+          - { label: Membership Form Link Text, name: membershipFormLabel, widget: string, required: false }
+          - { label: "Homepage Cards: Small Heading", name: homeTeaserEyebrow, widget: string, hint: "The small heading above the Get Involved section on the homepage." }
+          - { label: "Homepage Cards: Heading", name: homeTeaserTitle, widget: string }
+          - label: "Homepage Cards"
+            name: homeTeaserCards
+            widget: list
+            required: false
+            summary: "{{fields.title}}"
+            hint: "The cards in the homepage Get Involved section (e.g. Audition, Volunteer, Donate)."
+            fields:
+              - { label: Heading, name: title, widget: string }
+              - { label: Text, name: description, widget: text }
+              - { label: Button Links To, name: href, widget: string, pattern: ["^(https://|/)", "Use a site page like /auditions/ or a full https:// link"] }
+              - { label: Button Text, name: buttonLabel, widget: string }
+          - { label: "Advanced: Social Share Image", name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og, hint: "Optional. A wide picture (1200 × 630 pixels) for link previews of the Get Involved page." }
+
       - name: donate
         label: "Donate Page"
-        description: "Giving levels, sponsorships, other ways to give, and the nonprofit/tax note."
+        description: "Giving levels, sponsorships, other ways to give, and the nonprofit and tax note."
         file: src/content/donate/donate.yaml
         fields:
-          - {
-              label: Donation Platform URL,
-              name: donationPlatformUrl,
-              widget: string,
-              hint: "Third-party giving-page link, e.g. a Givebutter or Classy URL.",
-            }
-          - {
-              label: Page Title,
-              name: pageTitle,
-              widget: string,
-              hint: "Main heading on the Donate page.",
-            }
-          - {
-              label: Amount Helper Text,
-              name: amountHelperText,
-              widget: string,
-              required: false,
-              hint: "Short note above the giving-level buttons.",
-            }
-          - {
-              label: Nonprofit Note,
-              name: nonprofitNote,
-              widget: text,
-              required: false,
-              hint: "Tax-deductible / 501(c)(3) note shown on the Donate page.",
-            }
-          - {
-              label: Cash App Handle,
-              name: cashApp,
-              widget: string,
-              required: false,
-              hint: 'e.g. "$OPTP1981" — shown on the Donate page as a link to https://cash.app/<handle>.',
-            }
+          - { label: Page Heading, name: pageTitle, widget: string }
+          - { label: Note Above the Amounts, name: amountHelperText, widget: string, required: false }
+          - label: Online Giving Link (Ludus)
+            name: donationPlatformUrl
+            widget: string
+            pattern: ["^https://optp\\.ludus\\.com/", "Must be a link on optp.ludus.com"]
+            hint: "The OPTP donation page on Ludus. Only change this if Ludus gives you a new link."
+          - { label: Cash App Handle, name: cashApp, widget: string, required: false, pattern: ["^\\$\\w+$", "Start with $ and use letters/numbers only, e.g. $OPTP1981"], hint: "Optional, e.g. $OPTP1981. Shown as a Cash App link." }
+          - { label: Nonprofit & Tax Note, name: nonprofitNote, widget: text, required: false, hint: "Shown near the bottom of the page. Changes to tax wording should be checked by the board treasurer or counsel." }
           - label: Giving Levels
             name: givingLevels
             widget: list
+            summary: "{{fields.name}} ({{fields.amount}})"
             fields:
-              - { label: Name, name: name, widget: string }
-              - {
-                  label: Amount,
-                  name: amount,
-                  widget: string,
-                  hint: 'e.g. "$25+"',
-                }
-              - label: Perks
+              - { label: Level Name, name: name, widget: string }
+              - { label: Amount, name: amount, widget: string, hint: "e.g. $25+" }
+              - label: What Donors Receive
                 name: perks
                 widget: list
-                field: { label: Perk, name: value, widget: string }
-          - label: Sponsorship Tiers
+                field: { label: Item, name: value, widget: string }
+          - label: Sponsorship Levels
             name: sponsorshipTiers
             widget: list
+            summary: "{{fields.name}}"
             fields:
-              - { label: Name, name: name, widget: string }
-              - { label: Amount, name: amount, widget: string }
-              - label: Benefits
+              - { label: Level Name, name: name, widget: string }
+              - { label: Amount, name: amount, widget: string, hint: "e.g. 'Contact us'" }
+              - label: What Sponsors Receive
                 name: benefits
                 widget: list
-                field: { label: Benefit, name: value, widget: string }
-          - {
-              label: Social Share Image (OG Image),
-              name: ogImage,
-              widget: image,
-              media_folder: /public/images/og,
-              public_folder: /images/og,
-              required: false,
-              hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the Donate page. Leave blank to use the site's generic default share image.",
-            }
+                field: { label: Item, name: value, widget: string }
+          - label: Other Ways to Give
+            name: otherWaysToGive
+            widget: object
+            required: false
+            collapsed: true
+            hint: "Each box below is optional. Leave a box empty to hide it from the page."
+            fields:
+              - label: Sponsor a Production
+                name: sponsorProduction
+                widget: object
+                required: false
+                collapsed: true
+                fields:
+                  - { label: Heading, name: heading, widget: string }
+                  - { label: Text, name: body, widget: text }
+                  - { label: Button Links To, name: ctaHref, widget: string, required: false, pattern: ["^(https://|mailto:|/)", "Use a site page like /contact/, a mailto: link, or a full https:// link"] }
+              - label: Give Monthly
+                name: monthlyGiving
+                widget: object
+                required: false
+                collapsed: true
+                fields:
+                  - { label: Heading, name: heading, widget: string }
+                  - { label: Text, name: body, widget: text }
+              - label: In-Kind Support
+                name: inKind
+                widget: object
+                required: false
+                collapsed: true
+                fields:
+                  - { label: Heading, name: heading, widget: string }
+                  - { label: Text, name: body, widget: text }
+              - label: Employer Matching
+                name: employerMatching
+                widget: object
+                required: false
+                collapsed: true
+                fields:
+                  - { label: Heading, name: heading, widget: string }
+                  - { label: Text, name: body, widget: text }
+              - label: Legacy & Planned Giving
+                name: legacyGiving
+                widget: object
+                required: false
+                collapsed: true
+                fields:
+                  - { label: Heading, name: heading, widget: string }
+                  - { label: Text, name: body, widget: text }
+              - label: Memorial & Honor Gifts
+                name: memorialGifts
+                widget: object
+                required: false
+                collapsed: true
+                hint: "Only fill this in once the matching form is set up in Ludus — otherwise donors can't actually do it."
+                fields:
+                  - { label: Heading, name: heading, widget: string }
+                  - { label: Text, name: body, widget: text }
+          - { label: "Advanced: Social Share Image", name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og, hint: "Optional. A wide picture (1200 × 630 pixels) for link previews of the Donate page." }
+
       - name: rentals
         label: "Rentals Page"
-        description: "Venue rental details, rates, photos, and the rental agreement note."
+        description: "The Rentals page (venue details, rates, photos) and the Rentals section on the homepage."
         file: src/content/rentals/rentals.yaml
         fields:
-          - {
-              label: Intro,
-              name: intro,
-              widget: text,
-              hint: "Opening paragraph on the Rentals page.",
-            }
-          - {
-              label: Homepage Teaser Eyebrow,
-              name: teaserEyebrow,
-              widget: string,
-            }
-          - {
-              label: Homepage Teaser Title,
-              name: teaserTitle,
-              widget: string,
-              hint: "Heading for the Rentals teaser section on the homepage.",
-            }
-          - {
-              label: Inquiry Form Intro,
-              name: formIntro,
-              widget: text,
-              required: false,
-              hint: "Intro sentence above the rental-inquiry form.",
-            }
-          - { label: Capacity, name: capacity, widget: string, hint: 'e.g. "300 seats"' }
-          - {
-              label: Stage Dimensions,
-              name: stageDimensions,
-              widget: string,
-              hint: 'e.g. "30 ft wide x 20 ft deep"',
-            }
+          - { label: Opening Text, name: intro, widget: text }
+          - label: Quick Facts
+            name: topFacts
+            widget: list
+            required: false
+            summary: "{{fields.value}} {{fields.label}}"
+            hint: "The short facts across the top of the page, e.g. 175 / Guests. Only use facts you've confirmed."
+            fields:
+              - { label: Big Text, name: value, widget: string }
+              - { label: Small Text, name: label, widget: string }
+          - { label: Capacity, name: capacity, widget: string, hint: "e.g. Up to 175 guests" }
+          - { label: Stage Dimensions, name: stageDimensions, widget: string, required: false, hint: "Optional. Leave empty rather than guess." }
           - label: Amenities
             name: amenities
             widget: list
             required: false
             field: { label: Amenity, name: value, widget: string }
-          - label: Rate Tiers
+          - label: Rates
             name: rateTiers
             widget: list
+            summary: "{{fields.name}} — {{fields.rate}}"
             fields:
-              - { label: Name, name: name, widget: string, hint: 'e.g. "Half-Day Rental"' }
-              - { label: Rate, name: rate, widget: string, hint: 'e.g. "$250"' }
-              - { label: Description, name: description, widget: text, required: false }
-          - { label: Rental Agreement Note, name: agreementNote, widget: string, required: false, hint: "e.g. \"Every rental is confirmed by a separate written rental agreement.\"" }
-          - { label: Additional Needs Note, name: additionalNeedsNote, widget: text, required: false }
-          - {
-              label: Social Share Image (OG Image),
-              name: ogImage,
-              widget: image,
-              media_folder: /public/images/og,
-              public_folder: /images/og,
-              required: false,
-              hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the Rentals page. Leave blank to use the site's generic default share image.",
-            }
+              - { label: Rental Type, name: name, widget: string, hint: "e.g. Half-Day Rental" }
+              - { label: Price, name: rate, widget: string, hint: "e.g. $300" }
+              - { label: Details, name: description, widget: text, required: false }
+          - { label: Rental Agreement Note, name: agreementNote, widget: string, required: false, hint: "Shown under the rates, e.g. 'Every rental is confirmed by a separate written rental agreement.'" }
+          - { label: Other Needs Note, name: additionalNeedsNote, widget: text, required: false, hint: "Shown under the rates, for things the flat rates don't cover." }
+          - label: Photos
+            name: photos
+            widget: list
+            required: false
+            summary: "{{fields.alt}}"
+            fields:
+              - label: Photo
+                name: photo
+                widget: image
+                media_folder: /src/assets/images/rentals
+                public_folder: ../../assets/images/rentals
+                hint: "Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other rental photos. (The Media tab at the top of the CMS only lists social share images; it can't show these.)"
+              - { label: Photo Description (for screen readers), name: alt, widget: string, hint: "Describe what the photo shows, e.g. 'Auditorium seating facing the stage'." }
+          - { label: Request Form Intro, name: formIntro, widget: text, required: false, hint: "The sentence above the rental request form." }
+          - { label: "Homepage Section: Small Heading", name: teaserEyebrow, widget: string }
+          - { label: "Homepage Section: Heading", name: teaserTitle, widget: string }
+          - { label: "Advanced: Social Share Image", name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og, hint: "Optional. A wide picture (1200 × 630 pixels) for link previews of the Rentals page." }
+
       - name: pressKit
         label: "Press Kit Page"
-        description: "Boilerplate, fast facts, and press contact notes."
+        description: "Information for journalists: the standard description of OPTP, quick facts, and press contact notes."
         file: src/content/pressKit/pressKit.yaml
         fields:
-          - {
-              label: Intro,
-              name: intro,
-              widget: text,
-              hint: "Opening paragraph on the Press Kit page.",
-            }
-          - {
-              label: Boilerplate,
-              name: boilerplate,
-              widget: text,
-              hint: "Standard \"about the org\" paragraph journalists can quote or reprint verbatim.",
-            }
-          - label: Fast Facts
+          - { label: Opening Text, name: intro, widget: text }
+          - { label: Standard Description of OPTP, name: boilerplate, widget: text, hint: "The paragraph journalists can copy word for word. Keep it factual." }
+          - label: Quick Facts
             name: factSheet
             widget: list
+            summary: "{{fields.label}}: {{fields.value}}"
             fields:
-              - { label: Label, name: label, widget: string, hint: 'e.g. "Founded"' }
-              - { label: Value, name: value, widget: string, hint: 'e.g. "1981"' }
-          - {
-              label: Logo Usage Note,
-              name: logoNote,
-              widget: text,
-              required: false,
-              hint: "Usage note shown above the downloadable logo.",
-            }
-          - { label: Photo Note, name: photoNote, widget: text, required: false }
-          - { label: Media Contact Note, name: mediaContactNote, widget: text, required: false }
-          - {
-              label: Social Share Image (OG Image),
-              name: ogImage,
-              widget: image,
-              media_folder: /public/images/og,
-              public_folder: /images/og,
-              required: false,
-              hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the Press Kit page. Leave blank to use the site's generic default share image.",
-            }
+              - { label: Fact, name: label, widget: string, hint: "e.g. Founded" }
+              - { label: Answer, name: value, widget: string, hint: "e.g. 1981" }
+          - { label: Logo Note, name: logoNote, widget: text, required: false, hint: "Shown above the downloadable logo." }
+          - { label: Photos Note, name: photoNote, widget: text, required: false }
+          - { label: Press Contact Note, name: mediaContactNote, widget: text, required: false }
+          - { label: "Advanced: Social Share Image", name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og, hint: "Optional. A wide picture (1200 × 630 pixels) for link previews of the Press Kit page." }
 
   - name: faqs
     label: "FAQs"
     label_singular: "FAQ"
+    description: "Frequently asked questions. The category decides where each one appears: Auditions → Auditions page, Venue → Visit page, Tickets and Get Involved → Contact page."
     folder: src/content/faqs
     identifier_field: question
     create: true
-    slug: "{{slug}}"
+    slug: "{{question}}"
     extension: yaml
     format: yaml
+    editor: { preview: false }
+    summary: "{{category}}: {{question}}"
+    sortable_fields: [question, category]
+    view_filters:
+      - { label: Auditions, field: category, pattern: "^Auditions$" }
+      - { label: Get Involved, field: category, pattern: "^Get Involved$" }
+      - { label: Tickets, field: category, pattern: "^Tickets$" }
+      - { label: Venue, field: category, pattern: "^Venue$" }
     fields:
       - { label: Question, name: question, widget: string }
       - { label: Answer, name: answer, widget: text }
@@ -1050,185 +671,144 @@ collections:
         name: category
         widget: select
         options: [Auditions, Get Involved, Tickets, Venue]
-        hint: "Where this question appears. Auditions FAQs show on the Auditions page."
+        hint: "Where this question appears. Auditions → Auditions page, Venue → Visit page, Tickets and Get Involved → Contact page."
 
   - name: gallery
     label: "Photo Gallery"
     label_singular: "Photo"
+    description: "Photos for the Gallery page. Each photo needs a description for people who use screen readers."
     folder: src/content/gallery
     identifier_field: alt
     create: true
-    slug: "{{slug}}"
+    slug: "{{alt}}"
     extension: yaml
     format: yaml
+    editor: { preview: false }
+    summary: "{{alt}}"
     fields:
-      - {
-          label: Photo,
-          name: photo,
-          widget: image,
-          media_folder: /src/assets/images/gallery,
-          public_folder: ../../assets/images/gallery,
-          hint: "Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other gallery photos. (The Media tab at the top of the CMS only lists social share images; it can't show these.)",
-        }
-      - {
-          label: Alt Text,
-          name: alt,
-          widget: string,
-          hint: "Describe the photo for accessibility.",
-        }
-      - { label: Caption, name: caption, widget: string, required: false }
+      - label: Photo
+        name: photo
+        widget: image
+        media_folder: /src/assets/images/gallery
+        public_folder: ../../assets/images/gallery
+        hint: "Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other gallery photos. (The Media tab at the top of the CMS only lists social share images; it can't show these.)"
+      - { label: Photo Description (for screen readers), name: alt, widget: string, hint: "Describe what's in the photo in one sentence, e.g. 'Cast of Frozen taking a bow on the Blue Bird stage'. Avoid names of children under 18." }
+      - { label: Caption, name: caption, widget: string, required: false, hint: "Optional. Shown with the photo." }
 
   - name: team
     label: "Board & Staff"
     label_singular: "Person"
+    description: "People listed on the About page."
     folder: src/content/team
     identifier_field: name
     create: true
-    slug: "{{slug}}"
+    slug: "{{name}}"
     extension: yaml
     format: yaml
+    editor: { preview: false }
+    summary: "{{name}} — {{role}}"
+    sortable_fields: [name, group]
+    view_groups:
+      - { label: Group, field: group }
     fields:
       - { label: Name, name: name, widget: string }
-      - { label: Role, name: role, widget: string }
+      - { label: Position, name: role, widget: string, hint: "e.g. President, Treasurer" }
       - label: Group
         name: group
         widget: select
+        default: board
         options:
           - { label: Board of Directors, value: board }
           - { label: Staff, value: staff }
-      - { label: Bio, name: bio, widget: text, required: false }
-      - {
-          label: Photo,
-          name: photoUrl,
-          widget: image,
-          required: false,
-          media_folder: /src/assets/images/team,
-          public_folder: ../../assets/images/team,
-          hint: "Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other board and staff photos. (The Media tab at the top of the CMS only lists social share images; it can't show these.)",
-        }
+      - { label: Short Bio, name: bio, widget: text, required: false }
+      - label: Photo
+        name: photoUrl
+        widget: image
+        required: false
+        media_folder: /src/assets/images/team
+        public_folder: ../../assets/images/team
+        hint: "Optional. Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other board and staff photos. (The Media tab at the top of the CMS only lists social share images; it can't show these.)"
 
   - name: testimonials
     label: "Testimonials"
     label_singular: "Testimonial"
+    description: "Quotes from audience members and volunteers. Only publish quotes the person has agreed to share."
     folder: src/content/testimonials
     identifier_field: author
     create: true
-    slug: "{{slug}}"
+    slug: "{{author}}"
     extension: yaml
     format: yaml
+    editor: { preview: false }
+    summary: "{{author}} — {{quote | truncate(60)}}"
     fields:
-      - { label: Quote, name: quote, widget: text }
-      - { label: Author, name: author, widget: string }
-      - { label: Role, name: role, widget: string, required: false }
+      - { label: Quote, name: quote, widget: text, hint: "Their words, without quotation marks." }
+      - { label: Name, name: author, widget: string, hint: "As the person agreed to be named." }
+      - { label: Description, name: role, widget: string, required: false, hint: "Optional, e.g. 'Season subscriber' or 'Volunteer since 2010'." }
 
   - name: valueProps
     label: "Donate Page: Why Give Cards"
     label_singular: "Why Give Card"
+    description: "The cards near the top of the Donate page that explain what donations support."
     folder: src/content/valueProps
     create: true
-    slug: "{{slug}}"
+    slug: "{{title}}"
     extension: yaml
     format: yaml
+    editor: { preview: false }
+    summary: "{{title}}"
     fields:
-      - { label: Title, name: title, widget: string }
-      - { label: Description, name: description, widget: text }
-      - {
-          label: Icon,
-          name: icon,
-          widget: string,
-          required: false,
-          hint: "Freeform label — not currently rendered on the site.",
-        }
+      - { label: Heading, name: title, widget: string }
+      - { label: Text, name: description, widget: text }
+      - { label: "Advanced: Icon Name", name: icon, widget: string, required: false, hint: "Not shown on the website at the moment. Leave as is." }
 
   - name: settings
     label: "Settings"
-    description: "Contact details and ticketing settings used across the whole site."
+    description: "Contact details and ticketing links used across the whole site."
+    editor: { preview: false }
     files:
       - name: contact
         label: "Contact Details & Social Links"
-        description: "Phone, email, mailing and street address, and social media links used site-wide."
+        description: "Phone, email, addresses, map location and social media links. Used in the footer, the Contact page, the Visit page and search results."
         file: src/content/contact/contact.yaml
         fields:
-          - { label: Phone, name: phone, widget: string }
-          - { label: Email, name: email, widget: string }
-          - label: Address
+          - { label: Phone, name: phone, widget: string, pattern: ["^\\(?\\d{3}\\)?[-. ]?\\d{3}[-. ]?\\d{4}$", "Use a 10-digit phone number, e.g. 803-536-5454"] }
+          - { label: Email, name: email, widget: string, pattern: ["^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", "Enter a valid email address"] }
+          - label: Street Address
             name: address
             widget: object
             fields:
-              - { label: Street Address, name: line1, widget: string }
+              - { label: Street, name: line1, widget: string }
               - { label: City, name: city, widget: string }
-              - { label: State, name: state, widget: string }
-              - {
-                  label: ZIP,
-                  name: zip,
-                  widget: string,
-                  pattern: ["^\\d{5}(-\\d{4})?$", "Format: 12345 or 12345-6789"],
-                }
-          - {
-              label: Mailing Address,
-              name: mailingAddress,
-              widget: string,
-              required: false,
-              hint: 'e.g. "P.O. Box 1291, Orangeburg, SC 29116" — leave blank if the same as the street address above.',
-            }
-          - {
-              label: Map Latitude,
-              name: mapLat,
-              widget: number,
-              value_type: float,
-              min: -90,
-              max: 90,
-              required: false,
-              hint: "Used for the venue map embed. Leave blank to hide the map.",
-            }
-          - {
-              label: Map Longitude,
-              name: mapLng,
-              widget: number,
-              value_type: float,
-              min: -180,
-              max: 180,
-              required: false,
-              hint: "Used for the venue map embed. Leave blank to hide the map.",
-            }
-          - label: Social Links
+              - { label: State, name: state, widget: string, pattern: ["^[A-Z]{2}$", "Use the 2-letter state code, e.g. SC"] }
+              - { label: ZIP Code, name: zip, widget: string, pattern: ["^\\d{5}(-\\d{4})?$", "Use 12345 or 12345-6789"] }
+          - { label: Mailing Address, name: mailingAddress, widget: string, required: false, hint: "e.g. P.O. Box 1291, Orangeburg, SC 29116. Leave empty if mail goes to the street address." }
+          - label: Social Media Links
             name: socials
             widget: list
+            summary: "{{fields.platform}}"
             fields:
-              - { label: Platform, name: platform, widget: string }
-              - { label: URL, name: url, widget: string }
-          - {
-              label: Contact Form Heading,
-              name: formHeading,
-              widget: string,
-              required: false,
-              hint: "Heading above the message form on the Contact page.",
-            }
-          - {
-              label: Contact Form Intro,
-              name: formIntro,
-              widget: text,
-              required: false,
-              hint: "Intro sentence above the message form on the Contact page.",
-            }
-          - {
-              label: Social Share Image (OG Image),
-              name: ogImage,
-              widget: image,
-              media_folder: /public/images/og,
-              public_folder: /images/og,
-              required: false,
-              hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the Contact page. Leave blank to use the site's generic default share image.",
-            }
+              - { label: Platform Name, name: platform, widget: string, hint: "Shown as the link text, e.g. Facebook" }
+              - { label: Link, name: url, widget: string, pattern: ["^https://", "Paste the full link, starting with https://"] }
+          - { label: Contact Form Heading, name: formHeading, widget: string, required: false }
+          - { label: Contact Form Intro, name: formIntro, widget: text, required: false }
+          - { label: "Advanced: Map Latitude", name: mapLat, widget: number, value_type: float, min: -90, max: 90, required: false, hint: "Position of the venue map pin. Leave empty to hide the map." }
+          - { label: "Advanced: Map Longitude", name: mapLng, widget: number, value_type: float, min: -180, max: 180, required: false, hint: "Position of the venue map pin. Leave empty to hide the map." }
+          - { label: "Advanced: Social Share Image", name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og, hint: "Optional. A wide picture (1200 × 630 pixels) for link previews of the Contact page." }
+
       - name: siteSettings
-        label: "Ticketing (Ludus)"
-        description: "Where Get Tickets buttons go when a show or event has no Ludus Show ID yet."
+        label: "Ticketing & Forms (Ludus)"
+        description: "Links to OPTP's Ludus account. Only change these if Ludus gives you new links."
         file: src/content/siteSettings/siteSettings.yaml
         fields:
-          - {
-              label: Ludus Tickets Fallback URL,
-              name: ludusFallbackUrl,
-              widget: string,
-              pattern: ["^https?://", "Must start with http:// or https://"],
-              hint: "Where a show or event's 'Get Tickets' button sends people when that specific show doesn't have a Ludus Show ID set yet. Defaults to your Ludus events listing page — only change this if your Ludus account URL changes.",
-            }
+          - label: Ludus Ticketing Home Page
+            name: ludusFallbackUrl
+            widget: string
+            pattern: ["^https://optp\\.ludus\\.com/", "Must be a link on optp.ludus.com"]
+            hint: "Used by the 'Open Ludus Ticketing' button on the Tickets page."
+          - label: Audition Interest Form
+            name: ludusAuditionInterestFormUrl
+            widget: string
+            required: false
+            pattern: ["^https://optp\\.ludus\\.com/", "Must be a link on optp.ludus.com"]
+            hint: "The general audition sign-up form in Ludus. Used on the Auditions page when a show doesn't have its own sign-up link."

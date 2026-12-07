@@ -189,7 +189,9 @@ const showSchema = ({ image }: SchemaContext) =>
         label: z.string().optional(),
         accessibilityTag: z.string().optional(),
       })
-    ),
+    )
+      /** Empty (TBA) when no dates are announced — the CMS list is optional, so a cleared list may be omitted entirely. */
+      .default([]),
     venue: z.string(),
     ticketPrice: z.string().optional(),
     /** Optional: before this date, ticket buttons show "on sale" copy instead of linking out. */
@@ -445,7 +447,9 @@ const eventSchema = ({ image }: SchemaContext) =>
             )
             .optional(),
         })
-      ),
+      )
+      /** Empty (TBA) when nothing is announced — the CMS list is optional, so a cleared list may be omitted entirely. */
+      .default([]),
     /** Who's presenting this event — e.g. a guest choir or a private rental. Not an OPTP production. */
     host: z.string().optional(),
     performers: z.array(z.string()).optional(),
