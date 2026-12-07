@@ -600,7 +600,7 @@ const extras = defineCollection({
 
 /**
  * Technical fallback/integration values an editor may need to change without touching code —
- * distinct from `siteCopy`, which is marketing copy.
+ * distinct from the site-wide text collections (homepage, footer, newsletter, labels).
  */
 const siteSettings = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/siteSettings', generateId: literalFilenameId }),
@@ -619,15 +619,44 @@ const siteSettings = defineCollection({
   })),
 });
 
-const siteCopy = defineCollection({
-  loader: glob({ pattern: '*.yaml', base: './src/content/siteCopy', generateId: literalFilenameId }),
+/**
+ * Site-wide text, split by where it appears so each CMS form stays short (docs/cms/CMS_AUDIT.md §3).
+ * All four live in src/content/siteCopy/ as one file each; the id is the literal filename.
+ */
+const singleFile = (file: string) =>
+  glob({ pattern: file, base: './src/content/siteCopy', generateId: literalFilenameId });
+
+/** Homepage hero, history banner and "know before you go" strip. */
+const homepage = defineCollection({
+  loader: singleFile('homepage.yaml'),
   schema: rejectPlaceholders(z.object({
     heroEyebrow: z.string(),
     heroTitle: z.string(),
     heroDescription: z.string(),
+    historyBannerEyebrow: z.string(),
+    historyBannerTitle: z.string(),
+    venueInfoStripTitle: z.string(),
+    /** Social-share image for the Home page. Falls back to the site default when omitted. */
+    ogImage: z.string().optional(),
+  })),
+});
+
+/** Footer text on every page. */
+const footer = defineCollection({
+  loader: singleFile('footer.yaml'),
+  schema: rejectPlaceholders(z.object({
     footerTagline: z.string(),
+    /** Small label under "Blue Bird Theatre" in the footer. */
+    footerEstLabel: z.string(),
     /** Appended after "© 1981–{year} Orangeburg Part-Time Players, " in the footer. */
     footerCopyrightNote: z.string(),
+  })),
+});
+
+/** Homepage newsletter section and the /newsletter/ page. */
+const newsletter = defineCollection({
+  loader: singleFile('newsletter.yaml'),
+  schema: rejectPlaceholders(z.object({
     newsletterEyebrow: z.string(),
     newsletterTitle: z.string(),
     newsletterDescription: z.string(),
@@ -635,11 +664,19 @@ const siteCopy = defineCollection({
     newsletterCtaLabel: z.string(),
     /** Page title (tab + breadcrumb) for /newsletter/. */
     newsletterPageTitle: z.string(),
-    venueInfoStripTitle: z.string(),
+  })),
+});
+
+/** Short labels reused across components. */
+const labels = defineCollection({
+  loader: singleFile('labels.yaml'),
+  schema: rejectPlaceholders(z.object({
     /** Shown next to ticket prices — OPTP passes Ludus service fees on to patrons. */
     ticketFeeNote: z.string(),
     /** Replaces "Get Tickets" before a show's `ticketsOnSaleDate`. `{date}` is replaced with the formatted date. */
-    ticketsOnSaleLabel: z.string(),
+    ticketsOnSaleLabel: z.string().refine((v) => v.includes('{date}'), {
+      message: 'Must include {date} where the on-sale date should appear, e.g. "Tickets on sale {date}".',
+    }),
     /** Visually-hidden suffix announced on links that open in a new tab, e.g. "(opens in new tab)". */
     newTabLabel: z.string(),
     /** Labels for the homepage hero animation pause/play toggle (WCAG 2.2.2). */
@@ -649,13 +686,6 @@ const siteCopy = defineCollection({
     legalEffectiveLabel: z.string(),
     /** Legal pages: prefix before the document version, e.g. "Version". */
     legalVersionLabel: z.string(),
-    /** Small label under "Blue Bird Theatre" in the footer. */
-    footerEstLabel: z.string(),
-    /** Homepage history banner. */
-    historyBannerEyebrow: z.string(),
-    historyBannerTitle: z.string(),
-    /** Social-share image for the Home page. Falls back to the site default when omitted. */
-    ogImage: z.string().optional(),
   })),
 });
 
@@ -677,6 +707,9 @@ export const collections = {
   gallery,
   events,
   archivedEvents,
-  siteCopy,
+  homepage,
+  footer,
+  newsletter,
+  labels,
   siteSettings,
 };

@@ -16,24 +16,24 @@ interface Props {
 
 const { embed = false, level = 'h2' } = Astro.props as Props;
 const Heading = level;
-const { data: siteCopy } = (await getEntry('siteCopy', 'siteCopy'))!;
+const { data: newsletter } = (await getEntry('newsletter', 'newsletter'))!;
 ---
 
 <section class="bg-base-100" data-reveal>
   <div class="mx-auto max-w-(--container-narrow) px-6 py-16 text-center">
     <p class="font-body text-primary mb-2.5 text-eyebrow font-semibold tracking-[0.09em] uppercase">
-      {siteCopy.newsletterEyebrow}
+      {newsletter.newsletterEyebrow}
     </p>
     <Heading class="font-heading text-base-content text-display-sm leading-[1.2] font-semibold tracking-[-0.01em]">
-      {siteCopy.newsletterTitle}
+      {newsletter.newsletterTitle}
     </Heading>
-    <p class="font-body text-base-content/70 mt-2">{siteCopy.newsletterDescription}</p>
+    <p class="font-body text-base-content/70 mt-2">{newsletter.newsletterDescription}</p>
     {embed ? (
       <div class="mx-auto mt-6 max-w-md">
         <LudusSubscribeWidget />
       </div>
     ) : (
-      <Button href="/newsletter/" variant="primary" class="mt-6">{siteCopy.newsletterCtaLabel}</Button>
+      <Button href="/newsletter/" variant="primary" class="mt-6">{newsletter.newsletterCtaLabel}</Button>
     )}
   </div>
 </section>

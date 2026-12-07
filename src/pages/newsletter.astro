@@ -5,15 +5,15 @@ import NewsletterSignup from '@components/NewsletterSignup.astro';
 import { buildBreadcrumbSchema } from '@utils/schema';
 import { getEntry } from 'astro:content';
 
-const { data: siteCopy } = (await getEntry('siteCopy', 'siteCopy'))!;
+const { data: newsletter } = (await getEntry('newsletter', 'newsletter'))!;
 
 const breadcrumbSchema = buildBreadcrumbSchema([
   { name: 'Home', url: '/' },
-  { name: siteCopy.newsletterPageTitle, url: '/newsletter/' },
+  { name: newsletter.newsletterPageTitle, url: '/newsletter/' },
 ]);
 ---
 
-<DefaultLayout title={siteCopy.newsletterPageTitle} description={siteCopy.newsletterDescription}>
+<DefaultLayout title={newsletter.newsletterPageTitle} description={newsletter.newsletterDescription}>
   <Schema schema={breadcrumbSchema} />
   <NewsletterSignup embed level="h1" />
 </DefaultLayout>

@@ -335,33 +335,29 @@ collections:
     description: "The text on each page of the website. Shows, events, FAQs and photos have their own sections in the sidebar."
     editor: { preview: false }
     files:
-      - name: siteCopy
-        label: "Homepage, Footer & Shared Text"
-        description: "Homepage hero and history banner, footer text, newsletter section, and small labels used across the site."
-        file: src/content/siteCopy/siteCopy.yaml
+      - name: homepage
+        label: "Homepage"
+        description: "The big opening section, the history section and the “know before you go” heading on the homepage. Shows, events and other homepage sections come from their own areas."
+        file: src/content/siteCopy/homepage.yaml
         fields:
-          - { label: Homepage Hero Eyebrow, name: heroEyebrow, widget: string }
-          - { label: Homepage Hero Title, name: heroTitle, widget: string }
-          - { label: Homepage Hero Description, name: heroDescription, widget: text }
-          - { label: Footer Tagline, name: footerTagline, widget: text }
-          - { label: Footer Copyright Note, name: footerCopyrightNote, widget: string, hint: 'Appended after "© 1981–{year} Orangeburg Part-Time Players, " in the footer.' }
-          - { label: Ticket Fee Note, name: ticketFeeNote, widget: string }
-          - { label: Tickets On Sale Label, name: ticketsOnSaleLabel, widget: string, hint: "Use {date} where the date should appear." }
-          - { label: New Tab Label (screen readers), name: newTabLabel, widget: string }
-          - { label: Animation Pause Button Label, name: motionPauseLabel, widget: string }
-          - { label: Animation Play Button Label, name: motionPlayLabel, widget: string }
-          - { label: "Legal Pages: Effective Date Label", name: legalEffectiveLabel, widget: string }
-          - { label: "Legal Pages: Version Label", name: legalVersionLabel, widget: string }
-          - { label: Footer Est. Label, name: footerEstLabel, widget: string }
-          - { label: History Banner Eyebrow, name: historyBannerEyebrow, widget: string }
-          - { label: History Banner Title, name: historyBannerTitle, widget: string }
-          - { label: Newsletter Eyebrow, name: newsletterEyebrow, widget: string }
-          - { label: Newsletter Title, name: newsletterTitle, widget: string }
-          - { label: Newsletter Description, name: newsletterDescription, widget: text }
-          - { label: Newsletter Button Label (homepage), name: newsletterCtaLabel, widget: string }
-          - { label: Newsletter Page Title, name: newsletterPageTitle, widget: string }
-          - { label: Venue Info Strip Title (homepage), name: venueInfoStripTitle, widget: string }
-          - { label: Social Share Image, name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og }
+          - { label: "Opening Section: Small Heading", name: heroEyebrow, widget: string, hint: "The short line above the big heading, e.g. OPTP · Est. 1981" }
+          - { label: "Opening Section: Big Heading", name: heroTitle, widget: string }
+          - { label: "Opening Section: Text", name: heroDescription, widget: text }
+          - { label: "History Section: Small Heading", name: historyBannerEyebrow, widget: string }
+          - { label: "History Section: Heading", name: historyBannerTitle, widget: string, hint: "Avoid claims you can't back up, such as 'the largest'. The paragraph under it comes from Pages → About Page: History." }
+          - { label: "“Know Before You Go” Heading", name: venueInfoStripTitle, widget: string }
+          - { label: "Advanced: Social Share Image", name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og, hint: "Optional. A wide picture (1200 × 630 pixels) for link previews of the homepage. Leave empty to use the theater's standard share picture." }
+
+      - name: newsletter
+        label: "Newsletter"
+        description: "The newsletter section on the homepage and the Newsletter page, where the Ludus sign-up form appears."
+        file: src/content/siteCopy/newsletter.yaml
+        fields:
+          - { label: Small Heading, name: newsletterEyebrow, widget: string }
+          - { label: Heading, name: newsletterTitle, widget: string }
+          - { label: Text, name: newsletterDescription, widget: text }
+          - { label: Homepage Button Text, name: newsletterCtaLabel, widget: string, hint: "The button on the homepage that opens the Newsletter page." }
+          - { label: Newsletter Page Name, name: newsletterPageTitle, widget: string, hint: "Shown in the browser tab and the 'Home › …' trail on the Newsletter page." }
 
       - name: history
         label: "About Page: History"
@@ -764,7 +760,7 @@ collections:
 
   - name: settings
     label: "Settings"
-    description: "Contact details and ticketing links used across the whole site."
+    description: "Contact details, footer, shared labels and ticketing links used across the whole site."
     editor: { preview: false }
     files:
       - name: contact
@@ -795,6 +791,28 @@ collections:
           - { label: "Advanced: Map Latitude", name: mapLat, widget: number, value_type: float, min: -90, max: 90, required: false, hint: "Position of the venue map pin. Leave empty to hide the map." }
           - { label: "Advanced: Map Longitude", name: mapLng, widget: number, value_type: float, min: -180, max: 180, required: false, hint: "Position of the venue map pin. Leave empty to hide the map." }
           - { label: "Advanced: Social Share Image", name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og, hint: "Optional. A wide picture (1200 × 630 pixels) for link previews of the Contact page." }
+
+      - name: footer
+        label: "Footer"
+        description: "The text at the bottom of every page. Contact details and social links in the footer come from Contact Details & Social Links."
+        file: src/content/siteCopy/footer.yaml
+        fields:
+          - { label: Short Description, name: footerTagline, widget: text, hint: "The sentence under the logo." }
+          - { label: Line Under the Name, name: footerEstLabel, widget: string, hint: "The small line under “Blue Bird Theatre”, e.g. OPTP · Est. 1981 (1981 is when OPTP was founded)." }
+          - { label: Copyright Line Ending, name: footerCopyrightNote, widget: string, hint: "Follows “© 1981–(this year) Orangeburg Part-Time Players,” at the very bottom." }
+
+      - name: labels
+        label: "Labels & Accessibility Text"
+        description: "Short bits of text reused across the site, including words read aloud by screen readers. Change these rarely."
+        file: src/content/siteCopy/labels.yaml
+        fields:
+          - { label: Ticket Fee Note, name: ticketFeeNote, widget: string, hint: "Shown in brackets after every ticket price, e.g. plus Ludus service fees." }
+          - { label: "“Tickets on Sale” Button Text", name: ticketsOnSaleLabel, widget: string, pattern: ["[{]date[}]", "Include {date} where the date should appear"], hint: "Shown instead of Get Tickets before the on-sale date. Keep {date} — it's replaced with the date." }
+          - { label: "Screen Readers: New Tab Warning", name: newTabLabel, widget: string, hint: "Read aloud after links that open in a new tab, e.g. (opens in new tab). Not visible on screen." }
+          - { label: "Homepage Animation: Pause Button", name: motionPauseLabel, widget: string }
+          - { label: "Homepage Animation: Play Button", name: motionPlayLabel, widget: string }
+          - { label: "Privacy & Terms Pages: “Effective” Label", name: legalEffectiveLabel, widget: string }
+          - { label: "Privacy & Terms Pages: “Version” Label", name: legalVersionLabel, widget: string }
 
       - name: siteSettings
         label: "Ticketing & Forms (Ludus)"

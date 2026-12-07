@@ -12,7 +12,7 @@ import { getEntry } from 'astro:content';
 const props = Astro.props as LayoutProps;
 const page = resolveFrontmatter(props);
 const headings = (props.headings ?? []).filter((h) => h.depth === 2);
-const { data: siteCopy } = (await getEntry('siteCopy', 'siteCopy'))!;
+const { data: labels } = (await getEntry('labels', 'labels'))!;
 
 // Approval guard (docs/compliance/REMEDIATION_PLAN.md): unapproved legal text must never reach
 // the production site. Netlify sets CONTEXT=production only for production deploys, so drafts
@@ -27,8 +27,8 @@ if (page.legalStatus === 'approved' && (!page.effectiveDate || !page.version)) {
 }
 const metaLine = page.effectiveDate
   ? [
-      `${siteCopy.legalEffectiveLabel} ${formatDate(page.effectiveDate)}`,
-      page.version ? `${siteCopy.legalVersionLabel} ${page.version}` : undefined,
+      `${labels.legalEffectiveLabel} ${formatDate(page.effectiveDate)}`,
+      page.version ? `${labels.legalVersionLabel} ${page.version}` : undefined,
     ]
       .filter(Boolean)
       .join(' · ')

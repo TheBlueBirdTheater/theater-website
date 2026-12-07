@@ -31,7 +31,7 @@ const sizeClasses = {
 
 const Tag = href ? 'a' : 'button';
 const opensNewTab = Boolean(href) && rest.target === '_blank';
-const newTabLabel = opensNewTab ? (await getEntry('siteCopy', 'siteCopy'))!.data.newTabLabel : undefined;
+const newTabLabel = opensNewTab ? (await getEntry('labels', 'labels'))!.data.newTabLabel : undefined;
 ---
 
 <Tag

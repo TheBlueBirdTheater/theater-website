@@ -11,7 +11,8 @@ import Icon from "@components/Icon.astro";
 import logo from "@assets/logo.png";
 
 const { data: contact } = (await getEntry("contact", "contact"))!;
-const { data: siteCopy } = (await getEntry("siteCopy", "siteCopy"))!;
+const { data: footer } = (await getEntry("footer", "footer"))!;
+const { data: labels } = (await getEntry("labels", "labels"))!;
 const currentYear = new Date().getFullYear();
 const { line1, city, state, zip } = contact.address;
 const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(`${line1}, ${city}, ${state} ${zip}`)}`;
@@ -37,12 +38,12 @@ const contactIconClass =
           <div
             class="font-heading text-fineprint font-semibold tracking-[0.03em] text-secondary-accessible"
           >
-            {siteCopy.footerEstLabel}
+            {footer.footerEstLabel}
           </div>
         </div>
       </div>
       <p class="max-w-[320px] text-sm text-light-blue-tint">
-        {siteCopy.footerTagline}
+        {footer.footerTagline}
       </p>
     </div>
     <nav data-reveal data-reveal-delay="80" aria-labelledby="footer-nav-explore">
@@ -95,7 +96,7 @@ const contactIconClass =
         >
           <Icon icon={faLocationDot} class={contactIconClass} />
           <span>{line1}<br />{city}, {state} {zip}</span>
-          <span class="sr-only"> {siteCopy.newTabLabel}</span>
+          <span class="sr-only"> {labels.newTabLabel}</span>
         </a>
         <a href={`tel:${contact.phone}`} class={contactRowClass}>
           <Icon icon={faPhone} class={contactIconClass} />
@@ -117,7 +118,7 @@ const contactIconClass =
             >
               {social.platform}
               <Icon icon={faArrowUpRightFromSquare} class="h-2.5 w-2.5" />
-              <span class="sr-only"> {siteCopy.newTabLabel}</span>
+              <span class="sr-only"> {labels.newTabLabel}</span>
             </a>
           ))
         }
@@ -129,7 +130,7 @@ const contactIconClass =
       class="mx-auto flex max-w-(--container-max) flex-col gap-2 px-4 py-5 text-eyebrow text-light-blue-tint sm:flex-row sm:justify-between"
     >
       <span
-        >© 1981–{currentYear} Orangeburg Part-Time Players, {siteCopy.footerCopyrightNote}</span
+        >© 1981–{currentYear} Orangeburg Part-Time Players, {footer.footerCopyrightNote}</span
       >
       <div class="flex gap-5">
         <a href="/privacy/" class={linkClass}>Privacy Policy</a>

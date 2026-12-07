@@ -39,7 +39,7 @@ const ticketUrl = getTicketUrl(data.ludusShowId);
 const onSaleDate = 'ticketsOnSaleDate' in data ? data.ticketsOnSaleDate : undefined;
 const ticketPrice = 'ticketPrice' in data ? data.ticketPrice : undefined;
 const ticketState = getTicketState({ onSaleDate, allShowingsPast: status === 'past' });
-const { data: copy } = (await getEntry('siteCopy', 'siteCopy'))!;
+const { data: copy } = (await getEntry('labels', 'labels'))!;
 
 const cardClasses = [
   'bg-base-100 flex flex-col overflow-hidden rounded-lg border shadow-card',

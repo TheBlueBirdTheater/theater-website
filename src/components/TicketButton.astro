@@ -17,7 +17,7 @@ interface Props {
 const { state, href, onSaleDate, variant = 'primary', size = 'md', class: className, label = 'Get Tickets' } =
   Astro.props as Props;
 
-const { data: copy } = (await getEntry('siteCopy', 'siteCopy'))!;
+const { data: copy } = (await getEntry('labels', 'labels'))!;
 const onSaleText =
   state === 'upcoming' && onSaleDate ? copy.ticketsOnSaleLabel.replace('{date}', formatDate(onSaleDate)) : '';
 ---

@@ -6,14 +6,14 @@ import theaterFront from '@assets/images/bluebird-front.png';
 import { getEntry } from 'astro:content';
 
 const { data: history } = (await getEntry('history', 'history'))!;
-const { data: siteCopy } = (await getEntry('siteCopy', 'siteCopy'))!;
+const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
 ---
 
 <section class="mx-auto max-w-(--container-max) px-4 py-16" data-reveal>
   <div class="grid items-center gap-12 md:grid-cols-[1.1fr_0.9fr]">
     <div>
       <p class="font-heading text-primary/10 mb-3 text-display-lg leading-none font-bold" aria-hidden="true">1981</p>
-      <SectionHeading eyebrow={siteCopy.historyBannerEyebrow} title={siteCopy.historyBannerTitle} />
+      <SectionHeading eyebrow={homepage.historyBannerEyebrow} title={homepage.historyBannerTitle} />
       <p class="font-body text-base-content mt-4 max-w-170 text-lead">{history.intro}</p>
       <Button href="/about/" variant="primary" class="mt-6">Read Our Story</Button>
     </div>

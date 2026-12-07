@@ -18,7 +18,7 @@ import { getVenueContact, getTicketUrl } from '@data/venue';
 import { getEntry } from 'astro:content';
 
 const contact = await getVenueContact();
-const { data: siteCopy } = (await getEntry('siteCopy', 'siteCopy'))!;
+const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
 
 const theaterSchema = buildTheaterVenueSchema({
   name: THEATRE_NAME,
@@ -74,7 +74,7 @@ const featuredEventSchema = (() => {
 <DefaultLayout
   title="Blue Bird Theatre | Live Theater in Orangeburg, SC"
   description="Blue Bird Theatre is a historic community theater in Orangeburg, SC, home to the Orangeburg Part-Time Players."
-  image={siteCopy.ogImage}
+  image={homepage.ogImage}
   imageAlt="Blue Bird Theatre, home of the Orangeburg Part-Time Players in Orangeburg, SC"
 >
   <Schema

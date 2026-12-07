@@ -1,0 +1,9 @@
+# Short labels reused across the site (ticket notes, screen-reader text, legal-page labels).
+# Edit in the CMS under Settings → Labels & Accessibility Text.
+ticketFeeNote: "plus Ludus service fees"
+ticketsOnSaleLabel: "Tickets on sale {date}"
+newTabLabel: "(opens in new tab)"
+motionPauseLabel: "Pause animation"
+motionPlayLabel: "Play animation"
+legalEffectiveLabel: "Effective"
+legalVersionLabel: "Version"

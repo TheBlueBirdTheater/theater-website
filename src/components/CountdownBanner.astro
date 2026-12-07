@@ -17,7 +17,7 @@ interface Props {
 }
 
 const { next, isPast, title, kind, ticketUrl, ticketPrice } = Astro.props as Props;
-const { data: copy } = (await getEntry('siteCopy', 'siteCopy'))!;
+const { data: copy } = (await getEntry('labels', 'labels'))!;
 const targetUtc =!isPast && next ? toUtcInstant(next) : null;
 
 const diffMs = targetUtc ? Math.max(targetUtc.getTime() - Date.now(), 0) : 0;

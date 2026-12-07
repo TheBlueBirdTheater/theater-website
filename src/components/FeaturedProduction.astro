@@ -49,7 +49,7 @@ const view =
 
 // Featured items are never past (getUpcomingWhatsOn filters them out).
 const ticketState = getTicketState({ onSaleDate: view.onSaleDate, allShowingsPast: view.status === 'past' });
-const { data: copy } = (await getEntry('siteCopy', 'siteCopy'))!;
+const { data: copy } = (await getEntry('labels', 'labels'))!;
 ---
 
 <section class="mx-auto max-w-(--container-max) px-4 py-14 md:py-16" data-reveal>
