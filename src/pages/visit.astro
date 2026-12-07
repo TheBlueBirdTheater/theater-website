@@ -6,12 +6,13 @@ import InfoRow from '@components/InfoRow.astro';
 import VenueMap from '@components/VenueMap.astro';
 import Button from '@components/Button.astro';
 import { buildBreadcrumbSchema } from '@utils/schema';
-import { getEntry, getCollection } from 'astro:content';
+import { getCollection } from 'astro:content';
 import { getVenueContact, THEATRE_NAME } from '@data/venue';
+import { getPinnedFaq } from '@utils/faqs';
 
 const contact = await getVenueContact();
-const parkingFaq = await getEntry('faqs', 'venue-parking');
-const showtimesFaq = await getEntry('faqs', 'tickets-showtimes');
+const parkingFaq = await getPinnedFaq('venue-parking');
+const showtimesFaq = await getPinnedFaq('tickets-showtimes');
 const venueFaqs = await getCollection('faqs', ({ data }) => data.category === 'Venue');
 
 const venueAddress = `${THEATRE_NAME}, ${contact.address.streetAddress}, ${contact.address.addressLocality}, ${contact.address.addressRegion} ${contact.address.postalCode}`;
@@ -45,12 +46,12 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 
     <div class="mt-10">
       <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Parking</h2>
-      {parkingFaq && <p class="font-body text-base-content mt-2">{parkingFaq.data.answer}</p>}
+      <p class="font-body text-base-content mt-2">{parkingFaq.data.answer}</p>
     </div>
 
     <div class="mt-8">
       <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">What to Expect</h2>
-      {showtimesFaq && <p class="font-body text-base-content mt-2">{showtimesFaq.data.answer}</p>}
+      <p class="font-body text-base-content mt-2">{showtimesFaq.data.answer}</p>
       <p class="font-body text-base-content mt-2">
         Doors-open time varies by show — check your show's own page for its exact time. Concessions are typically available in the lobby before the show and during intermission.
       </p>

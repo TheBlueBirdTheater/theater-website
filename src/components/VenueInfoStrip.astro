@@ -4,11 +4,12 @@ import InfoRow from '@components/InfoRow.astro';
 import Button from '@components/Button.astro';
 import { getVenueContact } from '@data/venue';
 import { getEntry } from 'astro:content';
+import { getPinnedFaq } from '@utils/faqs';
 
 const contact = await getVenueContact();
-const parkingFaq = await getEntry('faqs', 'venue-parking');
-const showtimesFaq = await getEntry('faqs', 'tickets-showtimes');
-const ticketCostFaq = await getEntry('faqs', 'tickets-cost');
+const parkingFaq = await getPinnedFaq('venue-parking');
+const showtimesFaq = await getPinnedFaq('tickets-showtimes');
+const ticketCostFaq = await getPinnedFaq('tickets-cost');
 const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
 ---
 
@@ -19,9 +20,9 @@ const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
       label="Address"
       value={`${contact.address.streetAddress}, ${contact.address.addressLocality}, ${contact.address.addressRegion} ${contact.address.postalCode}`}
     />
-    {parkingFaq && <InfoRow label="Parking" value={parkingFaq.data.answer} />}
-    {showtimesFaq && <InfoRow label="Showtimes" value={showtimesFaq.data.answer} />}
-    {ticketCostFaq && <InfoRow label="Ticket Prices" value={ticketCostFaq.data.answer} />}
+    <InfoRow label="Parking" value={parkingFaq.data.answer} />
+    <InfoRow label="Showtimes" value={showtimesFaq.data.answer} />
+    <InfoRow label="Ticket Prices" value={ticketCostFaq.data.answer} />
   </div>
   <Button href="/contact/" variant="ghost" class="mt-6">Contact & FAQ</Button>
 </section>

@@ -34,7 +34,7 @@ media_folder: public/images/og
 public_folder: /images/og
 
 # File names for new entries: plain ASCII, accents removed (é -> e). Duplicate names get a
-# numeric suffix (Decap's default slug_collision: suffix), so a new entry never overwrites one.
+# numeric suffix (Decap does this automatically on a filename collision), so a new entry never overwrites one.
 slug:
   encoding: ascii
   clean_accents: true
@@ -648,7 +648,7 @@ collections:
   - name: faqs
     label: "FAQs"
     label_singular: "FAQ"
-    description: "Frequently asked questions. The category decides where each one appears: Auditions → Auditions page, Venue → Visit page, Tickets and Get Involved → Contact page."
+    description: "Frequently asked questions. The category decides where each one appears: Venue → Visit page; Auditions → Auditions page and Contact page; Tickets and Get Involved → Contact page."
     folder: src/content/faqs
     identifier_field: question
     create: true
@@ -670,7 +670,7 @@ collections:
         name: category
         widget: select
         options: [Auditions, Get Involved, Tickets, Venue]
-        hint: "Where this question appears. Auditions → Auditions page, Venue → Visit page, Tickets and Get Involved → Contact page."
+        hint: "Where this question appears. Venue → Visit page; Auditions → Auditions page and Contact page; Tickets and Get Involved → Contact page."
 
   - name: gallery
     label: "Photo Gallery"

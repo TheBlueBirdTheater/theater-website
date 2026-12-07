@@ -20,7 +20,7 @@ const ludusUrl = z.string().refine(
 
 /**
  * glob()'s default id generation runs filenames through github-slugger, which
- * lowercases them (`siteCopy.yaml` -> id `sitecopy`). For singleton
+ * lowercases them (`getInvolved.yaml` -> id `getinvolved`). For singleton
  * collections addressed by a hardcoded getEntry(collection, id) call
  * elsewhere, that silently breaks the lookup unless the filename is already
  * all-lowercase. This keeps the id as the literal filename instead.
@@ -73,6 +73,8 @@ const PLACEHOLDER_PATTERN = /\[[A-Z][^[\]]{2,}\]|«(?:OWNER|COUNSEL|DEVELOPER):/
  * already runs Zod validation on every `astro dev`/`astro build`, so this needs no separate
  * script or npm-script wiring; a violation fails the build with the offending file and field path.
  */
+// Note: the returned schema is a ZodPipe at runtime, typed as T only so CollectionEntry inference
+// is unchanged. Don't call ZodObject-only methods (.extend/.shape/.pick/.omit) on the result.
 function rejectPlaceholders<T extends z.ZodTypeAny>(schema: T): T {
   return z.preprocess(stripBlank, schema.superRefine((value, ctx) => {
     const walk = (node: unknown, path: (string | number)[]) => {
@@ -104,12 +106,18 @@ function rejectPlaceholders<T extends z.ZodTypeAny>(schema: T): T {
  */
 function stripBlank(node: unknown): unknown {
   const isBlank = (v: unknown) => v === null || (typeof v === 'string' && v.trim() === '');
+  const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+    !!v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype;
   if (Array.isArray(node)) return node.filter((v) => !isBlank(v)).map(stripBlank);
-  if (node && typeof node === 'object' && Object.getPrototypeOf(node) === Object.prototype) {
+  if (isPlainObject(node)) {
     return Object.fromEntries(
       Object.entries(node)
         .filter(([, v]) => !isBlank(v))
-        .map(([k, v]) => [k, stripBlank(v)])
+        .map(([k, v]) => [k, stripBlank(v)] as const)
+        // A group whose every field was cleared (e.g. Auditions, an "Other Ways to Give" box)
+        // counts as absent, not as an empty object that passes validation or fails on "heading".
+        // List items are kept as-is so an emptied list row still fails its required fields.
+        .filter(([, v]) => !(isPlainObject(v) && Object.keys(v).length === 0))
     );
   }
   return node;
@@ -324,7 +332,7 @@ const faqs = defineCollection({
   schema: rejectPlaceholders(z.object({
     question: z.string(),
     answer: z.string(),
-    /** Must match the CMS dropdown. Auditions -> /auditions/, Venue -> /visit/, everything else -> /contact/. */
+    /** Must match the CMS dropdown. Venue -> /visit/; everything else -> /contact/; Auditions also -> /auditions/. */
     category: z.enum(['Auditions', 'Get Involved', 'Tickets', 'Venue'], {
       error: 'FAQ category must be one of: Auditions, Get Involved, Tickets, Venue.',
     }),

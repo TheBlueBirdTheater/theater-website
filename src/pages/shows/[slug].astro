@@ -24,6 +24,7 @@ import { getNextShowing, toVenueIsoString, type Showing } from '@utils/showings'
 import { formatAccessibilitySummary } from '@utils/accessibility';
 import { isAuditionActive } from '@utils/auditions';
 import { isBuildableSeason } from '@utils/seasons';
+import { getPinnedFaq } from '@utils/faqs';
 import { truncate } from '@utils/text';
 
 export async function getStaticPaths() {
@@ -61,8 +62,8 @@ const { next: nextShowing, isPast: allShowingsPast } = getNextShowing(showings);
 const ticketState = getTicketState({ onSaleDate: data.ticketsOnSaleDate, allShowingsPast });
 const { data: labels } = (await getEntry('labels', 'labels'))!;
 
-const parkingFaq = await getEntry('faqs', 'venue-parking');
-const locationFaq = await getEntry('faqs', 'venue-location');
+const parkingFaq = await getPinnedFaq('venue-parking');
+const locationFaq = await getPinnedFaq('venue-location');
 
 const eventSchemas = data.runDates.map((rd) =>
   buildEventSchema({
@@ -91,7 +92,7 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
   title={data.title}
   description={data.metaDescription ?? truncate(data.synopsis)}
   image={data.ogImage ?? data.posterImage?.src}
-  imageAlt={data.posterAlt}
+  imageAlt={data.ogImage ? undefined : data.posterAlt}
 >
   <Schema schema={eventSchemas} />
   <Schema schema={breadcrumbSchema} />
@@ -175,8 +176,8 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
         <KnowBeforeYouGo
           doorsOpenMinutesBefore={data.doorsOpenMinutesBefore}
           runTime={data.runTime}
-          parkingAnswer={parkingFaq?.data.answer}
-          locationAnswer={locationFaq?.data.answer}
+          parkingAnswer={parkingFaq.data.answer}
+          locationAnswer={locationFaq.data.answer}
           accessibilityNote={formatAccessibilitySummary(data.accessibility)}
           concessionsNote={data.concessionsNote}
           dressCode={data.dressCode}
