@@ -109,19 +109,19 @@ The general text on the Auditions page lives in **Pages → Auditions & Junior O
 
 | Category | Appears on |
 |---|---|
-| Auditions | Auditions page |
-| Get Involved | Get Involved page |
+| Auditions | Auditions page and Contact page |
+| Get Involved | Contact page |
 | Tickets | Contact page |
 | Venue | Visit page |
 
-Three FAQs are also shown in fixed spots: **"Where do I park?"**, **"Where is the Blue Bird Theatre located?"** (both on the Visit page and every show and event page) and **"What time do performances start?"** (Visit page). You can edit their wording, but **don't delete them**. If you do, that answer silently disappears from those pages.
+Four FAQs are also shown in fixed spots: **"Where do I park?"**, **"Where is the Blue Bird Theatre located?"**, **"What time do performances start?"** and **"How much do tickets cost?"** (on the homepage, the Visit page and/or every show and event page). You can edit their wording, but **don't delete them**. If one is deleted, the website stops updating (it keeps showing the previous version) until an administrator restores it.
 
 ### Edit page text
 
 Click **Pages**, then the page. Change the text and save.
 - A **"small heading"** is the short line above a big title.
 - **"Button text"** is the words on a button.
-- Don't type square brackets like `[SHOW TITLE]`. The site treats bracketed text as an unfinished placeholder and **refuses to publish** it.
+- Don't type square brackets like `[SHOW TITLE]`. The site treats bracketed text that starts with a capital letter as an unfinished placeholder and **refuses to publish** it. That includes ordinary text like `[Sold Out]`, so use parentheses instead: `(Sold Out)`.
 
 ### Hide a show without deleting it
 
@@ -211,4 +211,4 @@ Once a season is two or more years old, an administrator moves its shows and eve
 | Publish | Set status to Ready → Publish → Publish now | Live in a few minutes |
 | Undo a mistake | Edit and republish, or ask the administrator | Every version is kept |
 
-**Never:** type `[brackets]` into a field, delete the parking, location or showtimes FAQs, or look for posters in the Media tab.
+**Never:** type `[brackets]` into a field, delete the parking, location, showtimes or ticket-price FAQs, or look for posters in the Media tab.

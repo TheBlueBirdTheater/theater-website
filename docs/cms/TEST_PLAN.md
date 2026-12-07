@@ -4,6 +4,16 @@ This covers commits `40ed4a9`, `6e0d6e4`, `7cc0cbd`, `5724b06` and `1bf7c9b`, pl
 
 **Status rule:** an item is marked **Passed** only after someone has run it and recorded the result here. Everything below starts as **Not executed**.
 
+### Results so far (2026-12-07, stabilization pass)
+
+| Check | Result | Who / where |
+|---|---|---|
+| Independent code review of `b46a9fa..5f690d7` | Done. No Critical/High findings. Fixed: emptied groups, FAQ placement docs, pinned `tickets-cost`, share-image alt pairing, wording. | Review agent (read-only) |
+| siteCopy migration: all 21 keys present once with identical values | **Verified** by file comparison against `b46a9fa:siteCopy.yaml` (not by rendering) | Review agent |
+| `scripts/test-venue-time.mjs` (13 DST/Eastern-date checks) | **Passed** under TZ=UTC, Pacific/Auckland, America/Los_Angeles, America/New_York | Agent, WSL, Node 22.15.0 |
+| No open `cms/*` draft branches | **Passed** (`git ls-remote` empty) | Agent |
+| A1–A4, B1–B2, section 3, section 4 | **Blocked.** Project rule: agents don't run npm, npx or astro. Operator to run. | none |
+
 **Who runs what:** an agent doesn't run npm, npx or astro in this repo. The operator runs the commands in WSL and records the output.
 
 ## 1. Automated checks (operator, WSL)
@@ -21,6 +31,7 @@ node scripts/check-dist.mjs
 | A1 | `npx astro check` | 0 errors. The siteCopy split changed about 18 consumers, and `posterAlt` is now optional. | Not executed |
 | A2 | `npm run build` | Succeeds. All existing content passes the new validation (it was checked by reading the files, not by running the build). | Not executed |
 | A3 | `node scripts/check-dist.mjs` | All checks pass | Not executed |
+| A3b | `TZ=UTC node --experimental-strip-types --no-warnings scripts/test-venue-time.mjs` (also in CI) | 13 checks passed | Passed by agent (see above); CI run not yet executed |
 | A4 | CI on push (`.github/workflows/ci.yml`) | Green | Not executed |
 
 **Known risk for A1 and A2:** `rejectPlaceholders` now wraps every schema in `z.preprocess(...)`. If Astro's content-schema JSON generation or type inference objects to that, the error will name `content.config.ts`. The fix is to move the blank-stripping into the `superRefine` path. Send the error output back to the agent.
@@ -43,6 +54,8 @@ git worktree remove ../tw-before
 | # | Expected differences | Status |
 |---|---|---|
 | B1 | Bluebird Sings! Praise: the event image's `alt` text is now the new description | Not executed |
+| B1b | Pages that set a separate social share image no longer send the poster's description as `og:image:alt` | Not executed |
+| B1c | If the build runs between 7 PM and midnight Eastern, the status, on-sale and past states may differ from the baseline build. That's the intended Eastern-time fix. Compare both builds at the same time of day to avoid the noise. | Not executed |
 | B2 | Nothing else in page text or markup. Asset hashes (`_astro/`) are excluded. Any other difference means a regression from the siteCopy split or the sorting, so send the diff back. | Not executed |
 
 ## 3. CMS editor tests (operator or editor, in the browser)
@@ -80,6 +93,8 @@ For each of Shows, Events, FAQs, Photo Gallery, Board & Staff, Testimonials and 
 | F1 | FAQ: the category dropdown | Offers only Auditions, Get Involved, Tickets and Venue. The filter by category works. | Not executed |
 | T1 | Board & Staff: the Group dropdown | Shows "Board of Directors" and "Staff" and saves `board` or `staff` | Not executed |
 | P1 | Pages → each file opens | Homepage, Newsletter, History, Stats, Auditions & Junior OPTP, Get Involved, Donate, Rentals and Press Kit all open. Rentals saves without Stage Dimensions. | Not executed |
+| P3 | Pages → Donate: clear every field of one "Other Ways to Give" box, then save, publish locally and build | The build succeeds and the box is hidden (emptied groups count as absent) | Not executed |
+| F2 | Delete a pinned FAQ (e.g. "Where do I park?") locally, then build | The build fails with the "FAQ … is missing … Restore it" message. Then restore the file. | Not executed |
 | P2 | Settings → each file opens | Contact, Footer, Labels and Ticketing all open. An invalid phone, email or `http://` social link is rejected. | Not executed |
 | M1 | Media tab | Lists the social-share images (`public/images/og`). This is the documented limitation. | Not executed |
 

@@ -17,6 +17,9 @@ published, so nothing goes live without a review step.
 This is the friendlier option if you're not comfortable editing YAML by hand, or if you want that
 review step.
 
+Step-by-step instructions for volunteer editors (no GitHub knowledge assumed) are in
+[docs/cms/EDITOR_GUIDE.md](cms/EDITOR_GUIDE.md).
+
 ## Option 2: hand-editing the files
 
 Every collection's files live under `src/content/<collection-name>/`. Open the relevant YAML (or
@@ -54,7 +57,7 @@ box-office platform. `ludusShowId` is the only ticket-link field on a show or ev
 its Ludus page (there is no separate ticket URL). Set the optional `ticketsOnSaleDate` to show a
 "Tickets on sale {date}" label instead of the button until that date; the button is hidden
 automatically once the last showing has passed. Prices render with the "plus Ludus service fees"
-note from Site-Wide Copy. Without a `ludusShowId`, visitors land on the site's own `/tickets/` page instead, which in
+note from `ticketFeeNote` in `src/content/siteCopy/labels.yaml` (CMS: Settings → Labels & Accessibility Text). Without a `ludusShowId`, visitors land on the site's own `/tickets/` page instead, which in
 turn reads a general Ludus link from the `siteSettings` collection — so a show never ends up with
 a dead ticket link just because it doesn't have its own Ludus ID yet. For how Ludus itself works
 (not this project's specific integration, but the platform's own features and workflows), see

@@ -110,7 +110,7 @@ There are two ways to do this:
 | Drafts | `publish_mode: editorial_workflow`. Each unsaved-to-site change is a `cms/<collection>/<entry>` branch and pull request | Drafts are invisible on the site. The board is shared, so editors can see and publish each other's drafts. |
 | Review | The Draft → In Review → Ready columns are labels only. Decap doesn't require a second person. | The guide asks for a second check on dates, prices and names. To enforce it, a GitHub branch protection rule requiring an approving review on `main` would block Decap's publish; it isn't recommended for a volunteer team. |
 | Publish | Merges the branch into `main`. Netlify rebuilds (minutes). | Build-time validation (`content.config.ts`) rejects bad content. **A failed build leaves the previous site live.** The editor sees no error in the CMS, so the guide tells them how to notice and escalate. |
-| Delete | Deleting a published entry commits to `main` directly, not through the board | Guide steers editors to **Hide From Website**. Three FAQs used in fixed spots are named in the guide. |
+| Delete | Deleting a published entry commits to `main` directly, not through the board | Guide steers editors to **Hide From Website**. Four FAQs used in fixed spots are named in the guide, and deleting one now fails the build with a restore instruction (`src/utils/faqs.ts`), so the live site keeps the previous version. |
 | Recovery | Every publish is a git commit with the editor's name | Administrator restores from history (`git log -- <file>`, `git checkout <sha> -- <file>`, commit). |
 | Archive | `scripts/archive-seasons.mjs` (manual, each January) moves 2+ season-old shows and events to `src/archive/` | They leave the CMS but still render on `/shows/archive/`. Documented in the guide. |
 | Draft branches vs renames | Collection `name`s appear in branch names | `name`s were not changed, only labels, so no drafts can be orphaned. No `cms/*` branches existed when checked on 2026-12-07. |
@@ -121,7 +121,7 @@ Legend: **COMPLETE** = implemented and checked by reading or linting. *Runtime-v
 
 | Item | Status | Commit | Notes |
 |---|---|---|---|
-| CMS-01 identifier fields | COMPLETE (not runtime-tested) | 40ed4a9 | `identifier_field` question / alt / name / author. Decap default `slug_collision: suffix` prevents overwrites. Existing files untouched. TEST_PLAN C3–C4. |
+| CMS-01 identifier fields | COMPLETE (not runtime-tested) | 40ed4a9 | `identifier_field` question / alt / name / author. Decap adds a numeric suffix on a filename collision, so nothing is overwritten. Existing files untouched. TEST_PLAN C3–C4. |
 | CMS-02 Media tab | PARTIALLY COMPLETE / NOT SUPPORTED | 40ed4a9 | The global folder now points at `public/images/og` (lists social-share images). Every image field has a hint, and the guide has a section on it. **Hiding the Media tab or listing all folders is not supported** by Decap 3.19 without an external media library. Section folders and the Astro image pipeline are unchanged. |
 | CMS-03 FAQ category | COMPLETE | 40ed4a9, 1bf7c9b | Select with 4 values (stored values unchanged), `z.enum` in the schema, and a category filter in the list. Contact and Visit now filter by category instead of filename prefix, so CMS-created Venue FAQs land on Visit. |
 | CMS-04 Board/Staff labels | COMPLETE | 40ed4a9 | Stores `board`/`staff` as before |
@@ -139,6 +139,27 @@ Legend: **COMPLETE** = implemented and checked by reading or linting. *Runtime-v
 
 ### Known limitations (not fixed)
 
-- Site-side "is this show past / on sale" logic (`toDateTime`, `getStatusFromDates`) uses the build machine's local time (UTC on Netlify). Around midnight ET a status can flip up to 5 hours early. The venue-timezone helpers in `showings.ts` are correct. DEFERRED.
+- ~~Site-side "is this show past / on sale" logic uses the build machine's local time.~~ **Fixed in the stabilization commit.** `venueToday()` and `venueWallClockToUtc()` in `showings.ts` are now used by the status, on-sale, past, season, auditions-sort and footer-year logic. `scripts/test-venue-time.mjs` covers DST boundaries and runs in CI.
+- Gallery file names are built from the full photo description, so they can be long. They work, but they're untidy. DEFERRED.
+- The placeholder check rejects any `[Capitalised text]`, including real text such as `[Sold Out]`. The guide tells editors to use parentheses. The pattern was kept, because tightening it would stop it catching mixed-case placeholders like `[Actor Name]`.
 - Decap shows schema errors only at build time, not in the editor, for cross-field rules (conditional alt, date order, duplicates). The CMS hints explain them.
 - The status only updates after a rebuild. There's no scheduled rebuild, so "on sale" and "past" states change on the next publish or deploy. DEFERRED.
+
+## Stabilization pass (2026-12-07)
+
+Classifications: VERIFIED (executed and passed) / IMPLEMENTED BUT UNTESTED / BLOCKED / DEFERRED / NOT SUPPORTED.
+
+| Item | Status | Notes |
+|---|---|---|
+| Independent review of `b46a9fa..5f690d7` | Done | No Critical or High findings. Medium and Low findings fixed below. |
+| siteCopy values preserved | VERIFIED (file comparison) | All 21 keys present once, byte-identical. Rendering is not yet compared (TEST_PLAN B2). |
+| Emptied optional groups (Auditions, Other Ways to Give boxes) | IMPLEMENTED BUT UNTESTED | `stripBlank` drops objects left empty. Before, `auditions: {}` created a never-expiring "TBA" audition listing, and an emptied Donate box failed on "heading". |
+| FAQ placement docs | IMPLEMENTED BUT UNTESTED | Contact shows every non-Venue FAQ, including Auditions (unchanged behaviour). Guide, hint, description and schema comment corrected. |
+| Pinned FAQs (parking, location, showtimes, ticket prices) | IMPLEMENTED BUT UNTESTED | `src/utils/faqs.ts#getPinnedFaq`. A deleted pinned FAQ fails the build with a restore instruction instead of silently vanishing. Used by VenueInfoStrip, Visit and the show and event pages. |
+| Eastern Time for date logic | VERIFIED (unit), build untested | `venueToday` and `venueWallClockToUtc`. 13 DST and midnight checks pass under 4 machine time zones. Added to CI. |
+| Social-share image alt | IMPLEMENTED BUT UNTESTED | `og:image:alt` uses the poster or image description only when the poster or image is the share image |
+| OAuth login secret | Findings documented, rotation is an owner action | RELEASE_CHECKLIST section 6. Not committed and not logged. The Netlify variable is not marked secret, so rotate it. |
+| Scheduled rebuilds | DEFERRED | Approach, frequency and cost notes in RELEASE_CHECKLIST section 7 |
+| Build, astro check, dist check, before/after, CMS acceptance tests | BLOCKED | Project rule: the operator runs npm, npx and astro in WSL |
+| Gallery file names from long descriptions | DEFERRED | Cosmetic |
+| Hiding the Media tab | NOT SUPPORTED | Decap 3.19 |
