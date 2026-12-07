@@ -59,7 +59,7 @@ const badgeClasses = [
     <Tag href={archived ? undefined : `/shows/${show.id}/`} class="flex flex-col no-underline">
       <div class="border-line relative aspect-4/3 overflow-hidden border-b">
         {data.posterImage ? (
-          <Image src={data.posterImage} alt={data.posterAlt} format="webp" class="h-full w-full object-cover" loading="lazy" />
+          <Image src={data.posterImage} alt={data.posterAlt ?? data.title} format="webp" class="h-full w-full object-cover" loading="lazy" />
         ) : (
           <ImagePlaceholder label="Poster coming soon" class="h-full w-full" />
         )}
@@ -116,7 +116,7 @@ const badgeClasses = [
   <Tag href={archived ? undefined : `/shows/${show.id}/`} class:list={[...cardClasses, 'no-underline']}>
     <div class="border-line relative aspect-4/3 overflow-hidden border-b">
       {data.posterImage ? (
-        <Image src={data.posterImage} alt={data.posterAlt} format="webp" class="h-full w-full object-cover" loading="lazy" />
+        <Image src={data.posterImage} alt={data.posterAlt ?? data.title} format="webp" class="h-full w-full object-cover" loading="lazy" />
       ) : (
         <ImagePlaceholder label="Poster coming soon" class="h-full w-full" />
       )}

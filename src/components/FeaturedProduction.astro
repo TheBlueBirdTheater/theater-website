@@ -23,7 +23,7 @@ const view =
         subtitle: item.entry.data.subtitle as string | undefined,
         synopsis: item.entry.data.synopsis,
         posterImage: item.entry.data.posterImage,
-        posterAlt: item.entry.data.posterAlt,
+        posterAlt: item.entry.data.posterAlt ?? item.entry.data.title,
         href: `/shows/${item.entry.id}/`,
         status: getShowStatus(item.entry),
         dateLabel: formatDateRange(item.entry.data.runDates),

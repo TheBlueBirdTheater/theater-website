@@ -105,7 +105,7 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
       <figure class="min-w-0 self-start">
         <Image
           src={data.posterImage}
-          alt={data.posterAlt}
+          alt={data.posterAlt ?? data.title}
           format="webp"
           class="border-line w-full rounded-lg border shadow-card"
         />

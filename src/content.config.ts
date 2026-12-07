@@ -74,7 +74,7 @@ const PLACEHOLDER_PATTERN = /\[[A-Z][^[\]]{2,}\]|«(?:OWNER|COUNSEL|DEVELOPER):/
  * script or npm-script wiring; a violation fails the build with the offending file and field path.
  */
 function rejectPlaceholders<T extends z.ZodTypeAny>(schema: T): T {
-  return schema.superRefine((value, ctx) => {
+  return z.preprocess(stripBlank, schema.superRefine((value, ctx) => {
     const walk = (node: unknown, path: (string | number)[]) => {
       if (typeof node === 'string') {
         const match = node.match(PLACEHOLDER_PATTERN);
@@ -92,8 +92,37 @@ function rejectPlaceholders<T extends z.ZodTypeAny>(schema: T): T {
       }
     };
     walk(value, []);
-  }) as unknown as T;
+  })) as unknown as T;
 }
+
+/**
+ * Decap writes "" (or null) when an editor clears an optional field, and a stray space can
+ * survive in a "required" one. Before validation, drop blank/whitespace-only strings and nulls
+ * from objects and lists, so a cleared optional field behaves exactly like an absent one
+ * (e.g. an emptied Ludus number or social image doesn't become an invalid "" value), and a
+ * whitespace-only required field fails with Zod's normal "required" error instead of shipping blank.
+ */
+function stripBlank(node: unknown): unknown {
+  const isBlank = (v: unknown) => v === null || (typeof v === 'string' && v.trim() === '');
+  if (Array.isArray(node)) return node.filter((v) => !isBlank(v)).map(stripBlank);
+  if (node && typeof node === 'object' && Object.getPrototypeOf(node) === Object.prototype) {
+    return Object.fromEntries(
+      Object.entries(node)
+        .filter(([, v]) => !isBlank(v))
+        .map(([k, v]) => [k, stripBlank(v)])
+    );
+  }
+  return node;
+}
+
+/** Same shape the CMS enforces with `pattern:` — kept in sync with public/admin/config.yml. */
+const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+const emailString = z.string().regex(EMAIL_PATTERN, 'Enter a valid email address, e.g. name@example.com.');
+/** A link editors can enter: full https:// URL, mailto:, or a site path like /contact/. */
+const linkString = z
+  .string()
+  .regex(/^(https:\/\/|mailto:|\/)/, 'Links must start with https://, mailto: or / (a page on this site).');
+const httpsUrl = z.string().regex(/^https:\/\//, 'Links must be full addresses starting with https://.');
 
 /**
  * YAML implicitly types unquoted date-like scalars (e.g. `2026-10-08`) as
@@ -102,7 +131,16 @@ function rejectPlaceholders<T extends z.ZodTypeAny>(schema: T): T {
  */
 const dateString = z
   .union([z.string(), z.date()])
-  .transform((value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value));
+  .transform((value) => (value instanceof Date ? value.toISOString().slice(0, 10) : value.trim()))
+  .refine(
+    (value) => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+      // Rejects impossible dates like 2026-02-30 (Date would silently roll them over).
+      const parsed = new Date(`${value}T00:00:00Z`);
+      return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value);
+    },
+    { message: 'Dates must be real calendar dates written YYYY-MM-DD, e.g. 2026-12-10.' }
+  );
 
 /**
  * YAML 1.1 also parses unquoted `HH:MM`-shaped scalars (e.g. `19:30`) as
@@ -114,8 +152,14 @@ const timeString = z
   .transform((value) =>
     typeof value === 'number'
       ? `${String(Math.floor(value / 60)).padStart(2, '0')}:${String(value % 60).padStart(2, '0')}`
-      : value
-  );
+      : value.trim()
+  )
+  .refine((value) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value), {
+    message: 'Times must be 24-hour HH:mm, e.g. 19:30 for 7:30 PM.',
+  });
+
+/** Date + optional time, for sorting entries chronologically regardless of the order an editor typed them. */
+const chronoKey = (d: { date: string; time?: string }) => `${d.date}T${d.time ?? '99:99'}`;
 
 /** Optional venue-logistics fields shared by shows and events — surfaced via InfoRow/KnowBeforeYouGo. */
 const visitInfoFields = {
@@ -147,12 +191,23 @@ const auditionInfoFields = {
             location: z.string().optional(),
           })
         )
+        .transform((list) => [...list].sort((a, b) => chronoKey(a).localeCompare(chronoKey(b))))
         .optional(),
       callbackDate: dateString.optional(),
       requirements: z.array(z.string()).optional(),
-      signUpUrl: z.string().optional(),
-      contactEmail: z.string().optional(),
+      signUpUrl: httpsUrl.optional(),
+      contactEmail: emailString.optional(),
       notes: z.string().optional(),
+    })
+    .superRefine((a, ctx) => {
+      const first = a.auditionDates?.[0]?.date;
+      if (first && a.callbackDate && a.callbackDate < first) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['callbackDate'],
+          message: `Callback date (${a.callbackDate}) is before the first audition (${first}).`,
+        });
+      }
     })
     .optional(),
 };
@@ -169,7 +224,8 @@ const showSchema = ({ image }: SchemaContext) =>
     /** Short (~155-char) search/social description. Falls back to a truncated synopsis when omitted. */
     metaDescription: z.string().max(160).optional(),
     posterImage: image().optional(),
-    posterAlt: z.string(),
+    /** Required whenever posterImage is set (checked below) — screen-reader description of the poster. */
+    posterAlt: z.string().optional(),
     /** Licensor credit shown under the poster, e.g. the MTI/licensor artwork credit line. */
     artworkCredit: z.string().optional(),
     /**
@@ -191,7 +247,9 @@ const showSchema = ({ image }: SchemaContext) =>
       })
     )
       /** Empty (TBA) when no dates are announced — the CMS list is optional, so a cleared list may be omitted entirely. */
-      .default([]),
+      .default([])
+      /** Editors can add performances in any order; everything downstream assumes chronological. */
+      .transform((list) => [...list].sort((a, b) => chronoKey(a).localeCompare(chronoKey(b)))),
     venue: z.string(),
     ticketPrice: z.string().optional(),
     /** Optional: before this date, ticket buttons show "on sale" copy instead of linking out. */
@@ -212,6 +270,30 @@ const showSchema = ({ image }: SchemaContext) =>
     crew: z.array(z.string()).optional(),
     /** Hides this entry from the site (sitemap, listings, and its own page) without deleting it. */
     draft: z.boolean().optional(),
+  }).superRefine((show, ctx) => {
+    if (show.posterImage && !show.posterAlt) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['posterAlt'],
+        message: 'This show has a poster but no poster description. Describe the poster for screen-reader users (CMS: "Poster Description").',
+      });
+    }
+    const seen = new Set<string>();
+    for (const d of show.runDates) {
+      const key = chronoKey(d);
+      if (seen.has(key)) {
+        ctx.addIssue({ code: 'custom', path: ['runDates'], message: `The performance on ${d.date}${d.time ? ` at ${d.time}` : ''} is listed twice.` });
+      }
+      seen.add(key);
+    }
+    const last = show.runDates.at(-1)?.date;
+    if (show.ticketsOnSaleDate && last && show.ticketsOnSaleDate > last) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['ticketsOnSaleDate'],
+        message: `Tickets go on sale (${show.ticketsOnSaleDate}) after the last performance (${last}).`,
+      });
+    }
   }));
 
 const shows = defineCollection({
@@ -244,7 +326,7 @@ const faqs = defineCollection({
     answer: z.string(),
     /** Must match the CMS dropdown. Auditions -> /auditions/, Venue -> /visit/, everything else -> /contact/. */
     category: z.enum(['Auditions', 'Get Involved', 'Tickets', 'Venue'], {
-      errorMap: () => ({ message: 'FAQ category must be one of: Auditions, Get Involved, Tickets, Venue.' }),
+      error: 'FAQ category must be one of: Auditions, Get Involved, Tickets, Venue.',
     }),
   })),
 });
@@ -270,8 +352,8 @@ const testimonials = defineCollection({
 const contact = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/contact' }),
   schema: rejectPlaceholders(z.object({
-    phone: z.string(),
-    email: z.string(),
+    phone: z.string().regex(/^\(?\d{3}\)?[-. ]?\d{3}[-. ]?\d{4}$/, 'Phone must be a 10-digit number, e.g. 803-536-5454.'),
+    email: emailString,
     address: z.object({
       line1: z.string(),
       city: z.string(),
@@ -285,7 +367,7 @@ const contact = defineCollection({
     socials: z.array(
       z.object({
         platform: z.string(),
-        url: z.string(),
+        url: httpsUrl,
       })
     ),
     /** Heading/intro above the Contact page's message form. */
@@ -347,7 +429,7 @@ const donate = defineCollection({
      */
     otherWaysToGive: z
       .object({
-        sponsorProduction: z.object({ heading: z.string(), body: z.string(), ctaHref: z.string().optional() }).optional(),
+        sponsorProduction: z.object({ heading: z.string(), body: z.string(), ctaHref: linkString.optional() }).optional(),
         /** Confirmed supported natively by Ludus at checkout (monthly/quarterly/annual) — no extra site-side setup needed. */
         monthlyGiving: z.object({ heading: z.string(), body: z.string() }).optional(),
         inKind: z.object({ heading: z.string(), body: z.string() }).optional(),
@@ -384,7 +466,7 @@ const stats = defineCollection({
 const getInvolved = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/getInvolved', generateId: literalFilenameId }),
   schema: rejectPlaceholders(z.object({
-    signUpUrl: z.string(),
+    signUpUrl: linkString,
     /** Heading for the standalone Get Involved / Volunteer page. */
     pageTitle: z.string(),
     /** Lead paragraph under `pageTitle` — optional since not every page needs one. */
@@ -397,7 +479,7 @@ const getInvolved = defineCollection({
         z.object({
           title: z.string(),
           description: z.string(),
-          href: z.string(),
+          href: linkString,
           buttonLabel: z.string(),
         })
       )
@@ -417,7 +499,7 @@ const getInvolved = defineCollection({
       })
     ),
     /** Printable membership form (PDF). The link is shown on /volunteer/ only when set. */
-    membershipFormUrl: z.string().optional(),
+    membershipFormUrl: linkString.optional(),
     membershipFormLabel: z.string().optional(),
     /** Social-share image for the Volunteer page. Falls back to the site default when omitted. */
     ogImage: z.string().optional(),
@@ -445,11 +527,13 @@ const eventSchema = ({ image }: SchemaContext) =>
                 accessibilityTag: z.string().optional(),
               })
             )
+            .transform((times) => [...times].sort((a, b) => a.time.localeCompare(b.time)))
             .optional(),
         })
       )
       /** Empty (TBA) when nothing is announced — the CMS list is optional, so a cleared list may be omitted entirely. */
-      .default([]),
+      .default([])
+      .transform((list) => [...list].sort((a, b) => a.date.localeCompare(b.date))),
     /** Who's presenting this event — e.g. a guest choir or a private rental. Not an OPTP production. */
     host: z.string().optional(),
     performers: z.array(z.string()).optional(),
@@ -474,6 +558,27 @@ const eventSchema = ({ image }: SchemaContext) =>
     ...auditionInfoFields,
     /** Hides this entry from the site (sitemap, listings, and its own page) without deleting it. */
     draft: z.boolean().optional(),
+  }).superRefine((event, ctx) => {
+    if (event.image && !event.imageAlt) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['imageAlt'],
+        message: 'This event has an image but no image description. Describe the image for screen-reader users (CMS: "Image Description").',
+      });
+    }
+    const dates = event.showDates.map((d) => d.date);
+    const dup = dates.find((d, i) => dates.indexOf(d) !== i);
+    if (dup) {
+      ctx.addIssue({ code: 'custom', path: ['showDates'], message: `${dup} is listed twice — add extra start times inside one date instead.` });
+    }
+    const last = dates.at(-1);
+    if (event.ticketsOnSaleDate && last && event.ticketsOnSaleDate > last) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['ticketsOnSaleDate'],
+        message: `Tickets go on sale (${event.ticketsOnSaleDate}) after the last date (${last}).`,
+      });
+    }
   }));
 
 const events = defineCollection({
@@ -573,14 +678,14 @@ const extras = defineCollection({
     adultOptp: z.object({
       description: z.string(),
       auditionWindow: z.string(),
-      contactEmail: z.string(),
+      contactEmail: emailString,
     }),
     juniorOptp: z.object({
       ageRange: z.string(),
       description: z.string(),
       auditionWindow: z.string(),
       performanceWindow: z.string(),
-      contactEmail: z.string(),
+      contactEmail: emailString,
       /** Title for the homepage banner (JuniorOptpBanner) — the rest of that component's copy comes from this same object. */
       bannerTitle: z.string(),
       /** Shown under the Junior OPTP sign-up button — parent/guardian must submit for minors. */

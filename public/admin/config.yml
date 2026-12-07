@@ -92,7 +92,8 @@ collections:
       - label: Poster Description (for screen readers)
         name: posterAlt
         widget: string
-        hint: "Describe what the poster shows for people who can't see it, e.g. 'Poster for Steel Magnolias showing six women in a beauty salon'. Don't start with 'image of'."
+        required: false
+        hint: "Required when there is a poster (the website won't publish without it). Describe what the poster shows for people who can't see it, e.g. 'Poster for Steel Magnolias showing six women in a beauty salon'. Don't start with 'image of'."
       - { label: Artwork Credit, name: artworkCredit, widget: string, required: false, hint: "Optional. Shown under the poster. Use the exact credit line the licensing company (e.g. MTI) requires." }
       # --- Dates & tickets ---
       - label: Performances
