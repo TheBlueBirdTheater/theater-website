@@ -1,6 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { getCurrentSeason } from '@utils/seasons';
-import { getNextShowing, toUtcInstant, type Showing } from '@utils/showings';
+import { getNextShowing, toUtcInstant, venueToday, type Showing } from '@utils/showings';
 import { getTicketUrl } from '@data/venue';
 import { getTicketState } from '@utils/shows';
 
@@ -46,7 +46,7 @@ export interface WhatsOnGroups {
  */
 export async function getWhatsOnGroups(season: string = getCurrentSeason()): Promise<WhatsOnGroups> {
   const items = await getSeasonItems(season);
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = venueToday();
 
   const upcoming = items
     .filter((item) => !isPast(item, todayStr))
@@ -62,7 +62,7 @@ export async function getWhatsOnGroups(season: string = getCurrentSeason()): Pro
 /** The next N upcoming (non-past, dated) shows/events, soonest first — for homepage teasers. */
 export async function getUpcomingWhatsOn(count: number, season: string = getCurrentSeason()): Promise<WhatsOnItem[]> {
   const items = await getSeasonItems(season);
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = venueToday();
 
   return items
     .filter((item) => !isPast(item, todayStr) && firstDate(item) !== undefined)

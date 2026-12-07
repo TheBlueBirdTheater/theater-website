@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { getNextShowing, type Showing } from '@utils/showings';
+import { getNextShowing, toUtcInstant, type Showing } from '@utils/showings';
 
 /** Internal page linked to when a show/event hasn't set up its real sign-up process yet. */
 export const SIGN_UP_PLACEHOLDER_URL = '/auditions/sign-up-soon/';
@@ -38,7 +38,7 @@ export function isAuditionActive(auditions: AuditionData, now: Date = new Date()
 function nextAuditionInstant(auditions: AuditionData, now: Date): number {
   const dated = (auditions.auditionDates ?? []).map((d) => ({ date: d.date, time: d.time }));
   const { next } = getNextShowing(dated, now);
-  return next ? new Date(`${next.date}T${next.time}:00`).getTime() : Infinity;
+  return next ? (toUtcInstant(next)?.getTime() ?? Infinity) : Infinity;
 }
 
 function toListing(

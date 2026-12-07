@@ -18,6 +18,10 @@ jobs:
           node-version: 22.12.0
           cache: npm
       - run: npm ci
+      - name: Venue time zone checks (machine in UTC and far-east zone)
+        run: |
+          TZ=UTC node --experimental-strip-types --no-warnings scripts/test-venue-time.mjs
+          TZ=Pacific/Auckland node --experimental-strip-types --no-warnings scripts/test-venue-time.mjs
       - run: npx astro check
       - run: npm run build
       - run: node scripts/check-dist.mjs

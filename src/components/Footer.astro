@@ -8,12 +8,13 @@ import {
   faArrowUpRightFromSquare,
 } from "@fortawesome/free-solid-svg-icons";
 import Icon from "@components/Icon.astro";
+import { venueToday } from "@utils/showings";
 import logo from "@assets/logo.png";
 
 const { data: contact } = (await getEntry("contact", "contact"))!;
 const { data: footer } = (await getEntry("footer", "footer"))!;
 const { data: labels } = (await getEntry("labels", "labels"))!;
-const currentYear = new Date().getFullYear();
+const currentYear = venueToday().slice(0, 4);
 const { line1, city, state, zip } = contact.address;
 const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(`${line1}, ${city}, ${state} ${zip}`)}`;
 

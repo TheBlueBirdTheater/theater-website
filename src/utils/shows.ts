@@ -1,12 +1,8 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { getCurrentSeason } from '@utils/seasons';
+import { addDays, venueToday } from '@utils/showings';
 
-const MS_PER_DAY = 86400000;
 const CURRENT_WINDOW_DAYS = 14;
-
-function parseDate(dateStr: string): Date {
-  return new Date(`${dateStr}T00:00:00`);
-}
 
 /**
  * Derives a display status from today's date and a sorted list of date strings, rather
@@ -16,13 +12,12 @@ function parseDate(dateStr: string): Date {
 export function getStatusFromDates(dates: string[], today: Date = new Date()): 'upcoming' | 'current' | 'past' {
   if (dates.length === 0) return 'upcoming';
 
-  const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-  const firstDate = parseDate(dates[0]);
-  const lastDate = parseDate(dates[dates.length - 1]);
-  const currentWindowStart = new Date(firstDate.getTime() - CURRENT_WINDOW_DAYS * MS_PER_DAY);
+  // Plain "YYYY-MM-DD" strings compare correctly; "today" is the venue's (Eastern) date.
+  const todayStr = venueToday(today);
+  const currentWindowStart = addDays(dates[0], -CURRENT_WINDOW_DAYS);
 
-  if (todayMidnight > lastDate) return 'past';
-  if (todayMidnight >= currentWindowStart) return 'current';
+  if (todayStr > dates[dates.length - 1]) return 'past';
+  if (todayStr >= currentWindowStart) return 'current';
   return 'upcoming';
 }
 
@@ -57,10 +52,7 @@ export function getTicketState(
   today: Date = new Date()
 ): TicketState {
   if (opts.allShowingsPast) return 'past';
-  if (opts.onSaleDate) {
-    const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    if (todayMidnight < parseDate(opts.onSaleDate)) return 'upcoming';
-  }
+  if (opts.onSaleDate && venueToday(today) < opts.onSaleDate) return 'upcoming';
   return 'onSale';
 }
 

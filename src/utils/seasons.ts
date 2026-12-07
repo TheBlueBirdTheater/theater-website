@@ -1,10 +1,12 @@
-/** Season rolls over on the calendar year — Jan 1 the current season becomes N+1. */
+import { venueToday } from '@utils/showings';
+
+/** Season rolls over on the calendar year (at the venue) — Jan 1 the current season becomes N+1. */
 export function getCurrentSeason(today: Date = new Date()): string {
-  return String(today.getFullYear());
+  return venueToday(today).slice(0, 4);
 }
 
 export function getNextSeason(today: Date = new Date()): string {
-  return String(today.getFullYear() + 1);
+  return String(Number(getCurrentSeason(today)) + 1);
 }
 
 /** Current season and next season (if announced) both get real pages; anything older archives. */

@@ -36,14 +36,45 @@ function venueOffsetMinutes(date: Date): number {
  */
 export function toUtcInstant(showing: Showing): Date | null {
   if (!showing.time) return null;
-  const [hours, minutes] = showing.time.split(':').map(Number);
-  const [year, month, day] = showing.date.split('-').map(Number);
+  return venueWallClockToUtc(showing.date, showing.time);
+}
+
+/**
+ * The UTC instant of a venue wall-clock moment (`date` "YYYY-MM-DD", `time` "HH:mm" or
+ * "HH:mm:ss"), using the venue's offset on that date, independent of the build machine's zone.
+ */
+export function venueWallClockToUtc(date: string, time: string): Date {
+  const [hours, minutes, seconds = 0] = time.split(':').map(Number);
+  const [year, month, day] = date.split('-').map(Number);
 
   // Treat the wall-clock numbers as if they were UTC just to ask "what's the venue's
   // offset around this date" — then shift by that offset to get the real UTC instant.
-  const approxUtc = new Date(Date.UTC(year, month - 1, day, hours, minutes));
+  const approxUtc = new Date(Date.UTC(year, month - 1, day, hours, minutes, seconds));
   const offsetMinutes = venueOffsetMinutes(approxUtc);
   return new Date(approxUtc.getTime() - offsetMinutes * 60000);
+}
+
+/**
+ * The calendar date ("YYYY-MM-DD") it is at the venue at `now`. Build servers run in UTC,
+ * where the date rolls over at 7–8 PM Eastern; every "is it past / on sale yet / which
+ * season" comparison against content dates must use this instead of the machine's date.
+ */
+export function venueToday(now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: VENUE_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now);
+  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')}`;
+}
+
+/** Calendar-date arithmetic on "YYYY-MM-DD" strings (no time zone involved). */
+export function addDays(date: string, days: number): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
 }
 
 function formatOffset(minutes: number): string {
@@ -69,8 +100,7 @@ export function toVenueIsoString(showing: Showing): string | null {
 }
 
 function toDateTime(showing: Showing, endOfDay = false): Date {
-  if (showing.time) return new Date(`${showing.date}T${showing.time}:00`);
-  return new Date(`${showing.date}T${endOfDay ? '23:59:59' : '00:00:00'}`);
+  return venueWallClockToUtc(showing.date, showing.time ?? (endOfDay ? '23:59:59' : '00:00:00'));
 }
 
 /**
