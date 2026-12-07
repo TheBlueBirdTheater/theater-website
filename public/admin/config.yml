@@ -21,92 +21,17 @@ publish_mode: editorial_workflow
 media_folder: public/images/uploads
 public_folder: /images/uploads
 
-# Sidebar order below follows the site's own navigation flow (Home -> Shows -> Auditions ->
-# Volunteer -> About -> Rentals -> Contact -> Donate) rather than alphabetical/creation order,
-# and groups each page's settings collection next to the content collection that feeds it —
-# e.g. Donate Page Settings sits beside Value Propositions, which is the collection that page
-# actually pulls its value-prop cards from. Keep new collections near the page they belong to
-# rather than appending them at the bottom.
+# Sidebar order is editor-task-first: the things that change most (Shows, Events) at the top,
+# then one "Pages" list holding every page's text (ordered like the site menu), then the
+# repeatable lists (FAQs, photos, people, testimonials, donate cards), then site-wide Settings.
+# Decap has no sidebar headings, so grouping is done with `files` collections, which can point
+# at YAML anywhere under src/content/ without moving it. Renaming a collection `name` orphans
+# open editorial-workflow drafts (branches cms/<collection>/<entry>) — publish or delete them first.
+# See docs/cms/CMS_AUDIT.md.
 collections:
-  - name: siteCopy
-    label: Site-Wide Copy
-    files:
-      - name: siteCopy
-        label: Site-Wide Copy
-        file: src/content/siteCopy/siteCopy.yaml
-        fields:
-          - { label: Homepage Hero Eyebrow, name: heroEyebrow, widget: string }
-          - { label: Homepage Hero Title, name: heroTitle, widget: string }
-          - { label: Homepage Hero Description, name: heroDescription, widget: text }
-          - { label: Footer Tagline, name: footerTagline, widget: text }
-          - {
-              label: Footer Copyright Note,
-              name: footerCopyrightNote,
-              widget: string,
-              hint: 'Appended after "© 1981–{year} Orangeburg Part-Time Players, " in the footer.',
-            }
-          - {
-              label: Ticket Fee Note,
-              name: ticketFeeNote,
-              widget: string,
-              hint: 'Shown next to ticket prices, e.g. "plus Ludus service fees". Fees are passed on to patrons at checkout.',
-            }
-          - {
-              label: Tickets On Sale Label,
-              name: ticketsOnSaleLabel,
-              widget: string,
-              hint: 'Shown instead of "Get Tickets" before a show''s on-sale date. Use {date} where the date should appear.',
-            }
-          - {
-              label: New Tab Label (screen readers),
-              name: newTabLabel,
-              widget: string,
-              hint: 'Read aloud by screen readers on links that open a new tab, e.g. "(opens in new tab)".',
-            }
-          - { label: Animation Pause Button Label, name: motionPauseLabel, widget: string }
-          - { label: Animation Play Button Label, name: motionPlayLabel, widget: string }
-          - { label: "Legal Pages: Effective Date Label", name: legalEffectiveLabel, widget: string }
-          - { label: "Legal Pages: Version Label", name: legalVersionLabel, widget: string }
-          - { label: Footer Est. Label, name: footerEstLabel, widget: string, hint: "Small line under \"Blue Bird Theatre\" in the footer. 1981 is OPTP's founding year." }
-          - { label: History Banner Eyebrow, name: historyBannerEyebrow, widget: string }
-          - { label: History Banner Title, name: historyBannerTitle, widget: string, hint: "Avoid unverifiable comparisons (e.g. \"largest\")." }
-          - { label: Newsletter Eyebrow, name: newsletterEyebrow, widget: string }
-          - { label: Newsletter Title, name: newsletterTitle, widget: string }
-          - { label: Newsletter Description, name: newsletterDescription, widget: text }
-          - { label: Newsletter Button Label (homepage), name: newsletterCtaLabel, widget: string }
-          - { label: Newsletter Page Title, name: newsletterPageTitle, widget: string }
-          - {
-              label: "Venue Info Strip Title (homepage)",
-              name: venueInfoStripTitle,
-              widget: string,
-            }
-          - {
-              label: Social Share Image (OG Image),
-              name: ogImage,
-              widget: image,
-              media_folder: /public/images/og,
-              public_folder: /images/og,
-              required: false,
-              hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the homepage. Leave blank to use the site's generic default share image.",
-            }
-
-  - name: siteSettings
-    label: Site Settings
-    files:
-      - name: siteSettings
-        label: Site Settings
-        file: src/content/siteSettings/siteSettings.yaml
-        fields:
-          - {
-              label: Ludus Tickets Fallback URL,
-              name: ludusFallbackUrl,
-              widget: string,
-              pattern: ["^https?://", "Must start with http:// or https://"],
-              hint: "Where a show or event's 'Get Tickets' button sends people when that specific show doesn't have a Ludus Show ID set yet. Defaults to your Ludus events listing page — only change this if your Ludus account URL changes.",
-            }
-
   - name: shows
-    label: Shows
+    label: "Shows"
+    label_singular: "Show"
     folder: src/content/shows
     create: true
     slug: "{{slug}}"
@@ -392,7 +317,8 @@ collections:
         }
 
   - name: events
-    label: Other Events
+    label: "Events"
+    label_singular: "Event"
     folder: src/content/events
     create: true
     slug: "{{slug}}"
@@ -659,34 +585,136 @@ collections:
           hint: "When on, this entry is hidden from the site entirely (listings, its own page, and the sitemap) without deleting it.",
         }
 
-  - name: gallery
-    label: Gallery
-    folder: src/content/gallery
-    create: true
-    slug: "{{slug}}"
-    extension: yaml
-    format: yaml
-    fields:
-      - {
-          label: Photo,
-          name: photo,
-          widget: image,
-          media_folder: /src/assets/images/gallery,
-          public_folder: ../../assets/images/gallery,
-        }
-      - {
-          label: Alt Text,
-          name: alt,
-          widget: string,
-          hint: "Describe the photo for accessibility.",
-        }
-      - { label: Caption, name: caption, widget: string, required: false }
-
-  - name: extras
-    label: Extra Page Copy
+  - name: pages
+    label: "Pages"
+    description: "Text and settings for each page of the website."
     files:
+      - name: siteCopy
+        label: "Homepage, Footer & Shared Text"
+        description: "Homepage hero and history banner, footer text, newsletter section, and small labels used across the site."
+        file: src/content/siteCopy/siteCopy.yaml
+        fields:
+          - { label: Homepage Hero Eyebrow, name: heroEyebrow, widget: string }
+          - { label: Homepage Hero Title, name: heroTitle, widget: string }
+          - { label: Homepage Hero Description, name: heroDescription, widget: text }
+          - { label: Footer Tagline, name: footerTagline, widget: text }
+          - {
+              label: Footer Copyright Note,
+              name: footerCopyrightNote,
+              widget: string,
+              hint: 'Appended after "© 1981–{year} Orangeburg Part-Time Players, " in the footer.',
+            }
+          - {
+              label: Ticket Fee Note,
+              name: ticketFeeNote,
+              widget: string,
+              hint: 'Shown next to ticket prices, e.g. "plus Ludus service fees". Fees are passed on to patrons at checkout.',
+            }
+          - {
+              label: Tickets On Sale Label,
+              name: ticketsOnSaleLabel,
+              widget: string,
+              hint: 'Shown instead of "Get Tickets" before a show''s on-sale date. Use {date} where the date should appear.',
+            }
+          - {
+              label: New Tab Label (screen readers),
+              name: newTabLabel,
+              widget: string,
+              hint: 'Read aloud by screen readers on links that open a new tab, e.g. "(opens in new tab)".',
+            }
+          - { label: Animation Pause Button Label, name: motionPauseLabel, widget: string }
+          - { label: Animation Play Button Label, name: motionPlayLabel, widget: string }
+          - { label: "Legal Pages: Effective Date Label", name: legalEffectiveLabel, widget: string }
+          - { label: "Legal Pages: Version Label", name: legalVersionLabel, widget: string }
+          - { label: Footer Est. Label, name: footerEstLabel, widget: string, hint: "Small line under \"Blue Bird Theatre\" in the footer. 1981 is OPTP's founding year." }
+          - { label: History Banner Eyebrow, name: historyBannerEyebrow, widget: string }
+          - { label: History Banner Title, name: historyBannerTitle, widget: string, hint: "Avoid unverifiable comparisons (e.g. \"largest\")." }
+          - { label: Newsletter Eyebrow, name: newsletterEyebrow, widget: string }
+          - { label: Newsletter Title, name: newsletterTitle, widget: string }
+          - { label: Newsletter Description, name: newsletterDescription, widget: text }
+          - { label: Newsletter Button Label (homepage), name: newsletterCtaLabel, widget: string }
+          - { label: Newsletter Page Title, name: newsletterPageTitle, widget: string }
+          - {
+              label: "Venue Info Strip Title (homepage)",
+              name: venueInfoStripTitle,
+              widget: string,
+            }
+          - {
+              label: Social Share Image (OG Image),
+              name: ogImage,
+              widget: image,
+              media_folder: /public/images/og,
+              public_folder: /images/og,
+              required: false,
+              hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the homepage. Leave blank to use the site's generic default share image.",
+            }
+      - name: stats
+        label: "Stats Band (Home & About)"
+        description: "The row of numbers shown on the homepage and About page."
+        file: src/content/stats/stats.yaml
+        fields:
+          - label: Stats
+            name: items
+            widget: list
+            hint: "Numbers shown in the homepage/about stats band. Order controls display order."
+            fields:
+              - { label: Number, name: value, widget: number, value_type: int }
+              - {
+                  label: Suffix,
+                  name: suffix,
+                  widget: string,
+                  required: false,
+                  hint: 'e.g. "+" or "%"',
+                }
+              - {
+                  label: Label,
+                  name: label,
+                  widget: string,
+                  hint: 'e.g. "Community Productions"',
+                }
+      - name: history
+        label: "About Page: History"
+        description: "Company and building history and the timeline on the About page."
+        file: src/content/history/history.yaml
+        fields:
+          - {
+              label: Intro,
+              name: intro,
+              widget: text,
+              hint: "Homepage teaser + About page opening line.",
+            }
+          - label: Milestones
+            name: milestones
+            widget: list
+            fields:
+              - {
+                  label: Year,
+                  name: year,
+                  widget: string,
+                  pattern: ["^\\d{4}$", "Format: 4-digit year, e.g. 1916"],
+                }
+              - { label: Heading, name: heading, widget: string }
+              - { label: Body, name: body, widget: text }
+              - {
+                  label: Image,
+                  name: imageUrl,
+                  widget: image,
+                  required: false,
+                  media_folder: /src/assets/images/history,
+                  public_folder: ../../assets/images/history,
+                }
+          - {
+              label: Social Share Image (OG Image),
+              name: ogImage,
+              widget: image,
+              media_folder: /public/images/og,
+              public_folder: /images/og,
+              required: false,
+              hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the About page. Leave blank to use the site's generic default share image.",
+            }
       - name: extras
-        label: Extra Page Copy
+        label: "Auditions & Junior OPTP"
+        description: "Auditions page text for adult and Junior OPTP, the Junior OPTP homepage banner, and the \"Also at the Blue Bird\" note on the Shows page."
         file: src/content/extras/extras.yaml
         fields:
           - {
@@ -744,12 +772,9 @@ collections:
               required: false,
               hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the Auditions page. Leave blank to use the site's generic default share image.",
             }
-
-  - name: getInvolved
-    label: Get Involved Page Settings
-    files:
       - name: getInvolved
-        label: Get Involved Page Settings
+        label: "Get Involved Page"
+        description: "Volunteer roles, steps to join, membership form link, and the homepage Get Involved cards."
         file: src/content/getInvolved/getInvolved.yaml
         fields:
           - { label: Volunteer Sign-Up URL, name: signUpUrl, widget: string }
@@ -824,40 +849,69 @@ collections:
               required: false,
               hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the Volunteer page. Leave blank to use the site's generic default share image.",
             }
-
-  - name: history
-    label: History
-    files:
-      - name: history
-        label: Building & Company History
-        file: src/content/history/history.yaml
+      - name: donate
+        label: "Donate Page"
+        description: "Giving levels, sponsorships, other ways to give, and the nonprofit/tax note."
+        file: src/content/donate/donate.yaml
         fields:
           - {
-              label: Intro,
-              name: intro,
-              widget: text,
-              hint: "Homepage teaser + About page opening line.",
+              label: Donation Platform URL,
+              name: donationPlatformUrl,
+              widget: string,
+              hint: "Third-party giving-page link, e.g. a Givebutter or Classy URL.",
             }
-          - label: Milestones
-            name: milestones
+          - {
+              label: Page Title,
+              name: pageTitle,
+              widget: string,
+              hint: "Main heading on the Donate page.",
+            }
+          - {
+              label: Amount Helper Text,
+              name: amountHelperText,
+              widget: string,
+              required: false,
+              hint: "Short note above the giving-level buttons.",
+            }
+          - {
+              label: Nonprofit Note,
+              name: nonprofitNote,
+              widget: text,
+              required: false,
+              hint: "Tax-deductible / 501(c)(3) note shown on the Donate page.",
+            }
+          - {
+              label: Cash App Handle,
+              name: cashApp,
+              widget: string,
+              required: false,
+              hint: 'e.g. "$OPTP1981" — shown on the Donate page as a link to https://cash.app/<handle>.',
+            }
+          - label: Giving Levels
+            name: givingLevels
             widget: list
             fields:
+              - { label: Name, name: name, widget: string }
               - {
-                  label: Year,
-                  name: year,
+                  label: Amount,
+                  name: amount,
                   widget: string,
-                  pattern: ["^\\d{4}$", "Format: 4-digit year, e.g. 1916"],
+                  hint: 'e.g. "$25+"',
                 }
-              - { label: Heading, name: heading, widget: string }
-              - { label: Body, name: body, widget: text }
-              - {
-                  label: Image,
-                  name: imageUrl,
-                  widget: image,
-                  required: false,
-                  media_folder: /src/assets/images/history,
-                  public_folder: ../../assets/images/history,
-                }
+              - label: Perks
+                name: perks
+                widget: list
+                field: { label: Perk, name: value, widget: string }
+          - label: Sponsorship Tiers
+            name: sponsorshipTiers
+            widget: list
+            fields:
+              - { label: Name, name: name, widget: string }
+              - { label: Amount, name: amount, widget: string }
+              - label: Benefits
+                name: benefits
+                widget: list
+                field: { label: Benefit, name: value, widget: string }
           - {
               label: Social Share Image (OG Image),
               name: ogImage,
@@ -865,77 +919,11 @@ collections:
               media_folder: /public/images/og,
               public_folder: /images/og,
               required: false,
-              hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the About page. Leave blank to use the site's generic default share image.",
+              hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the Donate page. Leave blank to use the site's generic default share image.",
             }
-
-  - name: team
-    label: Board & Staff
-    folder: src/content/team
-    create: true
-    slug: "{{slug}}"
-    extension: yaml
-    format: yaml
-    fields:
-      - { label: Name, name: name, widget: string }
-      - { label: Role, name: role, widget: string }
-      - label: Group
-        name: group
-        widget: select
-        options: [board, staff]
-      - { label: Bio, name: bio, widget: text, required: false }
-      - {
-          label: Photo,
-          name: photoUrl,
-          widget: image,
-          required: false,
-          media_folder: /src/assets/images/team,
-          public_folder: ../../assets/images/team,
-        }
-
-  - name: testimonials
-    label: Testimonials
-    folder: src/content/testimonials
-    create: true
-    slug: "{{slug}}"
-    extension: yaml
-    format: yaml
-    fields:
-      - { label: Quote, name: quote, widget: text }
-      - { label: Author, name: author, widget: string }
-      - { label: Role, name: role, widget: string, required: false }
-
-  - name: stats
-    label: Organization Stats
-    files:
-      - name: stats
-        label: Organization Stats
-        file: src/content/stats/stats.yaml
-        fields:
-          - label: Stats
-            name: items
-            widget: list
-            hint: "Numbers shown in the homepage/about stats band. Order controls display order."
-            fields:
-              - { label: Number, name: value, widget: number, value_type: int }
-              - {
-                  label: Suffix,
-                  name: suffix,
-                  widget: string,
-                  required: false,
-                  hint: 'e.g. "+" or "%"',
-                }
-              - {
-                  label: Label,
-                  name: label,
-                  widget: string,
-                  hint: 'e.g. "Community Productions"',
-                }
-
-  - name: rentals
-    label: Rentals Page Settings
-    files:
       - name: rentals
-        label: Rentals Page Settings
+        label: "Rentals Page"
+        description: "Venue rental details, rates, photos, and the rental agreement note."
         file: src/content/rentals/rentals.yaml
         fields:
           - {
@@ -992,12 +980,149 @@ collections:
               required: false,
               hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the Rentals page. Leave blank to use the site's generic default share image.",
             }
+      - name: pressKit
+        label: "Press Kit Page"
+        description: "Boilerplate, fast facts, and press contact notes."
+        file: src/content/pressKit/pressKit.yaml
+        fields:
+          - {
+              label: Intro,
+              name: intro,
+              widget: text,
+              hint: "Opening paragraph on the Press Kit page.",
+            }
+          - {
+              label: Boilerplate,
+              name: boilerplate,
+              widget: text,
+              hint: "Standard \"about the org\" paragraph journalists can quote or reprint verbatim.",
+            }
+          - label: Fast Facts
+            name: factSheet
+            widget: list
+            fields:
+              - { label: Label, name: label, widget: string, hint: 'e.g. "Founded"' }
+              - { label: Value, name: value, widget: string, hint: 'e.g. "1981"' }
+          - {
+              label: Logo Usage Note,
+              name: logoNote,
+              widget: text,
+              required: false,
+              hint: "Usage note shown above the downloadable logo.",
+            }
+          - { label: Photo Note, name: photoNote, widget: text, required: false }
+          - { label: Media Contact Note, name: mediaContactNote, widget: text, required: false }
+          - {
+              label: Social Share Image (OG Image),
+              name: ogImage,
+              widget: image,
+              media_folder: /public/images/og,
+              public_folder: /images/og,
+              required: false,
+              hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the Press Kit page. Leave blank to use the site's generic default share image.",
+            }
 
-  - name: contact
-    label: Contact Info
+  - name: faqs
+    label: "FAQs"
+    label_singular: "FAQ"
+    folder: src/content/faqs
+    create: true
+    slug: "{{slug}}"
+    extension: yaml
+    format: yaml
+    fields:
+      - { label: Question, name: question, widget: string }
+      - { label: Answer, name: answer, widget: text }
+      - { label: Category, name: category, widget: string, required: false }
+
+  - name: gallery
+    label: "Photo Gallery"
+    label_singular: "Photo"
+    folder: src/content/gallery
+    create: true
+    slug: "{{slug}}"
+    extension: yaml
+    format: yaml
+    fields:
+      - {
+          label: Photo,
+          name: photo,
+          widget: image,
+          media_folder: /src/assets/images/gallery,
+          public_folder: ../../assets/images/gallery,
+        }
+      - {
+          label: Alt Text,
+          name: alt,
+          widget: string,
+          hint: "Describe the photo for accessibility.",
+        }
+      - { label: Caption, name: caption, widget: string, required: false }
+
+  - name: team
+    label: "Board & Staff"
+    label_singular: "Person"
+    folder: src/content/team
+    create: true
+    slug: "{{slug}}"
+    extension: yaml
+    format: yaml
+    fields:
+      - { label: Name, name: name, widget: string }
+      - { label: Role, name: role, widget: string }
+      - label: Group
+        name: group
+        widget: select
+        options: [board, staff]
+      - { label: Bio, name: bio, widget: text, required: false }
+      - {
+          label: Photo,
+          name: photoUrl,
+          widget: image,
+          required: false,
+          media_folder: /src/assets/images/team,
+          public_folder: ../../assets/images/team,
+        }
+
+  - name: testimonials
+    label: "Testimonials"
+    label_singular: "Testimonial"
+    folder: src/content/testimonials
+    create: true
+    slug: "{{slug}}"
+    extension: yaml
+    format: yaml
+    fields:
+      - { label: Quote, name: quote, widget: text }
+      - { label: Author, name: author, widget: string }
+      - { label: Role, name: role, widget: string, required: false }
+
+  - name: valueProps
+    label: "Donate Page: Why Give Cards"
+    label_singular: "Why Give Card"
+    folder: src/content/valueProps
+    create: true
+    slug: "{{slug}}"
+    extension: yaml
+    format: yaml
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Description, name: description, widget: text }
+      - {
+          label: Icon,
+          name: icon,
+          widget: string,
+          required: false,
+          hint: "Freeform label — not currently rendered on the site.",
+        }
+
+  - name: settings
+    label: "Settings"
+    description: "Contact details and ticketing settings used across the whole site."
     files:
       - name: contact
-        label: Contact Info
+        label: "Contact Details & Social Links"
+        description: "Phone, email, mailing and street address, and social media links used site-wide."
         file: src/content/contact/contact.yaml
         fields:
           - { label: Phone, name: phone, widget: string }
@@ -1071,152 +1196,15 @@ collections:
               required: false,
               hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the Contact page. Leave blank to use the site's generic default share image.",
             }
-
-  - name: pressKit
-    label: Press Kit Page Settings
-    files:
-      - name: pressKit
-        label: Press Kit Page Settings
-        file: src/content/pressKit/pressKit.yaml
+      - name: siteSettings
+        label: "Ticketing (Ludus)"
+        description: "Where Get Tickets buttons go when a show or event has no Ludus Show ID yet."
+        file: src/content/siteSettings/siteSettings.yaml
         fields:
           - {
-              label: Intro,
-              name: intro,
-              widget: text,
-              hint: "Opening paragraph on the Press Kit page.",
-            }
-          - {
-              label: Boilerplate,
-              name: boilerplate,
-              widget: text,
-              hint: "Standard \"about the org\" paragraph journalists can quote or reprint verbatim.",
-            }
-          - label: Fast Facts
-            name: factSheet
-            widget: list
-            fields:
-              - { label: Label, name: label, widget: string, hint: 'e.g. "Founded"' }
-              - { label: Value, name: value, widget: string, hint: 'e.g. "1981"' }
-          - {
-              label: Logo Usage Note,
-              name: logoNote,
-              widget: text,
-              required: false,
-              hint: "Usage note shown above the downloadable logo.",
-            }
-          - { label: Photo Note, name: photoNote, widget: text, required: false }
-          - { label: Media Contact Note, name: mediaContactNote, widget: text, required: false }
-          - {
-              label: Social Share Image (OG Image),
-              name: ogImage,
-              widget: image,
-              media_folder: /public/images/og,
-              public_folder: /images/og,
-              required: false,
-              hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the Press Kit page. Leave blank to use the site's generic default share image.",
-            }
-
-  - name: faqs
-    label: FAQs
-    folder: src/content/faqs
-    create: true
-    slug: "{{slug}}"
-    extension: yaml
-    format: yaml
-    fields:
-      - { label: Question, name: question, widget: string }
-      - { label: Answer, name: answer, widget: text }
-      - { label: Category, name: category, widget: string, required: false }
-
-  - name: donate
-    label: Donate Page Settings
-    files:
-      - name: donate
-        label: Donate Page Settings
-        file: src/content/donate/donate.yaml
-        fields:
-          - {
-              label: Donation Platform URL,
-              name: donationPlatformUrl,
+              label: Ludus Tickets Fallback URL,
+              name: ludusFallbackUrl,
               widget: string,
-              hint: "Third-party giving-page link, e.g. a Givebutter or Classy URL.",
+              pattern: ["^https?://", "Must start with http:// or https://"],
+              hint: "Where a show or event's 'Get Tickets' button sends people when that specific show doesn't have a Ludus Show ID set yet. Defaults to your Ludus events listing page — only change this if your Ludus account URL changes.",
             }
-          - {
-              label: Page Title,
-              name: pageTitle,
-              widget: string,
-              hint: "Main heading on the Donate page.",
-            }
-          - {
-              label: Amount Helper Text,
-              name: amountHelperText,
-              widget: string,
-              required: false,
-              hint: "Short note above the giving-level buttons.",
-            }
-          - {
-              label: Nonprofit Note,
-              name: nonprofitNote,
-              widget: text,
-              required: false,
-              hint: "Tax-deductible / 501(c)(3) note shown on the Donate page.",
-            }
-          - {
-              label: Cash App Handle,
-              name: cashApp,
-              widget: string,
-              required: false,
-              hint: 'e.g. "$OPTP1981" — shown on the Donate page as a link to https://cash.app/<handle>.',
-            }
-          - label: Giving Levels
-            name: givingLevels
-            widget: list
-            fields:
-              - { label: Name, name: name, widget: string }
-              - {
-                  label: Amount,
-                  name: amount,
-                  widget: string,
-                  hint: 'e.g. "$25+"',
-                }
-              - label: Perks
-                name: perks
-                widget: list
-                field: { label: Perk, name: value, widget: string }
-          - label: Sponsorship Tiers
-            name: sponsorshipTiers
-            widget: list
-            fields:
-              - { label: Name, name: name, widget: string }
-              - { label: Amount, name: amount, widget: string }
-              - label: Benefits
-                name: benefits
-                widget: list
-                field: { label: Benefit, name: value, widget: string }
-          - {
-              label: Social Share Image (OG Image),
-              name: ogImage,
-              widget: image,
-              media_folder: /public/images/og,
-              public_folder: /images/og,
-              required: false,
-              hint: "A 1200×630 image for social shares (Facebook/Twitter link previews) on the Donate page. Leave blank to use the site's generic default share image.",
-            }
-
-  - name: valueProps
-    label: Value Propositions
-    folder: src/content/valueProps
-    create: true
-    slug: "{{slug}}"
-    extension: yaml
-    format: yaml
-    fields:
-      - { label: Title, name: title, widget: string }
-      - { label: Description, name: description, widget: text }
-      - {
-          label: Icon,
-          name: icon,
-          widget: string,
-          required: false,
-          hint: "Freeform label — not currently rendered on the site.",
-        }
