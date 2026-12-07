@@ -102,16 +102,17 @@ collections:
         summary: "{{fields.date}} {{fields.time}} {{fields.label}}"
         hint: "One entry per performance. Leave the list empty if dates aren't announced yet — the site shows 'Dates to be announced'."
         fields:
-          - { label: Date, name: date, widget: string, pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Use YYYY-MM-DD, e.g. 2026-12-10"], hint: "Year-month-day, e.g. 2026-12-10" }
-          - { label: Start Time, name: time, widget: string, required: false, pattern: ["^\\d{2}:\\d{2}$", "Use 24-hour HH:mm, e.g. 19:30"], hint: "24-hour time, e.g. 19:30 for 7:30 PM. Leave empty if not set yet." }
+          - { label: Date, name: date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, hint: "Click the box to pick a date from the calendar." }
+          - { label: Start Time, name: time, widget: datetime, date_format: false, time_format: "HH:mm", required: false, hint: "Click the box to pick a time. Leave empty if not set yet." }
           - { label: Performance Label, name: label, widget: string, required: false, hint: "Optional, e.g. 'Opening Night' or 'Matinee'." }
           - { label: Accessibility Note for This Performance, name: accessibilityTag, widget: string, required: false, hint: "Optional, e.g. 'ASL-Interpreted' or 'Sensory-Friendly'. Only for this one performance." }
       - { label: Venue, name: venue, widget: string, default: "Blue Bird Theatre", hint: "Where the show is performed." }
       - label: Tickets Go On Sale
         name: ticketsOnSaleDate
-        widget: string
+        widget: datetime
+        date_format: "YYYY-MM-DD"
+        time_format: false
         required: false
-        pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Use YYYY-MM-DD, e.g. 2026-12-10"]
         hint: "Leave empty if tickets are already on sale. Before this date the Get Tickets button is replaced by 'Tickets on sale …'."
       - { label: Ticket Price, name: ticketPrice, widget: string, required: false, hint: "Optional, e.g. '$20 adults, $15 students'. Leave empty if free or not set. The fee note (plus Ludus service fees) is added automatically." }
       - label: Ludus Show Number
@@ -165,10 +166,10 @@ collections:
             summary: "{{fields.date}} {{fields.time}}"
             hint: "Leave empty until dates are announced — the Auditions page shows 'To be announced'."
             fields:
-              - { label: Date, name: date, widget: string, pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Use YYYY-MM-DD, e.g. 2026-12-10"], hint: "Year-month-day, e.g. 2026-12-10" }
-              - { label: Start Time, name: time, widget: string, pattern: ["^\\d{2}:\\d{2}$", "Use 24-hour HH:mm, e.g. 19:30"], hint: "24-hour time, e.g. 18:00 for 6:00 PM" }
+              - { label: Date, name: date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, hint: "Click the box to pick a date from the calendar." }
+              - { label: Start Time, name: time, widget: datetime, date_format: false, time_format: "HH:mm", hint: "Click the box to pick a time." }
               - { label: Location, name: location, widget: string, required: false, hint: "Optional. Leave empty if at the Blue Bird Theatre." }
-          - { label: Callback Date, name: callbackDate, widget: string, required: false, pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Use YYYY-MM-DD, e.g. 2026-12-10"], hint: "Optional. Year-month-day." }
+          - { label: Callback Date, name: callbackDate, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false, hint: "Click the box to pick a date from the calendar." }
           - label: What to Prepare
             name: requirements
             widget: list
@@ -245,7 +246,7 @@ collections:
         summary: "{{fields.date}}"
         hint: "One entry per day. Add one or more start times inside each day (e.g. a matinee and an evening show). Leave empty if nothing is announced yet."
         fields:
-          - { label: Date, name: date, widget: string, pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Use YYYY-MM-DD, e.g. 2026-12-10"], hint: "Year-month-day, e.g. 2026-12-10" }
+          - { label: Date, name: date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, hint: "Click the box to pick a date from the calendar." }
           - label: Start Times
             name: times
             widget: list
@@ -253,14 +254,15 @@ collections:
             summary: "{{fields.time}} {{fields.label}}"
             hint: "Leave empty if the time isn't set yet."
             fields:
-              - { label: Start Time, name: time, widget: string, pattern: ["^\\d{2}:\\d{2}$", "Use 24-hour HH:mm, e.g. 19:30"], hint: "24-hour time, e.g. 19:00 for 7:00 PM" }
+              - { label: Start Time, name: time, widget: datetime, date_format: false, time_format: "HH:mm", hint: "Click the box to pick a time." }
               - { label: Label, name: label, widget: string, required: false, hint: "Optional, e.g. 'Matinee'." }
               - { label: Accessibility Note for This Time, name: accessibilityTag, widget: string, required: false, hint: "Optional, e.g. 'ASL-Interpreted'." }
       - label: Tickets Go On Sale
         name: ticketsOnSaleDate
-        widget: string
+        widget: datetime
+        date_format: "YYYY-MM-DD"
+        time_format: false
         required: false
-        pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Use YYYY-MM-DD, e.g. 2026-12-10"]
         hint: "Leave empty if tickets are already on sale."
       - { label: Ticket Price, name: ticketPrice, widget: string, required: false, hint: "Optional, e.g. '$15'. Leave empty if free or not set." }
       - label: Ludus Show Number
@@ -298,10 +300,10 @@ collections:
             required: false
             summary: "{{fields.date}} {{fields.time}}"
             fields:
-              - { label: Date, name: date, widget: string, pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Use YYYY-MM-DD, e.g. 2026-12-10"], hint: "Year-month-day" }
-              - { label: Start Time, name: time, widget: string, pattern: ["^\\d{2}:\\d{2}$", "Use 24-hour HH:mm, e.g. 19:30"], hint: "24-hour time" }
+              - { label: Date, name: date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, hint: "Click the box to pick a date from the calendar." }
+              - { label: Start Time, name: time, widget: datetime, date_format: false, time_format: "HH:mm", hint: "Click the box to pick a time." }
               - { label: Location, name: location, widget: string, required: false }
-          - { label: Callback Date, name: callbackDate, widget: string, required: false, pattern: ["^\\d{4}-\\d{2}-\\d{2}$", "Use YYYY-MM-DD, e.g. 2026-12-10"] }
+          - { label: Callback Date, name: callbackDate, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false, hint: "Click the box to pick a date from the calendar." }
           - label: What to Prepare
             name: requirements
             widget: list
