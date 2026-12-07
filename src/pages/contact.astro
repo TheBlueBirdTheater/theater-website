@@ -11,7 +11,9 @@ import { getCollection, getEntry } from 'astro:content';
 // Location/parking/rental/relationship FAQs now live on /visit/ — exclude them here so the
 // same facts aren't maintained in two places (a single edit to the FAQ entry updates both
 // pages' rendering, but only Visit needs to own the "venue" framing).
-const faqs = await getCollection('faqs', ({ id }) => !id.startsWith('venue-'));
+// Filtered by category (not filename) so FAQs created in the CMS — whose filenames come from
+// the question text — land on the right page.
+const faqs = await getCollection('faqs', ({ data }) => data.category !== 'Venue');
 const { data: contact } = (await getEntry('contact', 'contact'))!;
 
 const breadcrumbSchema = buildBreadcrumbSchema([

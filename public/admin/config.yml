@@ -18,8 +18,19 @@ local_backend: true
 # each save going live, then publish selected entries from the CMS's Workflow board when ready.
 publish_mode: editorial_workflow
 
-media_folder: public/images/uploads
-public_folder: /images/uploads
+# The top-bar Media tab can only list ONE folder (non-recursive) and can't be hidden in Decap
+# 3.19.0 without an external media library. Real images live in per-section folders (set on each
+# collection/field below so Astro's image pipeline can process them), so the Media tab is pointed
+# at the shared social-share images instead — the only images that aren't tied to one section.
+media_folder: public/images/og
+public_folder: /images/og
+
+# File names for new entries: plain ASCII, accents removed (é -> e). Duplicate names get a
+# numeric suffix (Decap's default slug_collision: suffix), so a new entry never overwrites one.
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: "-"
 
 # Sidebar order is editor-task-first: the things that change most (Shows, Events) at the top,
 # then one "Pages" list holding every page's text (ordered like the site menu), then the
@@ -51,7 +62,7 @@ collections:
           pattern: ["^.{0,160}$", "Keep it under 160 characters"],
           hint: "Short description for search results and social shares (~155 characters). Leave blank to auto-generate one from the Synopsis.",
         }
-      - { label: Poster Image, name: posterImage, widget: image, required: false }
+      - { label: Poster Image, name: posterImage, widget: image, required: false, hint: "Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other show posters. (The Media tab at the top of the CMS only lists social share images; it can't show these.)" }
       - { label: Poster Alt Text, name: posterAlt, widget: string }
       - { label: Artwork Credit, name: artworkCredit, widget: string, required: false, hint: "Licensor credit shown under the poster (e.g. the MTI artwork credit line)." }
       - {
@@ -399,7 +410,7 @@ collections:
         required: false
         hint: "Individual performers or acts featured at this event."
         field: { label: Performer, name: value, widget: string }
-      - { label: Image, name: image, widget: image, required: false }
+      - { label: Image, name: image, widget: image, required: false, hint: "Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other event images. (The Media tab at the top of the CMS only lists social share images; it can't show these.)" }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false }
       - { label: Artwork Credit, name: artworkCredit, widget: string, required: false, hint: "Artist, licensor or source credit shown under the image." }
       - {
@@ -702,6 +713,7 @@ collections:
                   required: false,
                   media_folder: /src/assets/images/history,
                   public_folder: ../../assets/images/history,
+                  hint: "Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other history photos. (The Media tab at the top of the CMS only lists social share images; it can't show these.)",
                 }
           - {
               label: Social Share Image (OG Image),
@@ -1026,6 +1038,7 @@ collections:
     label: "FAQs"
     label_singular: "FAQ"
     folder: src/content/faqs
+    identifier_field: question
     create: true
     slug: "{{slug}}"
     extension: yaml
@@ -1033,12 +1046,17 @@ collections:
     fields:
       - { label: Question, name: question, widget: string }
       - { label: Answer, name: answer, widget: text }
-      - { label: Category, name: category, widget: string, required: false }
+      - label: Category
+        name: category
+        widget: select
+        options: [Auditions, Get Involved, Tickets, Venue]
+        hint: "Where this question appears. Auditions FAQs show on the Auditions page."
 
   - name: gallery
     label: "Photo Gallery"
     label_singular: "Photo"
     folder: src/content/gallery
+    identifier_field: alt
     create: true
     slug: "{{slug}}"
     extension: yaml
@@ -1050,6 +1068,7 @@ collections:
           widget: image,
           media_folder: /src/assets/images/gallery,
           public_folder: ../../assets/images/gallery,
+          hint: "Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other gallery photos. (The Media tab at the top of the CMS only lists social share images; it can't show these.)",
         }
       - {
           label: Alt Text,
@@ -1063,6 +1082,7 @@ collections:
     label: "Board & Staff"
     label_singular: "Person"
     folder: src/content/team
+    identifier_field: name
     create: true
     slug: "{{slug}}"
     extension: yaml
@@ -1073,7 +1093,9 @@ collections:
       - label: Group
         name: group
         widget: select
-        options: [board, staff]
+        options:
+          - { label: Board of Directors, value: board }
+          - { label: Staff, value: staff }
       - { label: Bio, name: bio, widget: text, required: false }
       - {
           label: Photo,
@@ -1082,12 +1104,14 @@ collections:
           required: false,
           media_folder: /src/assets/images/team,
           public_folder: ../../assets/images/team,
+          hint: "Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other board and staff photos. (The Media tab at the top of the CMS only lists social share images; it can't show these.)",
         }
 
   - name: testimonials
     label: "Testimonials"
     label_singular: "Testimonial"
     folder: src/content/testimonials
+    identifier_field: author
     create: true
     slug: "{{slug}}"
     extension: yaml

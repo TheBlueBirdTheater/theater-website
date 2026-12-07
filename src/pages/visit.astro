@@ -12,7 +12,7 @@ import { getVenueContact, THEATRE_NAME } from '@data/venue';
 const contact = await getVenueContact();
 const parkingFaq = await getEntry('faqs', 'venue-parking');
 const showtimesFaq = await getEntry('faqs', 'tickets-showtimes');
-const venueFaqs = await getCollection('faqs', ({ id }) => id.startsWith('venue-'));
+const venueFaqs = await getCollection('faqs', ({ data }) => data.category === 'Venue');
 
 const venueAddress = `${THEATRE_NAME}, ${contact.address.streetAddress}, ${contact.address.addressLocality}, ${contact.address.addressRegion} ${contact.address.postalCode}`;
 

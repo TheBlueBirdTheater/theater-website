@@ -240,7 +240,10 @@ const faqs = defineCollection({
   schema: rejectPlaceholders(z.object({
     question: z.string(),
     answer: z.string(),
-    category: z.string().optional(),
+    /** Must match the CMS dropdown. Auditions -> /auditions/, Venue -> /visit/, everything else -> /contact/. */
+    category: z.enum(['Auditions', 'Get Involved', 'Tickets', 'Venue'], {
+      errorMap: () => ({ message: 'FAQ category must be one of: Auditions, Get Involved, Tickets, Venue.' }),
+    }),
   })),
 });
 
