@@ -1,0 +1,99 @@
+# CMS Improvement: Test Plan & Results
+
+This covers commits `40ed4a9`, `6e0d6e4`, `7cc0cbd`, `5724b06` and `1bf7c9b`, plus the docs commit that follows them. The sidebar regroup, `b46a9fa`, is already on `origin/main`.
+
+**Status rule:** an item is marked **Passed** only after someone has run it and recorded the result here. Everything below starts as **Not executed**.
+
+**Who runs what:** an agent doesn't run npm, npx or astro in this repo. The operator runs the commands in WSL and records the output.
+
+## 1. Automated checks (operator, WSL)
+
+```bash
+cd ~/path/to/theater-website      # the WSL checkout, on main at the docs commit
+npm ci
+npx astro check
+npm run build
+node scripts/check-dist.mjs
+```
+
+| # | Check | Expected | Status |
+|---|---|---|---|
+| A1 | `npx astro check` | 0 errors. The siteCopy split changed about 18 consumers, and `posterAlt` is now optional. | Not executed |
+| A2 | `npm run build` | Succeeds. All existing content passes the new validation (it was checked by reading the files, not by running the build). | Not executed |
+| A3 | `node scripts/check-dist.mjs` | All checks pass | Not executed |
+| A4 | CI on push (`.github/workflows/ci.yml`) | Green | Not executed |
+
+**Known risk for A1 and A2:** `rejectPlaceholders` now wraps every schema in `z.preprocess(...)`. If Astro's content-schema JSON generation or type inference objects to that, the error will name `content.config.ts`. The fix is to move the blank-stripping into the `superRefine` path. Send the error output back to the agent.
+
+The repo has no lint, format or unit-test scripts beyond `astro check`, so none are listed here.
+
+## 2. Frontend before/after comparison (operator, WSL)
+
+The baseline is `b46a9fa`, the last commit before any site-code change in this work.
+
+```bash
+git worktree add ../tw-before b46a9fa
+( cd ../tw-before && npm ci && npm run build )
+npm run build                       # in the main checkout, at HEAD
+diff -r --exclude=_astro ../tw-before/dist dist > /tmp/cms-dist.diff; echo "exit $?"
+wc -l /tmp/cms-dist.diff
+git worktree remove ../tw-before
+```
+
+| # | Expected differences | Status |
+|---|---|---|
+| B1 | Bluebird Sings! Praise: the event image's `alt` text is now the new description | Not executed |
+| B2 | Nothing else in page text or markup. Asset hashes (`_astro/`) are excluded. Any other difference means a regression from the siteCopy split or the sorting, so send the diff back. | Not executed |
+
+## 3. CMS editor tests (operator or editor, in the browser)
+
+**Rules for these tests:**
+- Use **disposable entries** with titles starting `ZZ TEST`.
+- **Never publish them.** Delete each one with **Delete unpublished entry** when you're done.
+- Run locally against the dev server and local backend if you prefer: `npm run cms:local` plus `astro dev --background`, then open `http://localhost:4321/admin/`.
+
+Each item below records Pass, Fail (with notes) or Not executed.
+
+### Every collection
+
+For each of Shows, Events, FAQs, Photo Gallery, Board & Staff, Testimonials and Why Give Cards:
+
+| # | Step | Expected | Status |
+|---|---|---|---|
+| C1 | Open the collection | The list shows readable summaries, not filenames | Not executed |
+| C2 | Open an existing entry, change nothing, close it | No unsaved-changes prompt, and no draft created | Not executed |
+| C3 | Create a `ZZ TEST` entry and save it | It saves (CMS-01). The Workflow board shows it in Drafts. The branch is named after the title, question, name, author or description. | Not executed |
+| C4 | Create a second entry with the same identifier | It saves with a `-1` suffix and doesn't overwrite the first | Not executed |
+| C5 | Leave a required field empty and save | Blocked, with a readable message | Not executed |
+| C6 | Delete the test entries (unpublished) | They're gone from the Workflow board, and `git ls-remote --heads origin 'cms/*'` is empty | Not executed |
+
+### Collection-specific
+
+| # | Step | Expected | Status |
+|---|---|---|---|
+| S1 | Show: add 2 performances out of order, then save | The YAML stores `date: "YYYY-MM-DD"` and `time: "HH:mm"` strings, the same format as the existing content, with no timezone suffix | Not executed |
+| S2 | Show: choose a performance date in **March around the DST change** and in **November** | The saved date equals the date picked. No off-by-one error. | Not executed |
+| S3 | Show: set a poster, leave its description empty | The CMS allows saving with the hint shown. The build (after a test-only local publish) fails with the "describe the poster" message. | Not executed |
+| S4 | Show: the image picker | Lists the existing show posters. Upload goes to `src/assets/images/shows`. | Not executed |
+| S5 | Show: Accessibility and Auditions sections | Start collapsed | Not executed |
+| E1 | Event: one date with two start times | The saved YAML matches the shape of existing events | Not executed |
+| F1 | FAQ: the category dropdown | Offers only Auditions, Get Involved, Tickets and Venue. The filter by category works. | Not executed |
+| T1 | Board & Staff: the Group dropdown | Shows "Board of Directors" and "Staff" and saves `board` or `staff` | Not executed |
+| P1 | Pages → each file opens | Homepage, Newsletter, History, Stats, Auditions & Junior OPTP, Get Involved, Donate, Rentals and Press Kit all open. Rentals saves without Stage Dimensions. | Not executed |
+| P2 | Settings → each file opens | Contact, Footer, Labels and Ticketing all open. An invalid phone, email or `http://` social link is rejected. | Not executed |
+| M1 | Media tab | Lists the social-share images (`public/images/og`). This is the documented limitation. | Not executed |
+
+### Rendering (local publish only, never to production)
+
+| # | Step | Expected | Status |
+|---|---|---|---|
+| R1 | With the local backend, publish a `ZZ TEST` show, run `astro dev`, view `/shows/zz-test…/` | Dates in order, poster alt present. Then delete the file and revert. | Not executed |
+
+## 4. After pushing: deployed CMS
+
+| # | Check | Status |
+|---|---|---|
+| D1 | The Netlify deploy succeeds for the pushed commit | Not executed |
+| D2 | `/admin/` loads, login works, and the sidebar matches EDITOR_GUIDE section 2 | Not executed |
+| D3 | Open (don't edit) one entry in each collection | Not executed |
+| D4 | No `cms/*` branches are left behind | Not executed |

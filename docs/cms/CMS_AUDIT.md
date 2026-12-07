@@ -101,12 +101,44 @@ There are two ways to do this:
 - **The local backend** (`local_backend: true`) is harmless in production.
 - **Archived shows and events** aren't in the CMS (`src/archive/`, moved by a script). Mention this in the editor guide so nobody thinks they were deleted.
 
-## Proposed implementation
+## 6. Publishing safety & access (reviewed 2026-12-07)
 
-| Step | Items | Type | Risk |
+| Topic | How it works here | Risk / guidance |
+|---|---|---|
+| Who can edit | Anyone who is a GitHub collaborator with write access to `TheBlueBirdTheater/theater-website` | **There are no roles in Decap.** Everyone sees and can publish everything, including Settings. Keep the collaborator list short and remove people when they leave (see the CLIENT_HANDOFF checklist). |
+| Login | GitHub OAuth through the site's own Netlify functions (`netlify/functions/auth.mts`, `callback.mts`) | The OAuth client secret must be a **secret** Netlify env var and should be rotated. This is an open owner action. No custom auth was built, by design. |
+| Drafts | `publish_mode: editorial_workflow`. Each unsaved-to-site change is a `cms/<collection>/<entry>` branch and pull request | Drafts are invisible on the site. The board is shared, so editors can see and publish each other's drafts. |
+| Review | The Draft → In Review → Ready columns are labels only. Decap doesn't require a second person. | The guide asks for a second check on dates, prices and names. To enforce it, a GitHub branch protection rule requiring an approving review on `main` would block Decap's publish; it isn't recommended for a volunteer team. |
+| Publish | Merges the branch into `main`. Netlify rebuilds (minutes). | Build-time validation (`content.config.ts`) rejects bad content. **A failed build leaves the previous site live.** The editor sees no error in the CMS, so the guide tells them how to notice and escalate. |
+| Delete | Deleting a published entry commits to `main` directly, not through the board | Guide steers editors to **Hide From Website**. Three FAQs used in fixed spots are named in the guide. |
+| Recovery | Every publish is a git commit with the editor's name | Administrator restores from history (`git log -- <file>`, `git checkout <sha> -- <file>`, commit). |
+| Archive | `scripts/archive-seasons.mjs` (manual, each January) moves 2+ season-old shows and events to `src/archive/` | They leave the CMS but still render on `/shows/archive/`. Documented in the guide. |
+| Draft branches vs renames | Collection `name`s appear in branch names | `name`s were not changed, only labels, so no drafts can be orphaned. No `cms/*` branches existed when checked on 2026-12-07. |
+
+## Implementation status (2026-12-07)
+
+Legend: **COMPLETE** = implemented and checked by reading or linting. *Runtime-verified* only where TEST_PLAN.md records a pass; none are yet.
+
+| Item | Status | Commit | Notes |
 |---|---|---|---|
-| 1 | CMS-01, CMS-03, CMS-04, summaries, `collapsed`, preview off, descriptions, image-field hints, label and hint rewrites | Config-only | Low. It's the same YAML. |
-| 2 | Sidebar regroup into Pages / Settings (section 2) | Config-only | **Done 2026-12-07.** No open `cms/*` draft branches existed. |
-| 3 | Split `siteCopy` (section 3b), CMS-05 | Code | Medium. Needs `astro check` and a build. |
-| 4 | Date pickers (datetime widget) | Config, tested on a branch | Medium. Saved format must match the schema. |
-| 5 | Editor guide (`docs/cms/EDITOR_GUIDE.md`) | Docs | None |
+| CMS-01 identifier fields | COMPLETE (not runtime-tested) | 40ed4a9 | `identifier_field` question / alt / name / author. Decap default `slug_collision: suffix` prevents overwrites. Existing files untouched. TEST_PLAN C3–C4. |
+| CMS-02 Media tab | PARTIALLY COMPLETE / NOT SUPPORTED | 40ed4a9 | The global folder now points at `public/images/og` (lists social-share images). Every image field has a hint, and the guide has a section on it. **Hiding the Media tab or listing all folders is not supported** by Decap 3.19 without an external media library. Section folders and the Astro image pipeline are unchanged. |
+| CMS-03 FAQ category | COMPLETE | 40ed4a9, 1bf7c9b | Select with 4 values (stored values unchanged), `z.enum` in the schema, and a category filter in the list. Contact and Visit now filter by category instead of filename prefix, so CMS-created Venue FAQs land on Visit. |
+| CMS-04 Board/Staff labels | COMPLETE | 40ed4a9 | Stores `board`/`staff` as before |
+| CMS-05 poster alt | COMPLETE (not runtime-tested) | 1bf7c9b | Optional in the CMS with a conditional hint. Schema `superRefine` requires it whenever a poster or event image is set. The missing Bluebird Sings Praise alt was added from the poster itself. |
+| Sidebar regroup | COMPLETE | b46a9fa | Order as specified. Why Give Cards stay a separate folder collection: a `files` collection can't contain a folder collection, and moving them under Pages would mean a code change for no editor gain. |
+| siteCopy split | COMPLETE (not built) | 7cc0cbd | homepage / footer / newsletter / labels. All values moved verbatim, and consumers updated. Needs TEST_PLAN A1–A2 and B2. |
+| Form usability (labels, hints, collapse, ordering, summaries, sort, view groups, preview off, descriptions, plain-language renames, Advanced: fields) | COMPLETE | 6e0d6e4 | No stored field removed or renamed. Previously hidden stored fields are now exposed. Placeholder-style examples removed from hints. |
+| Date and time pickers | COMPLETE (not runtime-tested) | 5724b06 | Native date and time inputs. Storage stays `YYYY-MM-DD` / `HH:mm`, with no `picker_utc` and no `format` key, so there's no timezone conversion. TEST_PLAN S1–S2 must confirm with real CMS output. |
+| Validation parity | COMPLETE (not built) | 1bf7c9b | Blank and whitespace cleanup, real calendar dates, 24-hour times, chronological sort, duplicates, on-sale vs. last performance, callback vs. first audition, emails, links, phone, https social links, plain-language messages. |
+| Publishing and access review | COMPLETE | (this commit) | Section 6. No granular permissions claimed or built. |
+| Editor guide | COMPLETE | (this commit) | `docs/cms/EDITOR_GUIDE.md`, with Quick Reference |
+| Test plan | COMPLETE (plan). Execution: **NOT EXECUTED** | (this commit) | `docs/cms/TEST_PLAN.md` |
+| Build, check, before/after diff, CMS interaction tests | **BLOCKED on operator** | none | Agents don't run npm, npx or astro in this repo |
+| Push and deployed-CMS check | **BLOCKED** until TEST_PLAN section 1 passes | none | |
+
+### Known limitations (not fixed)
+
+- Site-side "is this show past / on sale" logic (`toDateTime`, `getStatusFromDates`) uses the build machine's local time (UTC on Netlify). Around midnight ET a status can flip up to 5 hours early. The venue-timezone helpers in `showings.ts` are correct. DEFERRED.
+- Decap shows schema errors only at build time, not in the editor, for cross-field rules (conditional alt, date order, duplicates). The CMS hints explain them.
+- The status only updates after a rebuild. There's no scheduled rebuild, so "on sale" and "past" states change on the next publish or deploy. DEFERRED.
