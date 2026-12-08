@@ -65,6 +65,8 @@ collections:
             }
           - { label: Animation Pause Button Label, name: motionPauseLabel, widget: string }
           - { label: Animation Play Button Label, name: motionPlayLabel, widget: string }
+          - { label: "Legal Pages: Effective Date Label", name: legalEffectiveLabel, widget: string }
+          - { label: "Legal Pages: Version Label", name: legalVersionLabel, widget: string }
           - { label: Newsletter Eyebrow, name: newsletterEyebrow, widget: string }
           - { label: Newsletter Title, name: newsletterTitle, widget: string }
           - { label: Newsletter Description, name: newsletterDescription, widget: text }

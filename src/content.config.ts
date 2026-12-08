@@ -62,7 +62,9 @@ function optionalGlob(options: Parameters<typeof glob>[0]): Loader {
  * text starting with an uppercase letter, wrapped in square brackets. Real prose essentially
  * never matches this shape, so false positives are effectively a non-issue.
  */
-const PLACEHOLDER_PATTERN = /\[[A-Z][^[\]]{2,}\]/;
+// Also rejects the «OWNER: …» / «COUNSEL: …» / «DEVELOPER: …» blocker markers used in the
+// legal drafts under docs/compliance/drafts/ (audit NEW-1).
+const PLACEHOLDER_PATTERN = /\[[A-Z][^[\]]{2,}\]|«(?:OWNER|COUNSEL|DEVELOPER):/;
 
 /**
  * Wraps any object schema so every string field is recursively checked for unresolved
@@ -621,6 +623,10 @@ const siteCopy = defineCollection({
     /** Labels for the homepage hero animation pause/play toggle (WCAG 2.2.2). */
     motionPauseLabel: z.string(),
     motionPlayLabel: z.string(),
+    /** Legal pages: prefix before the effective date, e.g. "Effective". */
+    legalEffectiveLabel: z.string(),
+    /** Legal pages: prefix before the document version, e.g. "Version". */
+    legalVersionLabel: z.string(),
     /** Social-share image for the Home page. Falls back to the site default when omitted. */
     ogImage: z.string().optional(),
   })),

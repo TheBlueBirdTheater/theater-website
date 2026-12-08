@@ -6,10 +6,33 @@ import TocSidebar from '@components/TocSidebar.astro';
 import BackToTop from '@components/BackToTop.astro';
 import SkipLink from '@components/SkipLink.astro';
 import { resolveFrontmatter, type LayoutProps } from '@utils/frontmatter';
+import { formatDate } from '@utils/dates';
+import { getEntry } from 'astro:content';
 
 const props = Astro.props as LayoutProps;
 const page = resolveFrontmatter(props);
 const headings = (props.headings ?? []).filter((h) => h.depth === 2);
+const { data: siteCopy } = (await getEntry('siteCopy', 'siteCopy'))!;
+
+// Approval guard (docs/compliance/REMEDIATION_PLAN.md): unapproved legal text must never reach
+// the production site. Netlify sets CONTEXT=production only for production deploys, so drafts
+// still render on deploy previews and locally for owner/counsel review.
+if (page.legalStatus === 'draft' && process.env.CONTEXT === 'production') {
+  throw new Error(
+    `Legal page "${page.title}" has legalStatus: draft — it must be approved (legalStatus: approved) before a production deploy.`
+  );
+}
+if (page.legalStatus === 'approved' && (!page.effectiveDate || !page.version)) {
+  throw new Error(`Approved legal page "${page.title}" needs both effectiveDate and version in its frontmatter.`);
+}
+const metaLine = page.effectiveDate
+  ? [
+      `${siteCopy.legalEffectiveLabel} ${formatDate(page.effectiveDate)}`,
+      page.version ? `${siteCopy.legalVersionLabel} ${page.version}` : undefined,
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  : undefined;
 ---
 
 <BaseLayout frontmatter={page}>
@@ -18,6 +41,7 @@ const headings = (props.headings ?? []).filter((h) => h.depth === 2);
   <div class="mx-auto grid max-w-(--container-max) gap-8 px-4 py-10 md:grid-cols-[1fr_240px]">
     <main id="main-content" class="prose max-w-none">
       <h1 class="font-heading text-base-content">{page.title}</h1>
+      {metaLine && <p class="text-base-content/70 text-sm not-prose -mt-4 mb-8">{metaLine}</p>}
       <slot />
     </main>
     <TocSidebar headings={headings} />
