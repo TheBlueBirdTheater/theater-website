@@ -5,6 +5,18 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import webmcp from 'astro-webmcp';
 import { SITE_URL } from './src/data/site-url';
+import { readdirSync } from 'node:fs';
+
+// astro-webmcp lists every built page in /_webmcp/manifest.json unless given an allowlist of
+// top-level path segments. Derive it from src/pages so new sections are included automatically,
+// minus the CMS admin and error page (audit PRV-03). Endpoints like llms.txt.ts are skipped.
+const webmcpSections = [
+  ...new Set(
+    readdirSync(new URL('./src/pages', import.meta.url), { withFileTypes: true })
+      .map((entry) => entry.name.replace(/\.(astro|mdx|md|html)$/, ''))
+      .filter((name) => !['admin', '404', 'index'].includes(name) && !name.startsWith('_') && !name.includes('.'))
+  ),
+];
 
 // https://astro.build/config
 export default defineConfig({
@@ -21,7 +33,7 @@ export default defineConfig({
         return !pathname.startsWith('/admin') && !pathname.includes('zz-test');
       },
     }),
-    webmcp(),
+    webmcp({ collections: webmcpSections }),
   ],
   vite: {
     plugins: [tailwindcss()],

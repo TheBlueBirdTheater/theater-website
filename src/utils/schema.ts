@@ -90,8 +90,12 @@ export function buildEventSchema(input: EventSchemaInput): Record<string, unknow
       url: new URL(input.offerUrl, SITE_URL).toString(),
       availability: `https://schema.org/${input.offerAvailability ?? 'InStock'}`,
     };
-    if (input.offerPrice) {
-      offers.price = input.offerPrice;
+    // schema.org `price` must be a single number. ticketPrice is free text (e.g. "$20 adults,
+    // $15 students") — only emit it when it is one plain amount; otherwise omit rather than
+    // publish invalid structured data (audit NEW-4).
+    const singlePrice = input.offerPrice?.trim().match(/^\$?\s*(\d+(?:\.\d{1,2})?)$/);
+    if (singlePrice) {
+      offers.price = singlePrice[1];
       offers.priceCurrency = 'USD';
     }
     schema.offers = offers;
