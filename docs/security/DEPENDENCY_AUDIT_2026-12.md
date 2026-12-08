@@ -119,14 +119,30 @@ npm warn install-scripts esbuild@0.28.1 (postinstall: node install.js) … not c
 
 **Deviations from the plan:**
 - **daisyui held at 5.6.18.** `npm update` moved it to 5.8.3, which rewrote component CSS (buttons, badges, cards). It isn't part of any advisory, so it was pinned back with `npm install daisyui@5.6.18`; `package.json` is unchanged. With it held, the remaining CSS differences come from the minifier (vendor prefixes, an equivalent radius literal) and render the same. Upgrading daisyui is a separate design-reviewed change.
-- **astro stopped at 7.3.8, not 7.4.14.** astro 7.4.x declares `engines.node >=22.23.4`, and the local Node was 22.15, so npm chose the newest compatible version. The remaining astro advisory (GHSA-mh32-jxcr-mh9f, dynamic tag names; GHSA-r3h5-4585-7x3w, `@astrojs/node` only) needs 7.4.7+. To get it:
-  1. `nvm install 22`, which installs the latest 22.x locally.
-  2. `npm update astro`
-  3. Re-run the checks.
-
-  Neither advisory is reachable here: no dynamic tag names come from untrusted input, and `@astrojs/node` isn't used.
+- **astro first stopped at 7.3.8.** astro 7.4.x declares `engines.node >=22.23.4`, and the local Node was 22.15, so npm chose the newest compatible version. The remaining astro advisories (GHSA-mh32-jxcr-mh9f, dynamic tag names; GHSA-r3h5-4585-7x3w, `@astrojs/node` only) need 7.4.7+. Neither was reachable here. It was finished in a follow-up commit; see section 6a.
 - **CI Node.** `undici` 8.14 and `sitemap` 10 declare Node ≥22.19 and ≥22.22.1. CI moved from a pinned 22.12.0 to `22` (latest), matching Netlify's `NODE_VERSION = "22"` (`18133e3`).
 - `fast-uri` was also fixed (3.1.9 exists within `^3`). The earlier "no in-range fix" note in section 2 was wrong.
+
+## 6a. astro 7.3.8 → 7.4.14 (executed 2026-12-07, agent, WSL, Node 22.23.5 / npm 10.9.9)
+
+What was run: `nvm install 22` (installed 22.23.5), then `npm update astro`, then a clean `npm ci` and every check. Only `package-lock.json` changed; `package.json` keeps `^7.2.10`.
+
+| Check | Result |
+|---|---|
+| `npm audit` | **3 high, all `@hapi/joi`** (via `@decap/cli` and `decap-server`, dev-only). astro is no longer listed. |
+| `npm audit --omit=dev` | **0 vulnerabilities** |
+| `npx astro check` | 0 errors, 0 warnings (3 hints) |
+| `npm run build` / `check-dist` / venue-time | pass (29 pages; 13/13 under `TZ=UTC`) |
+| Rendered output vs the 7.3.8 build | 6 files identical. The other 29 differ only in `<meta name="generator">` (7.3.8 → 7.4.14), the countdown minutes, and the manifest timestamp. Asset file names are unchanged. |
+
+Lockfile changes that come with astro 7.4:
+- `devalue` 5.9.4 → 6.0.4
+- `p-queue` 9 → 10
+- `unifont` 0.7 → 1.0
+- new `satteri` markdown packages
+- `rolldown` deduplicated at 1.3.4, the version vite already used
+
+**Local Node requirement.** astro 7.4 needs Node ≥22.23.4. Use `nvm use 22` (22.23.5 is now installed in WSL) or the default `lts/*` (v24). Node 22.15 is too old. CI and Netlify use the latest 22 and are unaffected.
 
 **Still accepted:**
 - `@hapi/joi`: dev-only, deprecated, no patched release.

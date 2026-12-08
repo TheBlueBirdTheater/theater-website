@@ -182,7 +182,7 @@ Classifications: VERIFIED / FAILED / BLOCKED / DEFERRED / ACCEPTED LIMITATION.
 | OAuth secret | ACCEPTED LIMITATION until the owner rotates it | Exposure not confirmed. The variable isn't marked secret. Rotation is precautionary (RELEASE_CHECKLIST section 6). |
 | Dependency advisories (17 packages, 3 critical) | VERIFIED (fixed locally, not yet pushed) | Down to 4 vulnerable packages, 0 critical (`d3e87ba`). All checks pass and the output is unchanged ([DEPENDENCY_AUDIT_2026-12.md](../security/DEPENDENCY_AUDIT_2026-12.md) section 6). |
 | @hapi/joi advisory | ACCEPTED LIMITATION | No patched release. Dev-only (local CMS proxy). |
-| astro ≤7.4.6 advisory (moderate) | DEFERRED | 7.4.7+ needs Node ≥22.23.4 locally. Not reachable in this static site. Run `nvm install 22 && npm update astro`. |
+| astro ≤7.4.6 advisory (moderate) | VERIFIED (fixed locally, not yet pushed) | Updated to astro 7.4.14 on Node 22.23.5. `npm audit --omit=dev` reports 0. All checks pass, and the output changed only in the generator tag ([DEPENDENCY_AUDIT_2026-12.md](../security/DEPENDENCY_AUDIT_2026-12.md) section 6a). Local dev now needs Node ≥22.23.4. |
 | daisyui 5.6 → 5.8 | DEFERRED | Held back: it changes component CSS. Needs a visual review. |
 | esbuild install script blocked | ACCEPTED LIMITATION | npm 11 default policy. Nothing needs it. |
 | Testimonials are never rendered on the site | ACCEPTED LIMITATION (pre-existing) | The collection is unused at the baseline too. The CMS description and guide now say so. Adding a testimonials section is a separate feature. |
