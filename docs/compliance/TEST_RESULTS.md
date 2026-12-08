@@ -33,6 +33,31 @@ npx astro preview        # then browse http://localhost:4321
    Complete the login in the popup, then run `w.postMessage('x','*')`.
    Expected: **no** `authorization:github:success` message arrives.
 
+## Phase A verification: not executed, operator to run
+
+Everything in this section is **Not executed**. Run it in WSL on branch `compliance/phase-a`.
+
+```bash
+npx astro check
+npm run build
+node scripts/check-dist.mjs        # expect "all checks passed"
+grep -c admin dist/_webmcp/manifest.json   # expect 0
+cat dist/robots.txt                # Sitemap host = URL env or optp.org
+npx astro preview
+```
+
+| Area | Check | Status |
+|---|---|---|
+| SEC-01 | CMS login still works on the deploy preview. Cross-origin `/auth` test (above) receives no token. | Not executed |
+| SEC-02 | `/admin/` loads Decap with no SRI error in the console | Not executed |
+| SEC-04 | `curl -sI https://<preview>/`, `/tickets/` and `/admin/` show the new headers. `/admin/` shows `no-store` + `X-Robots-Tag`. The console's CSP report-only violations list is reviewed (Ludus checkout, OSM map). | Not executed |
+| Ludus | A test checkout and subscribe flow still completes on `/tickets/` and `/donate/` | Not executed |
+| A11Y-01/02 | Focus is visible on the navy and amber sections. Input borders are visible. Muted cards are readable. | Not executed |
+| A11Y-03 | Keyboard: nav dropdown Enter/Escape and focus return. Mobile menu: Escape, background inert, link closes the menu. NVDA spot check. | Not executed |
+| A11Y-04/05 | Screen reader announces "opens in new tab" and card context. Hero pause button stops the marquee lights. Heading outline is correct (axe / HeadingsMap). | Not executed |
+| LEG guard | A temporary `legalStatus: draft` on `privacy.mdx` with `CONTEXT=production npm run build` fails. Without `CONTEXT` it builds. A `«OWNER:` string in a YAML field fails the build. | Not executed |
+| CI | The workflow runs green on the PR | Not executed |
+
 ## Consent and legal scenarios (spec §17)
 
 | # | Scenario | Status |

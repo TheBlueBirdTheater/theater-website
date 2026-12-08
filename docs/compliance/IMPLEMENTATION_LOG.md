@@ -26,3 +26,39 @@ None.
 - SEC-01 is **not deployed or tested** (see [TEST_RESULTS.md](TEST_RESULTS.md)).
 - If the vulnerable callback was ever exploited, issued tokens stay valid until revoked. Consider rotating the OAuth app secret and reviewing GitHub authorizations.
 - All other findings are open.
+
+## 2026-12-07: Phase A (branch `compliance/phase-a`, not pushed or deployed)
+
+The owner approved Phase A ("Yes, start Phase A"). Each step is one commit, and every step can be undone with `git revert <commit>`. **Nothing below has been built, tested or deployed yet.** See [TEST_RESULTS.md](TEST_RESULTS.md).
+
+| Step | Commit | Findings | Change |
+|---|---|---|---|
+| 0 | b7180e2 | SEC-01 | OAuth token postMessage restricted to allowlisted origins. Audit deliverables added. |
+| 1 | 7bf0d52 | SEC-02, SEC-03, SEC-05 | Decap pinned to 3.19.0 with SRI. Inline JSON goes through `serializeJsonForScript` (Schema, AddToCalendar, gallery, Ludus widgets). `.ics` text escaped per RFC 5545. `ludusShowId` limited to digits (schema and CMS). `.env.*` added to `.gitignore`. |
+| 2 | a05c0a7 | SEC-04, SEC-06 | Baseline headers (nosniff, Referrer-Policy, Permissions-Policy, X-Frame-Options), a **report-only** CSP, and `no-store` + `noindex` on `/admin/*`. Default OAuth scope is `repo,read:user`, overridable with `OAUTH_GITHUB_SCOPE`. HSTS deferred to the domain cutover. |
+| 3 | a6de0f7 | A11Y-01, A11Y-02 | Light focus ring on dark sections. New `secondary-ink` (5.27:1) and `line-input` (≥3:1) tokens. Muted cards dim only the image. Fee note opacity raised from /60 to /70. |
+| 4 | b60d98d | A11Y-03 | Nav dropdowns follow the disclosure pattern (click or Enter pins, Escape closes, focus returns; a CSS-only fallback works without JS). The mobile menu is a labelled `<nav>` and makes the background `inert`. |
+| 5 | 004da9c | A11Y-04, A11Y-05 | "Opens in new tab" text (from siteCopy). Card links get context. AddToCalendar select is labelled. Rental fields are marked "(optional)". Card and section heading levels corrected. Hero pause/play control (WCAG 2.2.2). |
+| 6 | 161598d | INF-01, INF-02, SEO | `robots.txt` generated from `SITE_URL`. The WebMCP manifest is limited to public sections (no `/admin`). `offers.price` is emitted only when it is numeric. |
+| 7 | 39541ff | LEG (NEW-1, NEW-2) | Legal pages support `effectiveDate`, `version` and `legalStatus`. A `draft` status fails Netlify **production** builds, and `approved` requires a date and version. `rejectPlaceholders` also rejects `«OWNER:` / `«COUNSEL:` / `«DEVELOPER:`. |
+| 8 | (this commit) | TST-01 | `.github/workflows/ci.yml` runs `npm ci`, `astro check`, build and `scripts/check-dist.mjs`. That script checks internal links, third-party script and iframe hosts, draft markers, the WebMCP manifest and the robots sitemap. Fixed a stale comment in `archive-seasons.mjs`, which referenced a workflow that doesn't exist. |
+
+### New environment variables (all optional)
+
+| Variable | Purpose |
+|---|---|
+| `CMS_ALLOWED_ORIGINS` | Extra origins allowed to receive the CMS token (comma-separated) |
+| `OAUTH_GITHUB_SCOPE` | Overrides the OAuth scope. Use `public_repo,read:user` while the repo is public. |
+
+### Dependencies introduced
+
+None. CI uses the `actions/checkout@v4` and `actions/setup-node@v4` GitHub actions.
+
+### Still open after Phase A
+
+- **B:** content and claim fixes.
+- **CON-01:** waiting on the Ludus GA check.
+- **C:** publishing the legal pages after counsel review.
+- **D:** domain cutover (HSTS, enforcing the CSP).
+
+See [REMEDIATION_PLAN.md](REMEDIATION_PLAN.md).

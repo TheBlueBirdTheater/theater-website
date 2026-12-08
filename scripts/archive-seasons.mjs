@@ -1,8 +1,7 @@
 // Sweeps shows/events 2+ seasons old out of src/content/{shows,events} into
 // src/archive/{shows,events}/<season>/, so Astro's content collections stop
-// loading and validating them at build time entirely. Run by
-// .github/workflows/season-rollover.yml every Jan 1; safe to re-run manually
-// (node scripts/archive-seasons.mjs) since it only ever reads from
+// loading and validating them at build time entirely. Run manually each January
+// (node scripts/archive-seasons.mjs — there is no scheduled workflow); safe to re-run since it only ever reads from
 // src/content/{shows,events} — already-archived files are never revisited.
 import { mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
