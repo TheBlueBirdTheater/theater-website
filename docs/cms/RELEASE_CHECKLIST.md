@@ -70,6 +70,13 @@ git push origin main
 - The callback checks `state` against an HttpOnly cookie (CSRF) and posts the token only to allowlisted origins.
 - **The gap is configuration.** The Netlify environment variable was reported as **not marked "Contains secret values"**. That means anyone with access to the Netlify team can read it in the UI, and Netlify's secret masking and scanning don't apply to it. There's no evidence that it leaked publicly.
 - **Classification:** improperly configured. Rotate as a precaution, because it was visible to everyone with Netlify access.
+- **Re-checked 2026-12-07 (post-release):**
+  - No 40-character hex value appears in any tracked file.
+  - No `client_secret = "…"` literal is committed.
+  - CI uses no repository secrets.
+  - The functions import no packages, so no dependency can read the variable at runtime.
+  - **Exposure is not confirmed, so rotation isn't urgent.** It stays a precautionary owner action.
+- **Rotation authorization:** not given. Nothing has been rotated.
 
 **Rotation procedure.** Coordinate a quiet time: editors will need to log in again.
 1. In GitHub, go to the organization (or owner) **Settings → Developer settings → OAuth Apps**, open the CMS app and click **Generate a new client secret**. Copy it once. **Don't delete the old secret yet.**
@@ -103,3 +110,19 @@ Rotating the client secret doesn't revoke tokens already issued to editors. If y
 - Alternative: a Netlify Scheduled Function calling the hook keeps everything on Netlify but adds a function to maintain. The GitHub Actions route is simpler.
 
 **Status:** DEFERRED. It's documented only; no infrastructure was added in this release.
+
+## 8. How the release reached `origin/main` (investigated 2026-12-07)
+
+| Evidence | Finding |
+|---|---|
+| GitHub repository activity API | Pushes of `b46a9fa` (23:03:25Z), `1134616` (00:03:50Z) and `a4bf859` (00:18:01Z) to `main`, all by actor **`wesdevpro`** |
+| Local clone reflog (`origin/main`) | "update by push" at the same seconds. The pushes were made **from this clone** (`D:\Sources\BlueBird\theater-website`), not fetched from elsewhere. |
+| GitHub Desktop log (`%APPDATA%\GitHub Desktop\logs`) | `[ui] Executing push: git push --progress -- origin main:main` at 23:03:26Z, 00:03:50Z and 00:18:01Z. These are UI-initiated pushes. GitHub Desktop doesn't push automatically. |
+| Claude Code session transcripts (all projects) | The only theater-website push run by an agent was `21b7635` (20:33Z), which was explicitly authorized. No agent pushed the three commits above. |
+| Commits | Author and committer are both Wesley Ford on all 12 commits from `b46a9fa` to `a4bf859`. All carry good signatures (`%G?` = G). |
+| Repo access | The only collaborator is `wesdevpro` (admin). No deploy keys and no repo webhooks. The only installed app is Netlify. `main` has no branch protection. The only workflow is CI, which has `contents: read` and can't push. |
+| Netlify | Deploys are triggered by the GitHub pushes. Netlify history wasn't checked directly (no Netlify API access). |
+
+**Conclusion:** the three pushes were made from GitHub Desktop on this workstation, signed in as `wesdevpro`. The GitHub Desktop log entry type means someone used the Push button. The log doesn't record which person was at the keyboard. **There is no evidence of unauthorized access.**
+
+**Recommendation:** add branch protection on `main` that requires the CI check to pass before merge. This would block Decap's direct publish only if "require pull request" is also enabled, so don't enable that.

@@ -163,3 +163,29 @@ Classifications: VERIFIED (executed and passed) / IMPLEMENTED BUT UNTESTED / BLO
 | Build, astro check, dist check, before/after, CMS acceptance tests | BLOCKED | Project rule: the operator runs npm, npx and astro in WSL |
 | Gallery file names from long descriptions | DEFERRED | Cosmetic |
 | Hiding the Media tab | NOT SUPPORTED | Decap 3.19 |
+
+## Release close-out (2026-12-07, live at `a4bf859`)
+
+Classifications: VERIFIED / FAILED / BLOCKED / DEFERRED / ACCEPTED LIMITATION.
+
+| Item | Status | Evidence / next step |
+|---|---|---|
+| `astro check`, build, `check-dist`, venue-time tests | VERIFIED | Operator, WSL, at `1134616`. 0 errors, 29 pages. |
+| CI on `1134616` and on the pushed docs commits | VERIFIED | GitHub Actions green |
+| Netlify deploy serving the new CMS config and content | VERIFIED | HTTP checks of `/admin/config.yml` and the event page |
+| siteCopy values preserved | VERIFIED (file comparison) | Rendered comparison pending, see the next row |
+| Rendered before/after comparison vs `b46a9fa` | BLOCKED | Needs the operator to build. Run `verify-release.sh` (TEST_PLAN). |
+| Validation behaviour: poster alt, duplicates, dates/times, callback, on-sale, placeholders, FAQ category, pinned FAQ, email | BLOCKED | Scripted as headless build tests in `verify-release.sh`, which the operator runs |
+| New Board/Gallery/FAQ entries render, as written by the CMS | BLOCKED | Same script, headless. The interactive CMS save is still a browser test. |
+| CMS browser tests (TEST_PLAN section 3, D2–D4): CMS-01 saves, pickers, image upload, workflow | BLOCKED | Needs Wesley signed in, using the local backend. No browser tool is available to the agent. |
+| How the release reached `origin/main` | VERIFIED | GitHub Desktop UI on this workstation, as `wesdevpro` (RELEASE_CHECKLIST section 8) |
+| OAuth secret | ACCEPTED LIMITATION until the owner rotates it | Exposure not confirmed. The variable isn't marked secret. Rotation is precautionary (RELEASE_CHECKLIST section 6). |
+| Dependency advisories (17 packages, 3 critical) | BLOCKED, plan ready | All 3 critical are in the local-only `decap-server` and fixed by `npm update` within ranges. The operator runs it ([DEPENDENCY_AUDIT_2026-12.md](../security/DEPENDENCY_AUDIT_2026-12.md)). |
+| @hapi/joi, fast-uri advisories | ACCEPTED LIMITATION | No in-range fix. Dev-only / check-only. |
+| esbuild install script blocked | ACCEPTED LIMITATION | npm 11 default policy. Nothing needs it. |
+| Testimonials are never rendered on the site | ACCEPTED LIMITATION (pre-existing) | The collection is unused at the baseline too. The CMS description and guide now say so. Adding a testimonials section is a separate feature. |
+| Scheduled rebuilds | DEFERRED | RELEASE_CHECKLIST section 7 |
+| Gallery file names from long descriptions | DEFERRED | Cosmetic |
+| Media tab can't list section images | ACCEPTED LIMITATION | Decap 3.19 |
+| Square-bracket text blocks publishing | ACCEPTED LIMITATION | Documented in the guide |
+| Branch protection on `main` (require CI) | DEFERRED | Recommendation in RELEASE_CHECKLIST section 8 |

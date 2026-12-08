@@ -19,6 +19,8 @@ This covers commits `40ed4a9`, `6e0d6e4`, `7cc0cbd`, `5724b06` and `1bf7c9b`, pl
 | A4 CI on `1134616` | **Passed** (GitHub Actions run 47950262719, 39 s, including the venue-time checks under UTC and Pacific/Auckland) | GitHub Actions |
 | D1 Netlify deploy of `1134616` | **Passed.** `bluebirdtheater.netlify.app` serves the new `admin/config.yml` (FAQ `identifier_field`, the Labels file, the corrected FAQ hint) and the new Bluebird Sings! Praise image alt. `/admin/` returns 200. | Agent, HTTP checks |
 | B1–B2, section 3, D2–D4 | Not executed (CMS login and editor tests need a person) | none |
+| Push provenance | **Established.** GitHub Desktop on this workstation, as `wesdevpro`. See RELEASE_CHECKLIST section 8. | Agent (GitHub API, reflog, Desktop log) |
+| B1–B2 plus headless validation and new-entry tests | **Scripted, not executed.** `verify-release.sh` builds `b46a9fa` and HEAD in throwaway worktrees (TZ=America/New_York for both), compares them page by page, then runs 10 failure cases and 3 Decap-style success cases. Operator runs it; results are written to `verify-results.txt`. | none yet |
 | `npm ci` | Completed. It reported 17 dependency advisories (5 moderate, 9 high, 3 critical) and that esbuild's postinstall was blocked by `allowScripts`; the build still worked. These come from the dependency tree, not from this change. Review them separately with `npm audit`. | Operator, WSL |
 
 **Who runs what:** an agent doesn't run npm, npx or astro in this repo. The operator runs the commands in WSL and records the output.
