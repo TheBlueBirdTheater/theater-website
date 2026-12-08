@@ -14,10 +14,10 @@ node scripts/check-dist.mjs
 TZ=UTC node --experimental-strip-types --no-warnings scripts/test-venue-time.mjs
 ```
 
-- [ ] `npx astro check`: 0 errors
-- [ ] `npm run build` succeeds
-- [ ] `check-dist.mjs` passes
-- [ ] `test-venue-time.mjs` passes. It was already run by the agent in WSL on Node 22.15 under TZ=UTC, Pacific/Auckland and America/Los_Angeles; re-run it on the CI Node version.
+- [x] `npx astro check`: 0 errors (2026-12-07, at `1134616`)
+- [x] `npm run build` succeeds (29 pages)
+- [x] `check-dist.mjs` passes
+- [x] `test-venue-time.mjs` passes (13/13, TZ=UTC, WSL). It was already run by the agent in WSL on Node 22.15 under TZ=UTC, Pacific/Auckland and America/Los_Angeles; re-run it on the CI Node version.
 - [ ] Before/after comparison ([TEST_PLAN.md](TEST_PLAN.md) section 2). The only expected differences are:
   - the Bluebird Sings! Praise image `alt` text;
   - status, "on sale" and "past" states that change because "today" is now Eastern time, if the build runs between 7 PM and midnight Eastern.

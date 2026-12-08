@@ -12,7 +12,12 @@ This covers commits `40ed4a9`, `6e0d6e4`, `7cc0cbd`, `5724b06` and `1bf7c9b`, pl
 | siteCopy migration: all 21 keys present once with identical values | **Verified** by file comparison against `b46a9fa:siteCopy.yaml` (not by rendering) | Review agent |
 | `scripts/test-venue-time.mjs` (13 DST/Eastern-date checks) | **Passed** under TZ=UTC, Pacific/Auckland, America/Los_Angeles, America/New_York | Agent, WSL, Node 22.15.0 |
 | No open `cms/*` draft branches | **Passed** (`git ls-remote` empty) | Agent |
-| A1–A4, B1–B2, section 3, section 4 | **Blocked.** Project rule: agents don't run npm, npx or astro. Operator to run. | none |
+| A1 `npx astro check` | **Passed.** 98 files, 0 errors, 0 warnings, 5 hints. The hints were already there before this work: `ZodIssueCode` deprecated, three `is:inline` script hints, an unused `PageFrontmatter` import. | Operator, WSL, 2026-12-07 at `1134616` |
+| A2 `npm run build` | **Passed.** 29 pages. "Collection gallery / archivedShows / archivedEvents does not exist or is empty" is expected: there's no gallery folder or archived content at the baseline either. | Operator, WSL |
+| A3 `node scripts/check-dist.mjs` | **Passed.** 29 HTML files, 29 internal link targets. | Operator, WSL |
+| A3b `test-venue-time.mjs` (TZ=UTC) | **Passed** 13/13 | Operator, WSL |
+| A4 CI, B1–B2, section 3, section 4 | Not executed | none |
+| `npm ci` | Completed. It reported 17 dependency advisories (5 moderate, 9 high, 3 critical) and that esbuild's postinstall was blocked by `allowScripts`; the build still worked. These come from the dependency tree, not from this change. Review them separately with `npm audit`. | Operator, WSL |
 
 **Who runs what:** an agent doesn't run npm, npx or astro in this repo. The operator runs the commands in WSL and records the output.
 
@@ -28,9 +33,9 @@ node scripts/check-dist.mjs
 
 | # | Check | Expected | Status |
 |---|---|---|---|
-| A1 | `npx astro check` | 0 errors. The siteCopy split changed about 18 consumers, and `posterAlt` is now optional. | Not executed |
-| A2 | `npm run build` | Succeeds. All existing content passes the new validation (it was checked by reading the files, not by running the build). | Not executed |
-| A3 | `node scripts/check-dist.mjs` | All checks pass | Not executed |
+| A1 | `npx astro check` | 0 errors. The siteCopy split changed about 18 consumers, and `posterAlt` is now optional. | **Passed** (0 errors) |
+| A2 | `npm run build` | Succeeds. All existing content passes the new validation (it was checked by reading the files, not by running the build). | **Passed** (29 pages) |
+| A3 | `node scripts/check-dist.mjs` | All checks pass | **Passed** |
 | A3b | `TZ=UTC node --experimental-strip-types --no-warnings scripts/test-venue-time.mjs` (also in CI) | 13 checks passed | Passed by agent (see above); CI run not yet executed |
 | A4 | CI on push (`.github/workflows/ci.yml`) | Green | Not executed |
 
