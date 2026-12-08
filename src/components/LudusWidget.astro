@@ -1,5 +1,6 @@
 ---
 import { LUDUS_SUBDOMAIN } from '@data/venue';
+import { serializeJsonForScript } from '@utils/json';
 
 interface Props {
   /** Ludus event/show ID to scope the widget to a single production — omit to list everything. */
@@ -20,12 +21,12 @@ const { showId = '', sections = 'all', categoryId = '', hideNav = false, width =
  * written via set:html instead of define:vars to match Ludus's own snippet exactly.
  */
 const configScript = `
-  var subdomain = ${JSON.stringify(LUDUS_SUBDOMAIN)};
-  var showID = ${JSON.stringify(showId)};
-  var sections = ${JSON.stringify(sections)};
-  var categoryID = ${JSON.stringify(categoryId)};
-  var hideNav = ${JSON.stringify(String(hideNav))};
-  var width = ${JSON.stringify(width)};
+  var subdomain = ${serializeJsonForScript(LUDUS_SUBDOMAIN)};
+  var showID = ${serializeJsonForScript(showId)};
+  var sections = ${serializeJsonForScript(sections)};
+  var categoryID = ${serializeJsonForScript(categoryId)};
+  var hideNav = ${serializeJsonForScript(String(hideNav))};
+  var width = ${serializeJsonForScript(width)};
 `;
 ---
 

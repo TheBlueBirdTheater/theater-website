@@ -1,5 +1,6 @@
 ---
 import { LUDUS_SUBDOMAIN } from '@data/venue';
+import { serializeJsonForScript } from '@utils/json';
 
 interface Props {
   hideNav?: boolean;
@@ -15,9 +16,9 @@ const { hideNav = true, width = '100%' } = Astro.props as Props;
  * smaller set of globals — no showID/sections/categoryID here.
  */
 const configScript = `
-  var subdomain = ${JSON.stringify(LUDUS_SUBDOMAIN)};
-  var hideNav = ${JSON.stringify(String(hideNav))};
-  var width = ${JSON.stringify(width)};
+  var subdomain = ${serializeJsonForScript(LUDUS_SUBDOMAIN)};
+  var hideNav = ${serializeJsonForScript(String(hideNav))};
+  var width = ${serializeJsonForScript(width)};
 `;
 ---
 

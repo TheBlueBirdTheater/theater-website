@@ -185,6 +185,7 @@ collections:
           name: ludusShowId,
           widget: string,
           required: false,
+          pattern: ['^\d+$', 'Digits only (from the Ludus public share link)'],
           hint: "Scopes an inline Ludus ticket widget to just this production. Leave blank to skip the inline widget for this show.",
         }
       - {
@@ -487,6 +488,7 @@ collections:
           name: ludusShowId,
           widget: string,
           required: false,
+          pattern: ['^\d+$', 'Digits only (from the Ludus public share link)'],
           hint: "Scopes an inline Ludus ticket widget to just this production. Leave blank to skip the inline widget for this event.",
         }
       - {

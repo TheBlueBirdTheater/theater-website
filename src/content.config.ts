@@ -191,7 +191,7 @@ const showSchema = ({ image }: SchemaContext) =>
     /** Optional: before this date, ticket buttons show "on sale" copy instead of linking out. */
     ticketsOnSaleDate: dateString.optional(),
     /** Ludus show/event ID — scopes an inline LudusWidget to just this production instead of the whole account. */
-    ludusShowId: z.string().optional(),
+    ludusShowId: z.string().regex(/^\d+$/, 'Ludus show ID must be digits only').optional(),
     ...visitInfoFields,
     ...auditionInfoFields,
     /**
@@ -453,7 +453,7 @@ const eventSchema = ({ image }: SchemaContext) =>
     /** Optional: before this date, ticket buttons show "on sale" copy instead of linking out. */
     ticketsOnSaleDate: dateString.optional(),
     /** Ludus show/event ID — scopes an inline LudusWidget to just this production instead of the whole account. */
-    ludusShowId: z.string().optional(),
+    ludusShowId: z.string().regex(/^\d+$/, 'Ludus show ID must be digits only').optional(),
     ...visitInfoFields,
     ...auditionInfoFields,
     /** Hides this entry from the site (sitemap, listings, and its own page) without deleting it. */

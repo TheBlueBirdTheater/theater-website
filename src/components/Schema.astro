@@ -1,16 +1,15 @@
 ---
+import { serializeJsonForScript } from '@utils/json';
+
 interface Props {
   schema: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const { schema } = Astro.props as Props;
 
-// Escape characters that could break out of the <script> element when CMS-editable
-// text (synopses, titles, etc.) ends up inside this JSON before it's serialized.
-const json = JSON.stringify(schema)
-  .replace(/</g, '\\u003c')
-  .replace(/>/g, '\\u003e')
-  .replace(/&/g, '\\u0026');
+// Escapes characters that could break out of the <script> element when CMS-editable
+// text (synopses, titles, etc.) ends up inside this JSON.
+const json = serializeJsonForScript(schema);
 ---
 
 <script is:inline type="application/ld+json" set:html={json} />

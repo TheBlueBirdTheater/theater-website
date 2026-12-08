@@ -4,6 +4,7 @@ import Icon from '@components/Icon.astro';
 import Button from '@components/Button.astro';
 import { toUtcInstant, type Showing } from '@utils/showings';
 import { formatTime } from '@utils/dates';
+import { serializeJsonForScript } from '@utils/json';
 
 interface Props {
   title: string;
@@ -66,7 +67,7 @@ const payload = {
         </div>
       </div>
     </details>
-    <script type="application/json" data-atc-data set:html={JSON.stringify(payload)} />
+    <script type="application/json" data-atc-data set:html={serializeJsonForScript(payload)} />
   </div>
 )}
 
@@ -80,6 +81,16 @@ const payload = {
     return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(
       d.getUTCMinutes()
     )}${pad(d.getUTCSeconds())}Z`;
+  }
+
+  // RFC 5545 §3.3.11 TEXT escaping — keeps CMS-edited titles/addresses/descriptions from
+  // injecting extra calendar properties via commas, semicolons or line breaks.
+  function icsText(value: string): string {
+    return value
+      .replace(/\\/g, '\\\\')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,')
+      .replace(/\r?\n/g, '\\n');
   }
 
   function toDateStamp(dateStr: string): string {
@@ -143,7 +154,7 @@ const payload = {
 
     icsBtn?.addEventListener('click', () => {
       const showing = selectedShowing();
-      const description = buildDescription(showing, 'Time TBA').replaceAll('\n', '\\n');
+      const description = icsText(buildDescription(showing, 'Time TBA'));
 
       const lines = [
         'BEGIN:VCALENDAR',
@@ -151,8 +162,8 @@ const payload = {
         'PRODID:-//Blue Bird Theatre//Add to Calendar//EN',
         'BEGIN:VEVENT',
         `UID:${crypto.randomUUID()}@bluebirdtheater`,
-        `SUMMARY:${payload.title}`,
-        `LOCATION:${payload.address}`,
+        `SUMMARY:${icsText(payload.title)}`,
+        `LOCATION:${icsText(payload.address)}`,
       ];
 
       if (showing.startUtc && showing.endUtc) {

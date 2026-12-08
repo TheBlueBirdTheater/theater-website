@@ -8,7 +8,12 @@
     <title>Content Manager</title>
   </head>
   <body>
-    <script src="https://unpkg.com/decap-cms@^3.1.2/dist/decap-cms.js"></script>
+    <!-- Pinned + SRI: bump deliberately (see docs/compliance/REMEDIATION_PLAN.md, SEC-03). -->
+    <script
+      src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"
+      integrity="sha384-MAdObDadoqoePDQvPhzv1agDE3KloGTIeks4xnidQUtcLLejonvqG0S6cAMuNa2D"
+      crossorigin="anonymous"
+    ></script>
     <script src="/admin/preview-styles.js"></script>
     <script src="/admin/rename-uploads.js"></script>
   </body>
