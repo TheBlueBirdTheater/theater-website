@@ -16,7 +16,9 @@ This covers commits `40ed4a9`, `6e0d6e4`, `7cc0cbd`, `5724b06` and `1bf7c9b`, pl
 | A2 `npm run build` | **Passed.** 29 pages. "Collection gallery / archivedShows / archivedEvents does not exist or is empty" is expected: there's no gallery folder or archived content at the baseline either. | Operator, WSL |
 | A3 `node scripts/check-dist.mjs` | **Passed.** 29 HTML files, 29 internal link targets. | Operator, WSL |
 | A3b `test-venue-time.mjs` (TZ=UTC) | **Passed** 13/13 | Operator, WSL |
-| A4 CI, B1–B2, section 3, section 4 | Not executed | none |
+| A4 CI on `1134616` | **Passed** (GitHub Actions run 47950262719, 39 s, including the venue-time checks under UTC and Pacific/Auckland) | GitHub Actions |
+| D1 Netlify deploy of `1134616` | **Passed.** `bluebirdtheater.netlify.app` serves the new `admin/config.yml` (FAQ `identifier_field`, the Labels file, the corrected FAQ hint) and the new Bluebird Sings! Praise image alt. `/admin/` returns 200. | Agent, HTTP checks |
+| B1–B2, section 3, D2–D4 | Not executed (CMS login and editor tests need a person) | none |
 | `npm ci` | Completed. It reported 17 dependency advisories (5 moderate, 9 high, 3 critical) and that esbuild's postinstall was blocked by `allowScripts`; the build still worked. These come from the dependency tree, not from this change. Review them separately with `npm audit`. | Operator, WSL |
 
 **Who runs what:** an agent doesn't run npm, npx or astro in this repo. The operator runs the commands in WSL and records the output.
@@ -113,7 +115,7 @@ For each of Shows, Events, FAQs, Photo Gallery, Board & Staff, Testimonials and 
 
 | # | Check | Status |
 |---|---|---|
-| D1 | The Netlify deploy succeeds for the pushed commit | Not executed |
+| D1 | The Netlify deploy succeeds for the pushed commit | **Passed** (see results above) |
 | D2 | `/admin/` loads, login works, and the sidebar matches EDITOR_GUIDE section 2 | Not executed |
 | D3 | Open (don't edit) one entry in each collection | Not executed |
 | D4 | No `cms/*` branches are left behind | Not executed |
