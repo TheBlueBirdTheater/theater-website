@@ -42,6 +42,16 @@
      This is only for text; buttons/borders/backgrounds keep using --color-secondary as-is. */
   --color-secondary-accessible: #A3C8E3;
 
+  /* Accessible stand-in for --color-secondary when used as TEXT on light (base-100/200)
+     backgrounds — #6E9BC2 is only 2.76:1 on base-100. #3D6B94 is 5.27:1 (base-100) / 4.75:1
+     (base-200), passing WCAG 1.4.3 AA for small text. */
+  --color-secondary-ink: #3D6B94;
+
+  /* Form-control borders need 3:1 against their background (WCAG 1.4.11 non-text contrast);
+     --color-line (#DAD1C0) is only ~1.3–1.4:1. #7A7062 is 4.55:1 on base-100, 4.10:1 on base-200,
+     3.67:1 on base-300. Decorative card borders keep using --color-line. */
+  --color-line-input: #7A7062;
+
   /* Radius scale — overrides Tailwind's default rounded-md/rounded-lg values.
      rounded-sm (4px) already matches the design system's default, left as-is. */
   --radius-md: 8px;
@@ -117,6 +127,30 @@
   #main-content {
     scroll-margin-top: var(--nav-height);
   }
+}
+
+/* Focus ring on dark sections (WCAG 2.4.7): the default primary-navy outline is invisible
+   (1:1) on navy/accent backgrounds, so controls *inside* a dark section get a cream ring
+   (8.1–12.7:1). A light card nested inside a dark section restores the navy ring. Descendant
+   selectors (not an inherited custom property) so a .bg-primary button sitting on a light page —
+   whose outline is drawn against the light page — keeps the navy ring. Unlayered on purpose:
+   it must beat DaisyUI's component-layer .btn focus styles. */
+:is(.bg-primary, .bg-accent, .bg-navy-hover, .bg-navy-press, .bg-neutral)
+  :is(a, button, summary, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-base-100);
+  outline-offset: 2px;
+}
+:is(.bg-primary, .bg-accent, .bg-navy-hover, .bg-navy-press, .bg-neutral)
+  :is(.bg-base-100, .bg-base-200, .bg-base-300)
+  :is(a, button, summary, input, textarea, select, [tabindex]):focus-visible {
+  outline-color: var(--color-primary);
+}
+
+/* Past/muted show & event cards: dim only the artwork, not the text (WCAG 1.4.3) — whole-card
+   opacity dropped body text to ~2.5:1. The "Past" badge still marks the state. */
+.card-muted img {
+  opacity: 0.6;
+  filter: grayscale(0.5);
 }
 
 /* ---------------------------------------------------------------------------

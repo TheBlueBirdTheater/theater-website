@@ -153,7 +153,7 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
 
       {data.ticketPrice && ticketState !== 'past' && (
         <p class="font-body text-base-content/70 mt-7 text-sm">
-          {data.ticketPrice} <span class="text-base-content/60">({siteCopy.ticketFeeNote})</span>
+          {data.ticketPrice} <span class="text-base-content/70">({siteCopy.ticketFeeNote})</span>
         </p>
       )}
       <div class:list={['flex flex-wrap items-center gap-3', data.ticketPrice && ticketState !== 'past' ? 'mt-3' : 'mt-7']}>

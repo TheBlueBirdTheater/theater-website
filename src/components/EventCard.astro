@@ -30,7 +30,7 @@ const showBadge = !archived && !(status === 'upcoming' && hideUpcomingBadge);
   class:list={[
     'border-line bg-base-100 flex flex-col overflow-hidden rounded-lg border no-underline shadow-card',
     !archived && 'hover-lift',
-    muted && 'opacity-60 grayscale-[0.5]',
+    muted && 'card-muted',
   ]}
 >
   <div class="border-line relative aspect-4/3 overflow-hidden border-b">

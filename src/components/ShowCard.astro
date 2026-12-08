@@ -42,12 +42,12 @@ const cardClasses = [
   'bg-base-100 flex flex-col overflow-hidden rounded-lg border shadow-card',
   isOptp ? 'border-primary/30' : isJunior ? 'border-secondary/30' : 'border-line',
   !archived && 'hover-lift',
-  muted && 'opacity-60 grayscale-[0.5]',
+  muted && 'card-muted',
 ];
 
 const badgeClasses = [
   'bg-base-100/90 font-body text-fineprint inline-flex items-center rounded-full border px-2.5 py-1 font-semibold tracking-[0.09em] uppercase',
-  isOptp ? 'border-primary/30 text-primary' : isJunior ? 'border-secondary/30 text-secondary' : 'border-line text-base-content/70',
+  isOptp ? 'border-primary/30 text-primary' : isJunior ? 'border-secondary/30 text-secondary-ink' : 'border-line text-base-content/70',
 ];
 ---
 

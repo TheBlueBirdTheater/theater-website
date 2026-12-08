@@ -27,7 +27,8 @@ these classes (`bg-primary`, `text-base-content`, etc.) instead of a raw hex:
 **Important:** `secondary` (`#6E9BC2`) fails WCAG AA (~2.9:1) as *text* on a `primary` navy
 background. For that one case use the `--color-secondary-accessible` token
 (`text-secondary-accessible`, `#A3C8E3`) — see the comment in app.css. Never use raw `secondary` for
-text-on-navy.
+text-on-navy. On *light* backgrounds, `secondary` is also too faint for text (~2.8:1) — use
+`text-secondary-ink` (`#3D6B94`, 5.3:1) there.
 
 ## Custom tokens layered on top (still in `@theme`, not DaisyUI-native)
 
@@ -36,6 +37,8 @@ text-on-navy.
 - `--color-navy-tint`, `--color-light-blue-tint` — soft background tints (e.g. the `upcoming` status
   badge).
 - `--color-line` / `--color-line-strong` — the two border colors used everywhere (`border-line`).
+  `border-line` is decorative only (~1.3:1). Form controls (`input`/`select`/`textarea`) must use
+  `border-line-input` (`#7A7062`, ≥3:1, WCAG 1.4.11).
 - `--radius-md` (8px) / `--radius-lg` (14px) — override Tailwind's defaults; use `rounded-md`/
   `rounded-lg` rather than an arbitrary radius.
 - `--shadow-card` / `--shadow-raised` — use `shadow-card` / `shadow-raised` utility classes instead
@@ -84,7 +87,10 @@ don't introduce one without checking whether an existing pattern already solves 
   app.css. Any new animation must follow the same pattern — don't add a one-off transition that
   ignores reduced-motion.
 - `a:focus-visible, button:focus-visible, summary:focus-visible` get a global 2px `outline` in
-  `primary`. Don't override focus styling per-component unless there's a real reason to.
+  `primary`; inside dark sections (`bg-primary`/`bg-accent`/`bg-navy-*`/`bg-neutral`) an unlayered
+  rule in app.css switches it to cream. Don't override focus styling per-component unless there's
+  a real reason to — just use those background classes for dark sections so the rule applies.
+- Past/muted cards use `card-muted` (dims only the image), never whole-card `opacity-*`.
 - `.hover-lift` is the shared card/poster/gallery hover treatment (`translateY(-4px)` +
   `shadow-raised`) — reuse it instead of writing a new hover transform.
 
