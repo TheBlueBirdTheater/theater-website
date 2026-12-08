@@ -1,19 +1,54 @@
 // GitHub OAuth step 2: exchange the authorization code for an access token, then hand it
 // back to the Decap admin popup via postMessage — the exact contract Decap's github backend
 // expects from a self-hosted OAuth provider (see decapcms.org/docs/external-oauth-clients/).
-function renderMessagePage(status: 'success' | 'error', payload: Record<string, unknown> | string) {
+// JSON for embedding inside an inline <script>: escape `<` so a value containing `</script>`
+// (e.g. a GitHub error_description) can't break out of the script element.
+function scriptJson(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, '\\u003c');
+}
+
+// Origins allowed to receive the token: this function's own origin, Netlify's primary site URL
+// (custom domain, if attached), and an optional comma-separated CMS_ALLOWED_ORIGINS override.
+// Decap opens the popup at config.yml `base_url`, which may differ from the origin /admin was
+// loaded from — hence a list rather than a single same-origin check.
+function allowedOrigins(requestOrigin: string): string[] {
+  const candidates = [requestOrigin, process.env.URL, ...(process.env.CMS_ALLOWED_ORIGINS ?? '').split(',')];
+  const origins = new Set<string>();
+  for (const candidate of candidates) {
+    if (!candidate?.trim()) continue;
+    try {
+      origins.add(new URL(candidate.trim()).origin);
+    } catch {
+      // ignore malformed entries
+    }
+  }
+  return [...origins];
+}
+
+// Without the origin check, any page that opened /auth in a popup could answer the handshake and
+// receive the editor's GitHub token. The 'authorizing:github' ping carries no secret, so it may
+// go to '*'; the token itself is only ever posted to an allowlisted origin.
+function renderMessagePage(
+  status: 'success' | 'error',
+  payload: Record<string, unknown> | string,
+  requestOrigin: string
+) {
   const message =
     status === 'success'
       ? `authorization:github:success:${JSON.stringify(payload)}`
       : `authorization:github:error:${JSON.stringify(payload)}`;
 
   return `<!doctype html>
-<html>
+<html lang="en">
+  <head><title>Signing in…</title></head>
   <body>
     <script>
       (function () {
+        var ALLOWED = ${scriptJson(allowedOrigins(requestOrigin))};
+        if (!window.opener) return;
         function receiveMessage(e) {
-          window.opener.postMessage(${JSON.stringify(message)}, e.origin);
+          if (ALLOWED.indexOf(e.origin) === -1) return;
+          window.opener.postMessage(${scriptJson(message)}, e.origin);
           window.removeEventListener('message', receiveMessage, false);
         }
         window.addEventListener('message', receiveMessage, false);
@@ -43,7 +78,7 @@ export default async (request: Request) => {
     ?.split('=')[1];
 
   if (!code || !state || state !== cookieState) {
-    return new Response(renderMessagePage('error', 'Invalid or missing OAuth state'), {
+    return new Response(renderMessagePage('error', 'Invalid or missing OAuth state', url.origin), {
       status: 400,
       headers: { 'Content-Type': 'text/html' },
     });
@@ -67,13 +102,13 @@ export default async (request: Request) => {
 
   if (!tokenData.access_token) {
     return new Response(
-      renderMessagePage('error', tokenData.error_description ?? 'GitHub token exchange failed'),
+      renderMessagePage('error', tokenData.error_description ?? 'GitHub token exchange failed', url.origin),
       { status: 400, headers: { 'Content-Type': 'text/html' } }
     );
   }
 
   return new Response(
-    renderMessagePage('success', { token: tokenData.access_token, provider: 'github' }),
+    renderMessagePage('success', { token: tokenData.access_token, provider: 'github' }, url.origin),
     {
       status: 200,
       headers: {

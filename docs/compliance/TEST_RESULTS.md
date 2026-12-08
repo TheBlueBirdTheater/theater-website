@@ -1,0 +1,62 @@
+# Test Results
+
+**What was run:** static code review only (2026-12-07). No build, type check, browser, network capture or accessibility tooling was run.
+- Under this project's rules, a human runs npm, npx and astro in WSL.
+- No browser automation was available in this session.
+
+**No test below is marked passed unless it was executed.**
+
+## Executed
+
+| Test | Method | Result |
+|---|---|---|
+| Static review: tracking scripts, storage APIs, cookies | grep and source review of `src/`, `public/`, `netlify/` | No first-party trackers, storage or visitor cookies. Third-party Ludus scripts and the OSM iframe were found. |
+| Static review: forms | source review | 2 Netlify forms. Honeypot present. No marketing checkboxes. No collection notice. |
+| Static review: contrast | WCAG luminance math on theme hex values | Failures listed in AUDIT_REPORT (A11Y-01/02) |
+| Static review: security config | source review | No headers, unpinned CMS script, OAuth origin flaw (fixed in code) |
+| Dependency licences | `license` fields in node_modules package.json (read-only) | No GPL/AGPL. LGPL/MPL are build-time only. |
+
+## Not executed: operator to run
+
+Run these in WSL from the repo root:
+
+```bash
+npx astro check          # type check, including netlify/functions changes if covered
+npm run build            # build verification
+npx astro preview        # then browse http://localhost:4321
+```
+
+**SEC-01 verification** (deploy preview required):
+1. Log in at `/admin/`. Login must still succeed.
+2. From another origin's devtools console, run:
+   `w = window.open('https://<preview>/auth'); addEventListener('message', e => console.log(e.origin, e.data))`.
+   Complete the login in the popup, then run `w.postMessage('x','*')`.
+   Expected: **no** `authorization:github:success` message arrives.
+
+## Consent and legal scenarios (spec §17)
+
+| # | Scenario | Status |
+|---|---|---|
+| 1–11 | First visit, reject, accept, partial, change, withdraw, refresh, navigate, expiry, corrupted record | **Not applicable.** No consent manager exists, because none is required (see COOKIE_INVENTORY). Re-test if one is added. |
+| 12 | Global Privacy Control | Not applicable (nothing to opt out of first-party). Not executed. |
+| 13–15 | Mobile, keyboard and screen-reader use of the consent UI | Not applicable |
+| 16 | Legal page navigation (/privacy/, /terms/ from the footer) | **Not executed.** Manual check on preview. |
+| 17 | Forms: contact and rental submission, success page | **Not executed.** Manual check on preview (Netlify Forms only works when deployed). |
+| 18 | Third-party embeds: capture network requests on `/`, `/tickets/`, `/contact/` with an empty cache | **Not executed. Required** to confirm whether GA fires from Ludus (CON-01). Use Chrome DevTools → Network and Application → Cookies. |
+| 19 | SSR / hydration | Not applicable (static output) |
+| 20 | Production build behaviour | **Not executed.** Requires a deploy. |
+
+## Accessibility testing still needed
+
+- Automated: axe or Lighthouse on the key templates (home, shows list and detail, tickets, contact, rentals, donate, privacy).
+- Manual:
+  - keyboard-only pass of the nav (dropdown Escape, mobile menu), footer focus visibility, lightbox, and AddToCalendar;
+  - a screen-reader spot check (NVDA or VoiceOver);
+  - 200% zoom and 320px reflow.
+- The Ludus widgets and the OSM iframe are third-party; test them and report problems to the vendors.
+
+## Production-only verification
+
+- Netlify dashboard: Forms notifications and retention, Analytics on or off, HTTPS and HSTS on the custom domain, team members.
+- Ludus: GA and pixel settings, newsletter opt-in wording, form 21792 fields, receipts, renewal reminders.
+- GitHub: repo visibility, OAuth app ownership and authorized users.
