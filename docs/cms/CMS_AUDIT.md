@@ -174,14 +174,16 @@ Classifications: VERIFIED / FAILED / BLOCKED / DEFERRED / ACCEPTED LIMITATION.
 | CI on `1134616` and on the pushed docs commits | VERIFIED | GitHub Actions green |
 | Netlify deploy serving the new CMS config and content | VERIFIED | HTTP checks of `/admin/config.yml` and the event page |
 | siteCopy values preserved | VERIFIED (file comparison) | Rendered comparison pending, see the next row |
-| Rendered before/after comparison vs `b46a9fa` | BLOCKED | Needs the operator to build. Run `verify-release.sh` (TEST_PLAN). |
-| Validation behaviour: poster alt, duplicates, dates/times, callback, on-sale, placeholders, FAQ category, pinned FAQ, email | BLOCKED | Scripted as headless build tests in `verify-release.sh`, which the operator runs |
-| New Board/Gallery/FAQ entries render, as written by the CMS | BLOCKED | Same script, headless. The interactive CMS save is still a browser test. |
+| Rendered before/after comparison vs `b46a9fa` | VERIFIED | 30 of 35 identical. The 5 differences are intended or build-time noise (TEST_PLAN). |
+| Validation behaviour: poster alt, duplicates, dates/times, callback, on-sale, placeholders, FAQ category, pinned FAQ, email | VERIFIED | 10/10 headless build tests stop with the expected message |
+| New Board/Gallery/FAQ entries render, as written by the CMS | VERIFIED (build/render) | Headless. The interactive CMS save (CMS-01 in the UI) is still a browser test. |
 | CMS browser tests (TEST_PLAN section 3, D2–D4): CMS-01 saves, pickers, image upload, workflow | BLOCKED | Needs Wesley signed in, using the local backend. No browser tool is available to the agent. |
 | How the release reached `origin/main` | VERIFIED | GitHub Desktop UI on this workstation, as `wesdevpro` (RELEASE_CHECKLIST section 8) |
 | OAuth secret | ACCEPTED LIMITATION until the owner rotates it | Exposure not confirmed. The variable isn't marked secret. Rotation is precautionary (RELEASE_CHECKLIST section 6). |
-| Dependency advisories (17 packages, 3 critical) | BLOCKED, plan ready | All 3 critical are in the local-only `decap-server` and fixed by `npm update` within ranges. The operator runs it ([DEPENDENCY_AUDIT_2026-12.md](../security/DEPENDENCY_AUDIT_2026-12.md)). |
-| @hapi/joi, fast-uri advisories | ACCEPTED LIMITATION | No in-range fix. Dev-only / check-only. |
+| Dependency advisories (17 packages, 3 critical) | VERIFIED (fixed locally, not yet pushed) | Down to 4 vulnerable packages, 0 critical (`d3e87ba`). All checks pass and the output is unchanged ([DEPENDENCY_AUDIT_2026-12.md](../security/DEPENDENCY_AUDIT_2026-12.md) section 6). |
+| @hapi/joi advisory | ACCEPTED LIMITATION | No patched release. Dev-only (local CMS proxy). |
+| astro ≤7.4.6 advisory (moderate) | DEFERRED | 7.4.7+ needs Node ≥22.23.4 locally. Not reachable in this static site. Run `nvm install 22 && npm update astro`. |
+| daisyui 5.6 → 5.8 | DEFERRED | Held back: it changes component CSS. Needs a visual review. |
 | esbuild install script blocked | ACCEPTED LIMITATION | npm 11 default policy. Nothing needs it. |
 | Testimonials are never rendered on the site | ACCEPTED LIMITATION (pre-existing) | The collection is unused at the baseline too. The CMS description and guide now say so. Adding a testimonials section is a separate feature. |
 | Scheduled rebuilds | DEFERRED | RELEASE_CHECKLIST section 7 |

@@ -104,3 +104,30 @@ npm warn install-scripts esbuild@0.28.1 (postinstall: node install.js) … not c
   - Leave it blocked. It's an intentional and sensible npm default, and nothing needs it.
   - Don't run `npm install-scripts approve esbuild` unless a build fails because of the missing binary.
   - To match CI exactly, use Node 22 locally: `nvm use 22`.
+
+## 6. Results (executed 2026-12-07, agent, WSL, Node 22.15.0 / npm 11.18.0)
+
+| Check | Before | After (`d3e87ba`) |
+|---|---|---|
+| `npm audit` | 17 packages (3 critical, 9 high, 5 moderate) | **4** (3 high, 1 moderate). That's `@hapi/joi` counted through `@decap/cli` and `decap-server`, plus `astro`. |
+| `npm audit --omit=dev` | n/a | 1 moderate (`astro` ≤7.4.6) |
+| Critical advisories | 3 | **0** |
+| `npx astro check` | 0 errors | 0 errors (3 hints) |
+| `npm run build` / `check-dist` / venue-time | pass | pass (29 pages; 13/13) |
+| `npx decap-server` | n/a | starts; "listening on port 8081 (this machine only)" |
+| Rendered output vs the pre-update build | n/a | Visible text, meta, links, images and JSON-LD are identical apart from build-time countdown minutes. The markup differs only in the generator tag, re-bundled inline scripts and whitespace. |
+
+**Deviations from the plan:**
+- **daisyui held at 5.6.18.** `npm update` moved it to 5.8.3, which rewrote component CSS (buttons, badges, cards). It isn't part of any advisory, so it was pinned back with `npm install daisyui@5.6.18`; `package.json` is unchanged. With it held, the remaining CSS differences come from the minifier (vendor prefixes, an equivalent radius literal) and render the same. Upgrading daisyui is a separate design-reviewed change.
+- **astro stopped at 7.3.8, not 7.4.14.** astro 7.4.x declares `engines.node >=22.23.4`, and the local Node was 22.15, so npm chose the newest compatible version. The remaining astro advisory (GHSA-mh32-jxcr-mh9f, dynamic tag names; GHSA-r3h5-4585-7x3w, `@astrojs/node` only) needs 7.4.7+. To get it:
+  1. `nvm install 22`, which installs the latest 22.x locally.
+  2. `npm update astro`
+  3. Re-run the checks.
+
+  Neither advisory is reachable here: no dynamic tag names come from untrusted input, and `@astrojs/node` isn't used.
+- **CI Node.** `undici` 8.14 and `sitemap` 10 declare Node ≥22.19 and ≥22.22.1. CI moved from a pinned 22.12.0 to `22` (latest), matching Netlify's `NODE_VERSION = "22"` (`18133e3`).
+- `fast-uri` was also fixed (3.1.9 exists within `^3`). The earlier "no in-range fix" note in section 2 was wrong.
+
+**Still accepted:**
+- `@hapi/joi`: dev-only, deprecated, no patched release.
+- `npm audit fix` suggests a fix for it, but that would mean moving `decap-server` back to the vulnerable 3.9 line. Not applied.
