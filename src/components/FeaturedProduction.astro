@@ -86,7 +86,7 @@ const { data: copy } = (await getEntry('siteCopy', 'siteCopy'))!;
         {view.ticketUrl && (
           <TicketButton state={ticketState} href={view.ticketUrl} onSaleDate={view.onSaleDate} variant="primary" size="lg" />
         )}
-        <Button href={view.href} variant={view.ticketUrl ? 'secondary' : 'primary'} size="lg">Learn More</Button>
+        <Button href={view.href} variant={view.ticketUrl ? 'secondary' : 'primary'} size="lg">Learn More<span class="sr-only"> about {view.title}</span></Button>
       </div>
     </div>
   </div>

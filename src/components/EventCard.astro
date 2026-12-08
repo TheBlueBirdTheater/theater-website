@@ -7,6 +7,8 @@ import { formatEventDates, formatTime } from '@utils/dates';
 import { getEventStatus } from '@utils/shows';
 
 interface Props {
+  /** Heading level for the card title — h2 when the card list sits directly under the page h1. */
+  headingLevel?: 'h2' | 'h3';
   event: CollectionEntry<'events'> | CollectionEntry<'archivedEvents'>;
   /** Renders as a plain, non-linking card — used on the season archive page where no detail page exists. */
   archived?: boolean;
@@ -16,7 +18,8 @@ interface Props {
   hideUpcomingBadge?: boolean;
 }
 
-const { event, archived = false, muted = false, hideUpcomingBadge = false } = Astro.props as Props;
+const { event, archived = false, muted = false, hideUpcomingBadge = false, headingLevel = 'h3' } = Astro.props as Props;
+const TitleTag = headingLevel;
 const { data } = event;
 const Tag = archived ? 'div' : 'a';
 
@@ -57,7 +60,7 @@ const showBadge = !archived && !(status === 'upcoming' && hideUpcomingBadge);
     </div>
   </div>
   <div class="flex flex-col gap-2 px-5.5 pt-5.5 pb-6">
-    <h3 class="font-heading text-base-content text-card-title font-semibold tracking-[-0.01em]">{data.title}</h3>
+    <TitleTag class="font-heading text-base-content text-card-title font-semibold tracking-[-0.01em]">{data.title}</TitleTag>
     {data.host && <p class="font-body text-base-content/70 text-sm italic">Presented by {data.host}</p>}
     <p class="font-body text-base-content mt-1 text-sm font-medium">
       {formatEventDates(data.showDates)}

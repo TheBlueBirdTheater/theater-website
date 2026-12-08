@@ -123,7 +123,7 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
       <p class="font-body text-base-content mt-4">{data.synopsis}</p>
 
       <div class="mt-7">
-        <p class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Showtimes</p>
+        <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Showtimes</h2>
         {data.runDates.length === 0 ? (
           <p class="font-body text-base-content mt-2">TBA</p>
         ) : (
@@ -187,7 +187,7 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
       <div class="mt-8 grid gap-8 sm:grid-cols-2" data-reveal>
         {data.cast && data.cast.length > 0 && (
           <div>
-            <p class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Cast</p>
+            <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Cast</h2>
             <p class="font-body text-base-content mt-2 leading-[1.9]">
               {data.cast.map((member, i) => (
                 <>
@@ -201,7 +201,7 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
 
         {data.crew && data.crew.length > 0 && (
           <div>
-            <p class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Crew</p>
+            <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Crew</h2>
             <p class="font-body text-base-content mt-2 leading-[1.9]">
               {data.crew.map((member, i) => (
                 <>

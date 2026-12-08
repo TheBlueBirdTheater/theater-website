@@ -55,7 +55,7 @@ const tba = !auditions.auditionDates || auditions.auditionDates.length === 0;
     <Button href={signUpHref} variant="secondary">
       Sign Up to Audition
     </Button>
-    {readMoreHref && <Button href={readMoreHref} variant="ghost">Read More</Button>}
+    {readMoreHref && <Button href={readMoreHref} variant="ghost">Read More<span class="sr-only"> about {title}</span></Button>}
   </div>
   {contactEmail && (
     <p class="font-body text-base-content/70 mt-3 text-sm">

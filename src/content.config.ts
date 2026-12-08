@@ -616,6 +616,11 @@ const siteCopy = defineCollection({
     ticketFeeNote: z.string(),
     /** Replaces "Get Tickets" before a show's `ticketsOnSaleDate`. `{date}` is replaced with the formatted date. */
     ticketsOnSaleLabel: z.string(),
+    /** Visually-hidden suffix announced on links that open in a new tab, e.g. "(opens in new tab)". */
+    newTabLabel: z.string(),
+    /** Labels for the homepage hero animation pause/play toggle (WCAG 2.2.2). */
+    motionPauseLabel: z.string(),
+    motionPlayLabel: z.string(),
     /** Social-share image for the Home page. Falls back to the site default when omitted. */
     ogImage: z.string().optional(),
   })),

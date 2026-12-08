@@ -117,14 +117,21 @@ const { class: className } = Astro.props as Props;
     // positions themselves already read as an ambient glow without motion.
     if (prefersReducedMotion) return;
 
+    // Honors the hero's pause toggle (HomeHero.astro, WCAG 2.2.2): the loop stops while
+    // <html data-motion="paused"> is set and restarts on the `motionchange` event.
+    const isPaused = () => document.documentElement.dataset.motion === 'paused';
     const start = performance.now();
+    let rafId = 0;
     const animate = (now: number) => {
       const t = (now - start) / 1000;
       material.opacity = 0.6 + Math.sin(t * 0.6) * 0.2;
       renderer.render(scene, camera);
-      requestAnimationFrame(animate);
+      rafId = isPaused() ? 0 : requestAnimationFrame(animate);
     };
-    requestAnimationFrame(animate);
+    window.addEventListener('motionchange', () => {
+      if (!isPaused() && !rafId) rafId = requestAnimationFrame(animate);
+    });
+    rafId = requestAnimationFrame(animate);
   }
 
   initMarqueeGlow();

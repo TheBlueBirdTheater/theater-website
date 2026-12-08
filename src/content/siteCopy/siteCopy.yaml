@@ -9,3 +9,6 @@ newsletterDescription: "New shows, ticket on-sales, and audition dates — no sp
 venueInfoStripTitle: "Everything you need to know before curtain"
 ticketFeeNote: "plus Ludus service fees"
 ticketsOnSaleLabel: "Tickets on sale {date}"
+newTabLabel: "(opens in new tab)"
+motionPauseLabel: "Pause animation"
+motionPlayLabel: "Play animation"

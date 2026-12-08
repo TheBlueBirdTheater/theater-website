@@ -2,6 +2,8 @@
 import { Image } from 'astro:assets';
 import Button from '@components/Button.astro';
 import MarqueeGlow from '@components/MarqueeGlow.astro';
+import Icon from '@components/Icon.astro';
+import { faPause, faPlay } from '@fortawesome/free-solid-svg-icons';
 import heroImage from '@assets/images/bluebird-side-silhouette.png';
 import { getEntry } from 'astro:content';
 
@@ -76,5 +78,41 @@ const chaseStepMs = 200;
       <span class="marquee-dot bg-primary h-2 w-2 rounded-full"></span>
       <span class="marquee-dot bg-primary h-2 w-2 rounded-full"></span>
     </div>
+    {/* WCAG 2.2.2 — the marquee chase/glow loops indefinitely, so offer a pause. Hidden for
+        prefers-reduced-motion users (animation is already off for them; see app.css). */}
+    <div class="mt-2 flex justify-center">
+      <button
+        type="button"
+        class="motion-toggle btn btn-ghost btn-xs text-base-content/70 gap-1.5"
+        data-motion-toggle
+        data-label-pause={siteCopy.motionPauseLabel}
+        data-label-play={siteCopy.motionPlayLabel}
+      >
+        <span data-icon-pause><Icon icon={faPause} class="h-3 w-3" /></span>
+        <span data-icon-play hidden><Icon icon={faPlay} class="h-3 w-3" /></span>
+        <span data-motion-label>{siteCopy.motionPauseLabel}</span>
+      </button>
+    </div>
   </div>
 </section>
+
+<script>
+  // Pauses every hero animation: CSS keyframes via [data-motion="paused"] (app.css) and the
+  // three.js glow loop in MarqueeGlow.astro via the `motionchange` event.
+  const toggle = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
+  if (toggle) {
+    const label = toggle.querySelector<HTMLElement>('[data-motion-label]');
+    const pauseIcon = toggle.querySelector<HTMLElement>('[data-icon-pause]');
+    const playIcon = toggle.querySelector<HTMLElement>('[data-icon-play]');
+    toggle.addEventListener('click', () => {
+      const root = document.documentElement;
+      const paused = root.dataset.motion !== 'paused';
+      if (paused) root.dataset.motion = 'paused';
+      else delete root.dataset.motion;
+      if (label) label.textContent = (paused ? toggle.dataset.labelPlay : toggle.dataset.labelPause) ?? '';
+      if (pauseIcon) pauseIcon.hidden = paused;
+      if (playIcon) playIcon.hidden = !paused;
+      window.dispatchEvent(new Event('motionchange'));
+    });
+  }
+</script>

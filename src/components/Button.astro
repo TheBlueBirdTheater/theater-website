@@ -1,4 +1,6 @@
 ---
+import { getEntry } from 'astro:content';
+
 interface Props {
   variant?: 'primary' | 'secondary' | 'ghost' | 'inverse';
   size?: 'sm' | 'md' | 'lg';
@@ -28,6 +30,8 @@ const sizeClasses = {
 };
 
 const Tag = href ? 'a' : 'button';
+const opensNewTab = Boolean(href) && rest.target === '_blank';
+const newTabLabel = opensNewTab ? (await getEntry('siteCopy', 'siteCopy'))!.data.newTabLabel : undefined;
 ---
 
 <Tag
@@ -37,4 +41,5 @@ const Tag = href ? 'a' : 'button';
   {...rest}
 >
   <slot />
+  {newTabLabel && <span class="sr-only"> {newTabLabel}</span>}
 </Tag>

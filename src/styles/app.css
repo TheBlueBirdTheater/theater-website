@@ -515,3 +515,13 @@ dialog[data-lightbox]::backdrop {
     transform: none;
   }
 }
+
+/* Hero animation pause toggle (HomeHero.astro, WCAG 2.2.2). */
+[data-motion='paused'] :is(.marquee-glow-dot, .marquee-glow-spot, .marquee-dot) {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .motion-toggle {
+    display: none;
+  }
+}

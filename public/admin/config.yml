@@ -57,6 +57,14 @@ collections:
               widget: string,
               hint: 'Shown instead of "Get Tickets" before a show''s on-sale date. Use {date} where the date should appear.',
             }
+          - {
+              label: New Tab Label (screen readers),
+              name: newTabLabel,
+              widget: string,
+              hint: 'Read aloud by screen readers on links that open a new tab, e.g. "(opens in new tab)".',
+            }
+          - { label: Animation Pause Button Label, name: motionPauseLabel, widget: string }
+          - { label: Animation Play Button Label, name: motionPlayLabel, widget: string }
           - { label: Newsletter Eyebrow, name: newsletterEyebrow, widget: string }
           - { label: Newsletter Title, name: newsletterTitle, widget: string }
           - { label: Newsletter Description, name: newsletterDescription, widget: text }

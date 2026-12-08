@@ -123,7 +123,7 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
       </div>
 
       <div class="mt-4.5">
-        <p class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Showtimes</p>
+        <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Showtimes</h2>
         {data.showDates.length === 0 ? (
           <p class="font-body text-base-content mt-2">TBA</p>
         ) : (
@@ -188,9 +188,9 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
         <div class="mt-10">
           <Divider />
           <div class="mt-8">
-            <p class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">
+            <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">
               Performances By
-            </p>
+            </h2>
             <p class="font-body text-base-content mt-2 leading-[1.9]">
               {data.performers.map((performer, i) => (
                 <>
