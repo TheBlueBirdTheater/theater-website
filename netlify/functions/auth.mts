@@ -12,7 +12,10 @@ export default async (request: Request) => {
   const authorizeUrl = new URL('https://github.com/login/oauth/authorize');
   authorizeUrl.searchParams.set('client_id', clientId);
   authorizeUrl.searchParams.set('redirect_uri', `${url.origin}/callback`);
-  authorizeUrl.searchParams.set('scope', 'repo,user');
+  // Least privilege: `repo` (needed while the repo may be private) + read-only profile access.
+  // Drop the old `user` scope, which also granted profile write. If the repo stays public,
+  // set OAUTH_GITHUB_SCOPE=public_repo,read:user in Netlify to narrow it further.
+  authorizeUrl.searchParams.set('scope', process.env.OAUTH_GITHUB_SCOPE || 'repo,read:user');
   authorizeUrl.searchParams.set('state', state);
 
   return new Response(null, {

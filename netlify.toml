@@ -31,3 +31,25 @@
   from = "/faq/"
   to = "/contact/"
   status = 301
+
+# Baseline security headers (docs/compliance/REMEDIATION_PLAN.md SEC-02).
+# CSP is REPORT-ONLY for now: violations appear in the browser console without blocking anything.
+# Inline scripts (BaseLayout, astro-webmcp, Ludus config) will report until Phase D generates
+# per-page hashes into dist/_headers and switches to an enforced policy. /admin/ intentionally gets
+# no second CSP rule — Netlify combines headers from every matching rule, and two enforced CSPs
+# would intersect and break Decap.
+# HSTS is deferred until the production domain (optp.org) cutover.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    X-Frame-Options = "DENY"
+    Content-Security-Policy-Report-Only = "default-src 'self'; script-src 'self' https://optp.ludus.com; frame-src https://optp.ludus.com https://www.openstreetmap.org; connect-src 'self' https://optp.ludus.com; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'"
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    Cache-Control = "no-store"
+    X-Robots-Tag = "noindex"
