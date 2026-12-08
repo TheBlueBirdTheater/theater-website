@@ -29,7 +29,7 @@ The left sidebar lists everything you can edit, in this order:
 | **FAQs** | Questions and answers. The **Category** picks which page each one appears on. |
 | **Photo Gallery** | Photos on the Gallery page |
 | **Board & Staff** | People on the About page |
-| **Testimonials** | Audience quotes |
+| **Testimonials** | Audience quotes. **Not shown on the website yet**; saved for a future section. |
 | **Donate Page: Why Give Cards** | The short "why give" cards on the Donate page |
 | **Settings** | Contact Details & Social Links, Footer, Labels & Accessibility Text, Ticketing & Forms (Ludus) |
 

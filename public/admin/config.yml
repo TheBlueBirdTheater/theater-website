@@ -731,7 +731,7 @@ collections:
   - name: testimonials
     label: "Testimonials"
     label_singular: "Testimonial"
-    description: "Quotes from audience members and volunteers. Only publish quotes the person has agreed to share."
+    description: "Quotes from audience members and volunteers. Not shown on the website yet; they are stored here for a future testimonials section. Only add quotes the person has agreed to share."
     folder: src/content/testimonials
     identifier_field: author
     create: true
