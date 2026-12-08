@@ -79,7 +79,6 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
         <li class="group relative shrink-0" data-dropdown>
           <button
             type="button"
-            aria-haspopup="true"
             aria-expanded="false"
             aria-controls="auditions-menu"
             class:list={[
@@ -90,7 +89,7 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
             Auditions
           </button>
           <div
-            class="invisible absolute top-full left-0 z-10 w-48 pt-2 opacity-0 transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 [.is-open>&]:visible [.is-open>&]:opacity-100"
+            class="invisible absolute top-full left-0 z-10 w-48 pt-2 opacity-0 transition-opacity duration-150 [.is-open>&]:visible [.is-open>&]:opacity-100 [html:not(.js)_.group:is(:hover,:focus-within)>&]:visible [html:not(.js)_.group:is(:hover,:focus-within)>&]:opacity-100"
           >
             <ul id="auditions-menu" class="menu bg-base-100 rounded-box p-2 shadow">
               {
@@ -117,7 +116,6 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
         <li class="group relative shrink-0" data-dropdown>
           <button
             type="button"
-            aria-haspopup="true"
             aria-expanded="false"
             aria-controls="venue-info-menu"
             class:list={[
@@ -128,7 +126,7 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
             Venue Info
           </button>
           <div
-            class="invisible absolute top-full left-0 z-10 w-44 pt-2 opacity-0 transition-opacity duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 [.is-open>&]:visible [.is-open>&]:opacity-100"
+            class="invisible absolute top-full left-0 z-10 w-44 pt-2 opacity-0 transition-opacity duration-150 [.is-open>&]:visible [.is-open>&]:opacity-100 [html:not(.js)_.group:is(:hover,:focus-within)>&]:visible [html:not(.js)_.group:is(:hover,:focus-within)>&]:opacity-100"
           >
             <ul id="venue-info-menu" class="menu bg-base-100 rounded-box p-2 shadow">
               {
@@ -174,7 +172,7 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
     </nav>
     <div class="navbar-end gap-2 lg:hidden">
       <Button href="/tickets/" variant="primary" size="sm">Tickets</Button>
-      <details class="dropdown dropdown-end group">
+      <details class="dropdown dropdown-end group" data-mobile-menu>
         <summary
           class="btn btn-ghost btn-square relative z-30 h-11 w-11 min-h-0 list-none [&::-webkit-details-marker]:hidden"
           aria-label="Toggle menu"
@@ -182,9 +180,9 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
           <Icon icon={faBars} class="h-5 w-5 group-open:hidden" />
           <Icon icon={faXmark} class="hidden h-5 w-5 group-open:block" />
         </summary>
+        <nav aria-label="Primary">
         <ul
           class="menu bg-base-100 fixed inset-0 z-20 mt-0 w-screen max-w-none flex-col flex-nowrap items-stretch gap-1 overflow-y-auto rounded-none p-6 pt-24 shadow-none"
-          aria-label="Primary"
         >
           {
             primaryLinks.map((link) => (
@@ -256,20 +254,27 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
             <a href="/donate/" class="font-body text-lg font-medium">Donate</a>
           </li>
         </ul>
+        </nav>
       </details>
     </div>
   </div>
 </header>
 
 <script>
+  // Desktop dropdowns: disclosure pattern (button + list of links, not role="menu").
+  // Opens on hover or click; aria-expanded always mirrors visibility; Escape, clicking outside,
+  // or tabbing out closes it. Visibility is driven only by `.is-open` so focus staying on the
+  // trigger after Escape can no longer hold the panel open.
   function initNavDropdowns() {
     const wrappers = document.querySelectorAll<HTMLElement>('[data-dropdown]');
 
     wrappers.forEach((wrapper) => {
       const trigger = wrapper.querySelector<HTMLButtonElement>('button');
       if (!trigger) return;
+      let pinned = false; // opened by click/keyboard — survives mouseleave
 
       const close = () => {
+        pinned = false;
         wrapper.classList.remove('is-open');
         trigger.setAttribute('aria-expanded', 'false');
       };
@@ -280,8 +285,17 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
       };
 
       trigger.addEventListener('click', () => {
-        if (wrapper.classList.contains('is-open')) close();
-        else open();
+        if (pinned) {
+          close();
+        } else {
+          pinned = true;
+          open();
+        }
+      });
+
+      wrapper.addEventListener('mouseenter', open);
+      wrapper.addEventListener('mouseleave', () => {
+        if (!pinned) close();
       });
 
       wrapper.addEventListener('keydown', (event) => {
@@ -291,6 +305,11 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
         }
       });
 
+      wrapper.addEventListener('focusout', (event) => {
+        const next = event.relatedTarget as Node | null;
+        if (!next || !wrapper.contains(next)) close();
+      });
+
       document.addEventListener('click', (event) => {
         if (!wrapper.classList.contains('is-open')) return;
         if (!wrapper.contains(event.target as Node)) close();
@@ -298,5 +317,51 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
     });
   }
 
+  // Mobile full-screen menu (<details>): while open, everything behind the overlay is made
+  // inert so Tab can't reach hidden page content (WCAG 2.4.11); Escape closes and returns focus
+  // to the toggle; choosing a link closes the menu.
+  function initMobileMenu() {
+    const details = document.querySelector<HTMLDetailsElement>('[data-mobile-menu]');
+    const summary = details?.querySelector('summary');
+    const header = document.querySelector<HTMLElement>('header[data-navbar]');
+    if (!details || !summary || !header) return;
+
+    let inerted: HTMLElement[] = [];
+
+    const backgroundElements = (): HTMLElement[] => {
+      const outside = Array.from(document.body.children).filter(
+        (el): el is HTMLElement => el instanceof HTMLElement && el !== header && !el.contains(header)
+      );
+      const insideHeader = Array.from(header.querySelectorAll<HTMLElement>('.navbar-start, .navbar-end > *')).filter(
+        (el) => el !== details && !el.contains(details)
+      );
+      return [...outside, ...insideHeader].filter((el) => !el.inert);
+    };
+
+    details.addEventListener('toggle', () => {
+      if (details.open) {
+        inerted = backgroundElements();
+        inerted.forEach((el) => (el.inert = true));
+      } else {
+        inerted.forEach((el) => (el.inert = false));
+        inerted = [];
+      }
+    });
+
+    details.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && details.open) {
+        details.open = false;
+        summary.focus();
+      }
+    });
+
+    details.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        details.open = false;
+      });
+    });
+  }
+
   initNavDropdowns();
+  initMobileMenu();
 </script>
