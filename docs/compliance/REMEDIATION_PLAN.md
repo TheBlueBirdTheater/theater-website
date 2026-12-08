@@ -11,7 +11,7 @@ Prepared 2026-12-07, based on [AUDIT_REPORT.md](AUDIT_REPORT.md).
 | Production domain | `optp.org` eventually; it stays on `bluebirdtheater.netlify.app` for possibly years | Robots and sitemap read `SITE_URL` dynamically. HSTS, CMS `base_url` and OAuth stay on netlify.app until cutover (PR-14). |
 | 501(c)(3) | OPTP is a 501(c)(3). No public proof needed. Secondary source (ProPublica): EIN **57-0779352**, IRS ruling Oct 1984, files Form 990-EZ (FY2025 filed 2026-10-20) | Claims may stay. Confirm once by hand in IRS TEOS (https://apps.irs.gov/app/eos/). Use "deductible to the extent allowed by law". |
 | SC charity registration | **Registered**, SC SOS Public Id P5560 (primary source: https://search.scsos.com/charities). FY ends 12/31. 2025 revenue $55,360. Next report due **05/15/2027**. SOS lists 1141 Russell St. as the address on file. | LEG-03 resolved except for point-of-solicitation disclosure wording (counsel L4). Owner to confirm the address on file. |
-| GA4 / pixel in Ludus | **Unknown**; developer will check | CON-01 open |
+| GA4 / pixel in Ludus | **None.** The owner checked on 2026-12-07: Google Fonts only. | CON-01 goes to Branch A (no banner) |
 | Tracking strategy if GA fires in Ludus widgets | **Full consent banner** (privacy-first opt-in) | Branch B: consent manager gating Ludus widgets (section 3) |
 | Minors on the audition form | Parents or guardians submit | PRV-01: add a parent/guardian notice next to the links |
 | Junior OPTP photo releases | None yet; families are friends. **Collect releases, keep the photo meanwhile** (owner-accepted interim risk) | Draft a media-release form. Record the accepted risk. |

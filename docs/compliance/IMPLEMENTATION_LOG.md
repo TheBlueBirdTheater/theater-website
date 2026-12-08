@@ -57,7 +57,7 @@ None. CI uses the `actions/checkout@v4` and `actions/setup-node@v4` GitHub actio
 ### Still open after Phase A
 
 - **B:** content and claim fixes.
-- **CON-01:** waiting on the Ludus GA check.
+- **CON-01:** the owner confirmed no GA or pixel (2026-12-07), so it goes to Branch A: disclosure in the privacy policy, and moving the newsletter widget to its own page. No consent banner.
 - **C:** publishing the legal pages after counsel review.
 - **D:** domain cutover (HSTS, enforcing the CSP).
 

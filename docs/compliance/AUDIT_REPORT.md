@@ -20,7 +20,7 @@ The largest risks are not tracking. They are:
 3. **Missing baseline hardening.** No HTTP security headers are set, and the CMS loads from a CDN with a floating version.
 4. **Owner facts needed for compliance.** Charitable-solicitation registration status for South Carolina, and how minors' data is handled in Ludus audition forms.
 
-No state comprehensive privacy law appears to reach OPTP at its likely size (see [LEGAL_REQUIREMENTS.md](LEGAL_REQUIREMENTS.md)). Under the US baseline, a cookie-consent banner is **not currently required**. One owner decision about Google Analytics configured in Ludus is still open (CON-01).
+No state comprehensive privacy law appears to reach OPTP at its likely size (see [LEGAL_REQUIREMENTS.md](LEGAL_REQUIREMENTS.md)). Under the US baseline, a cookie-consent banner is **not currently required**. The owner confirmed on 2026-12-07 that no Google Analytics or Meta Pixel is configured in Ludus, so no banner is needed. CON-01 is now about disclosure only.
 
 ## 2. Overall risk assessment
 
@@ -57,7 +57,7 @@ Severity follows the toolkit scale (Critical / High / Medium / Low / Info).
 | IP-01 | High | Publicity / minors | Stage photo of about 15 identifiable minors, with no recorded release or credit | `src/assets/images/junior/junior-optp.jpg` (junior-optp.astro, JuniorOptpBanner) | Open, owner | ⚖️ |
 | IP-02 | High | Copyright / trademark | Official Disney *Frozen* Broadway key art without the licensor credit line. Event poster appears AI-generated with Disney-like imagery. | `src/assets/images/shows/frozen-broadway-cover.png`; `src/assets/images/events/once-upon-a-singalong-hmgv.png` | Open, owner | ⚖️ |
 | A11Y-01 | High | Accessibility | Focus outline uses the primary colour, so it is invisible (1:1) on navy sections, including every footer link (WCAG 2.4.7) | `src/styles/app.css:103-112`; `Footer.astro:26` | Open | – |
-| CON-01 | Medium | Tracking | Ludus `widget_subscribe.js` loads on the homepage and `widget.js` on /tickets/ at page load. DEPLOYING.md tells staff to configure GA4 in Ludus, so GA may fire inside the widgets (suspected). The OpenStreetMap iframe loads lazily on 4 page types. None of this is disclosed. | `LudusSubscribeWidget.astro:36`; `LudusWidget.astro`; `VenueMap.astro:29-35`; `docs/DEPLOYING.md:106` | Open, owner decision | – |
+| CON-01 | Medium | Tracking | Ludus `widget_subscribe.js` loads on the homepage and `widget.js` on /tickets/ at page load. DEPLOYING.md tells staff to configure GA4 in Ludus, so GA may fire inside the widgets (suspected). The OpenStreetMap iframe loads lazily on 4 page types. None of this is disclosed. | `LudusSubscribeWidget.astro:36`; `LudusWidget.astro`; `VenueMap.astro:29-35`; `docs/DEPLOYING.md:106` | **Partly resolved (2026-12-07).** The owner confirmed no GA or Meta Pixel; the only Google requests are Ludus's Google Fonts. Still to do: disclosure in the privacy policy, and Branch A (move the newsletter widget to its own page). | – |
 | SEC-04 | Medium | Security | OAuth scope `repo,user` is broader than Decap needs | `netlify/functions/auth.mts:15` | Open | – |
 | SEC-05 | Medium | Security | `set:html` JSON in `<script>` without escaping `<`, so a CMS editor (or a stolen editor account) can inject script | `AddToCalendar.astro:144`; `gallery.astro:80` (safe pattern exists in `Schema.astro:10-13`) | Open | – |
 | SEC-06 | Medium | Security | No CSP-compatible structure: inline scripts from astro-webmcp, Ludus config and BaseLayout | `BaseLayout.astro:23-32` | Open (CSP report-only first) | – |

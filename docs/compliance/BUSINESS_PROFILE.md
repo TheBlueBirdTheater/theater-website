@@ -44,7 +44,7 @@ Please answer all of these in one pass. Each answer unblocks the finding shown i
 6. Who is the privacy and legal contact? Is there a role mailbox, or could one be created? [INF-02]
 
 ### Data and processors
-7. Is Google Analytics 4 or a Meta Pixel configured in Ludus (Settings → Advanced)? Is Netlify Analytics turned on? [CON-01]
+7. Is Google Analytics 4 or a Meta Pixel configured in Ludus (Settings → Advanced)? Is Netlify Analytics turned on? [CON-01] **Answered 2026-12-07:** no GA or Meta Pixel, on the site or on the Ludus ticketing pages. Only Google Fonts. *Netlify Analytics: still unanswered.*
 8. What does the Ludus newsletter widget collect, and what does its opt-in and unsubscribe wording say? [D3]
 9. What does Ludus form 21792 collect? Do minors fill it in themselves? Is any parental consent collected? [PRV-01]
 10. Who receives Netlify form notifications? How long are submissions kept, and who has access to the Netlify account? [D1/D2]

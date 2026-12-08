@@ -67,7 +67,7 @@ npx astro preview
 | 13–15 | Mobile, keyboard and screen-reader use of the consent UI | Not applicable |
 | 16 | Legal page navigation (/privacy/, /terms/ from the footer) | **Not executed.** Manual check on preview. |
 | 17 | Forms: contact and rental submission, success page | **Not executed.** Manual check on preview (Netlify Forms only works when deployed). |
-| 18 | Third-party embeds: capture network requests on `/`, `/tickets/`, `/contact/` with an empty cache | **Not executed. Required** to confirm whether GA fires from Ludus (CON-01). Use Chrome DevTools → Network and Application → Cookies. |
+| 18 | Third-party embeds: capture network requests on `/`, `/tickets/`, `/contact/` with an empty cache | **The owner checked on 2026-12-07** (site and Ludus ticketing page): no GA or Meta Pixel; Google Fonts only. A full empty-cache capture on a deploy preview is still recommended before launch. |
 | 19 | SSR / hydration | Not applicable (static output) |
 | 20 | Production build behaviour | **Not executed.** Requires a deploy. |
 
