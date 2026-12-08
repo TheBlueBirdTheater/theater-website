@@ -41,6 +41,8 @@ roles:
     description: "Audition for a role and perform with the Orangeburg Part-Time Players. New performers of all experience levels are welcome."
     commitment: "Rehearsals plus the performance run"
     icon: star
+# Set membershipFormUrl to the printable form (PDF) to show a download link on /volunteer/.
+membershipFormLabel: "Download the printable membership form"
 steps:
   - title: "Follow us on Facebook"
     description: "Follow the Blue Bird Theatre on Facebook to receive updates about auditions, meetings, volunteer opportunities, and upcoming shows."

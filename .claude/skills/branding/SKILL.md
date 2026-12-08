@@ -12,7 +12,7 @@ strings, so a future rename only has to happen in one place:
 
 - **Blue Bird Theatre** (`THEATRE_NAME`) — the physical venue, downtown Orangeburg, SC. Two words,
   "Blue Bird" (not "Bluebird") — this is the modern org's spelling.
-- **Orangeburg Part-Time Players / OPTP** (`OPTP_NAME`) — the resident all-volunteer community
+- **Orangeburg Part-Time Players / OPTP** (`OPTP_NAME`) — the resident volunteer-run community
   theater troupe, a 501(c)(3) nonprofit, founded 1981. They operate the theater and perform most
   (not all) shows there.
 - **Junior Orangeburg Part-Time Players / Jr. OPTP** (`JR_OPTP_NAME`) — OPTP's youth program, stages
@@ -53,7 +53,7 @@ content (`src/content/valueProps/`, `history.yaml`):
 
 - "Your support brings quality, live, family-friendly theater to Orangeburg, so neighbors do not
   have to travel to Columbia or Charleston to enjoy the performing arts."
-- "...the all-volunteer community theater company that calls it home."
+- "...the volunteer-run community theater company that calls it home."
 
 When writing new copy: family-friendly, volunteer-driven, small-city pride, emphasis on "local"
 and "community" over polish or prestige. Avoid corporate-nonprofit boilerplate ("leveraging",

@@ -25,6 +25,7 @@ rateTiers:
   - name: "Full-Day Rental"
     rate: "$500"
     description: "Up to 8 consecutive hours"
+agreementNote: "Every rental is confirmed by a separate written rental agreement."
 additionalNeedsNote: "Technical staffing, special equipment, extended hours, unusual setup, or multi-day events are quoted depending on your event's needs."
 photos:
   - photo: ../../assets/images/rentals/venue-1.jpg

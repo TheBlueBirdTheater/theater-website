@@ -62,3 +62,21 @@ None. CI uses the `actions/checkout@v4` and `actions/setup-node@v4` GitHub actio
 - **D:** domain cutover (HSTS, enforcing the CSP).
 
 See [REMEDIATION_PLAN.md](REMEDIATION_PLAN.md).
+
+## 2026-12-07: Phase B, owner-answered content (branch `compliance/phase-b`, not pushed or deployed)
+
+Only items the owner has already decided are included. Items that need counsel (FMV figure, solicitation disclosure, legal pages) or owner-supplied text (the MTI credit, the membership PDF) get **fields only**, which stay hidden until filled in.
+
+| Finding | Change |
+|---|---|
+| CPN-02 / NEW-5 | "Since 1981" now credits OPTP (hero eyebrow and description, footer tagline, footer "EST." label). The history banner no longer says "largest community theater between Columbia and Charleston"; it reads "Community theater at the heart of Orangeburg". The banner and footer labels moved into `siteCopy`. "secure checkout" now reads "checkout on Ludus, our ticketing provider" (FAQ, llms.txt). |
+| Volunteer wording | "all-volunteer" becomes "volunteer-run" (donate, FAQ, history, press kit, branding skill). The "100% Volunteer-Run" stat is replaced with "50+ Junior OPTP Productions", taken from the press-kit fact sheet. |
+| LEG-02 | The tax wording becomes "tax-deductible to the extent allowed by law", with the general quid-pro-quo sentence (only the amount above the fair market value of tickets or benefits received is deductible). **The FMV dollar figure for Patron season tickets is still needed** (counsel L5). |
+| PRV-01 | `extras.juniorOptp.parentNotice` is shown under the Junior OPTP sign-up button. |
+| IP-01 | `drafts/media-release.DRAFT.md`, unpublished and for counsel review. |
+| IP-02 | Optional `artworkCredit` on shows and events, shown as a caption under the poster. **The MTI credit text is still needed.** |
+| Membership | Optional `getInvolved.membershipFormUrl`. The link appears on /volunteer/ once the owner adds the PDF. |
+| Rentals | `rentals.agreementNote`: "Every rental is confirmed by a separate written rental agreement." `additionalNeedsNote` is now also editable in the CMS (it was missing). |
+| CON-01 Branch A | The Ludus newsletter widget moved from the homepage to a new `/newsletter/` page. The homepage section now links there, so Ludus and Google Fonts aren't contacted on the homepage. |
+
+Not changed: the *Frozen* key art and the sing-along poster (the owner is swapping them), the "U.S. Cultural Ambassador" claim (verified), and the recurring-gift reminder copy (confirmed in the Ludus docs).

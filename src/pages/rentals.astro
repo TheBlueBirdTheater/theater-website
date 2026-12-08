@@ -79,6 +79,9 @@ const breadcrumbSchema = buildBreadcrumbSchema([
           </div>
         ))}
       </div>
+      {rentals.agreementNote && (
+        <p class="font-body text-base-content/70 mt-4 text-sm">{rentals.agreementNote}</p>
+      )}
       {rentals.additionalNeedsNote && (
         <p class="font-body text-base-content/70 mt-4 text-sm">{rentals.additionalNeedsNote}</p>
       )}

@@ -25,7 +25,7 @@ Orangeburg Part-Time Players (Â«OWNER: confirm exact legal name and entity typeÂ
 **Information collected automatically:**
 - Our hosting provider, Netlify, processes technical data such as your IP address, browser type and the pages you request, so it can deliver and secure the website.
 - The map on some pages is provided by OpenStreetMap. When it loads, your browser connects to OpenStreetMap's servers, which receive your IP address and browser information.
-- The ticket and newsletter widgets are provided by Ludus. When they load, your browser connects to Ludus, which may set cookies needed for the widget to work.
+- The ticket widget (on our Tickets page) and the newsletter signup (on our Newsletter page) are provided by Ludus. When they load, your browser connects to Ludus, which may set cookies needed for the widget to work.
 - Ludus pages load fonts from Google Fonts, so your browser also connects to Google when they load. Ludus is not set up to send analytics or advertising data about you. *(Confirmed by the owner, 2026-12-07. Update this if Google Analytics or a Meta Pixel is ever enabled in Ludus.)*
 
 Our own website code does not use advertising cookies, analytics or tracking pixels.

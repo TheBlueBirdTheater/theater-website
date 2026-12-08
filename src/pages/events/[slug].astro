@@ -101,12 +101,15 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
 
   <div class="mx-auto grid max-w-(--container-max) gap-14 px-4 py-14 md:grid-cols-[0.85fr_1.15fr]">
     {data.image ? (
-      <Image
-        src={data.image}
-        alt={data.imageAlt ?? data.title}
-        format="webp"
-        class="border-line w-full min-w-0 self-start rounded-lg border shadow-card"
-      />
+      <figure class="min-w-0 self-start">
+        <Image
+          src={data.image}
+          alt={data.imageAlt ?? data.title}
+          format="webp"
+          class="border-line w-full rounded-lg border shadow-card"
+        />
+        {data.artworkCredit && <figcaption class="font-body text-base-content/70 mt-2 text-xs">{data.artworkCredit}</figcaption>}
+      </figure>
     ) : (
       <ImagePlaceholder label={formatEventDates(data.showDates)} bordered class="aspect-video w-full min-w-0" />
     )}

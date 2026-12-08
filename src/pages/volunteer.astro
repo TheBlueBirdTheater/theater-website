@@ -7,7 +7,7 @@ import { buildBreadcrumbSchema } from '@utils/schema';
 import { getEntry } from 'astro:content';
 
 const { data: getInvolved } = (await getEntry('getInvolved', 'getInvolved'))!;
-const { roles, steps, signUpUrl, pageTitle, intro, ogImage } = getInvolved;
+const { roles, steps, signUpUrl, pageTitle, intro, ogImage, membershipFormUrl, membershipFormLabel } = getInvolved;
 
 const breadcrumbSchema = buildBreadcrumbSchema([
   { name: 'Home', url: '/' },
@@ -49,6 +49,10 @@ const breadcrumbSchema = buildBreadcrumbSchema([
         </li>
       ))}
     </ol>
+
+    {membershipFormUrl && membershipFormLabel && (
+      <p class="font-body mt-6"><a href={membershipFormUrl} class="link link-primary">{membershipFormLabel}</a></p>
+    )}
 
     <Button href={signUpUrl} variant="primary" class="mt-10">Sign Up to Volunteer</Button>
     <p class="font-body text-base-content/70 mt-4 text-sm">

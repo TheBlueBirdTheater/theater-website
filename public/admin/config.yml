@@ -67,9 +67,14 @@ collections:
           - { label: Animation Play Button Label, name: motionPlayLabel, widget: string }
           - { label: "Legal Pages: Effective Date Label", name: legalEffectiveLabel, widget: string }
           - { label: "Legal Pages: Version Label", name: legalVersionLabel, widget: string }
+          - { label: Footer Est. Label, name: footerEstLabel, widget: string, hint: "Small line under \"Blue Bird Theatre\" in the footer. 1981 is OPTP's founding year." }
+          - { label: History Banner Eyebrow, name: historyBannerEyebrow, widget: string }
+          - { label: History Banner Title, name: historyBannerTitle, widget: string, hint: "Avoid unverifiable comparisons (e.g. \"largest\")." }
           - { label: Newsletter Eyebrow, name: newsletterEyebrow, widget: string }
           - { label: Newsletter Title, name: newsletterTitle, widget: string }
           - { label: Newsletter Description, name: newsletterDescription, widget: text }
+          - { label: Newsletter Button Label (homepage), name: newsletterCtaLabel, widget: string }
+          - { label: Newsletter Page Title, name: newsletterPageTitle, widget: string }
           - {
               label: "Venue Info Strip Title (homepage)",
               name: venueInfoStripTitle,
@@ -123,6 +128,7 @@ collections:
         }
       - { label: Poster Image, name: posterImage, widget: image, required: false }
       - { label: Poster Alt Text, name: posterAlt, widget: string }
+      - { label: Artwork Credit, name: artworkCredit, widget: string, required: false, hint: "Licensor credit shown under the poster (e.g. the MTI artwork credit line)." }
       - {
           label: Social Share Image (OG Image),
           name: ogImage,
@@ -469,6 +475,7 @@ collections:
         field: { label: Performer, name: value, widget: string }
       - { label: Image, name: image, widget: image, required: false }
       - { label: Image Alt Text, name: imageAlt, widget: string, required: false }
+      - { label: Artwork Credit, name: artworkCredit, widget: string, required: false, hint: "Artist, licensor or source credit shown under the image." }
       - {
           label: Social Share Image (OG Image),
           name: ogImage,
@@ -713,6 +720,13 @@ collections:
                   widget: string,
                   hint: "Heading for the Junior OPTP banner on the homepage.",
                 }
+              - {
+                  label: Parent/Guardian Notice,
+                  name: parentNotice,
+                  widget: string,
+                  required: false,
+                  hint: "Shown under the Junior OPTP sign-up button on /auditions/.",
+                }
           - label: "Audition Sign-Up Coming Soon (page)"
             name: auditionSignUpSoon
             widget: object
@@ -792,6 +806,8 @@ collections:
                   required: false,
                   hint: "Freeform label — not currently rendered on the site.",
                 }
+          - { label: Membership Form URL, name: membershipFormUrl, widget: string, required: false, hint: "Link to the printable membership form (PDF). Leave blank to hide the link." }
+          - { label: Membership Form Link Text, name: membershipFormLabel, widget: string, required: false }
           - label: Steps
             name: steps
             widget: list
@@ -965,6 +981,8 @@ collections:
               - { label: Name, name: name, widget: string, hint: 'e.g. "Half-Day Rental"' }
               - { label: Rate, name: rate, widget: string, hint: 'e.g. "$250"' }
               - { label: Description, name: description, widget: text, required: false }
+          - { label: Rental Agreement Note, name: agreementNote, widget: string, required: false, hint: "e.g. \"Every rental is confirmed by a separate written rental agreement.\"" }
+          - { label: Additional Needs Note, name: additionalNeedsNote, widget: text, required: false }
           - {
               label: Social Share Image (OG Image),
               name: ogImage,

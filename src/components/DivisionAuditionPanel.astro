@@ -11,9 +11,11 @@ interface Props {
   contactEmail: string;
   /** Ludus audition-interest Direct Form — captures general interest into the CRM ahead of a specific show casting. */
   signUpUrl?: string;
+  /** Optional note under the sign-up button (e.g. parent/guardian requirement for minors). */
+  notice?: string;
 }
 
-const { eyebrow, heading, description, auditionWindow, performanceWindow, contactEmail, signUpUrl } = Astro.props as Props;
+const { eyebrow, heading, description, auditionWindow, performanceWindow, contactEmail, signUpUrl, notice } = Astro.props as Props;
 ---
 
 <div class="bg-primary text-primary-content hover-lift rounded-lg p-8">
@@ -29,6 +31,7 @@ const { eyebrow, heading, description, auditionWindow, performanceWindow, contac
   <Button href={signUpUrl ?? `mailto:${contactEmail}`} variant="inverse" class="mt-6">
     {signUpUrl ? 'Get Audition Updates' : `Ask About ${eyebrow}`}
   </Button>
+  {signUpUrl && notice && <p class="font-body text-light-blue-tint mt-3 text-sm">{notice}</p>}
   {signUpUrl && (
     <p class="font-body text-light-blue-tint mt-3 text-sm">
       Questions? <a href={`mailto:${contactEmail}`} class="link">{contactEmail}</a>

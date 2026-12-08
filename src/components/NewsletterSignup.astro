@@ -1,7 +1,21 @@
 ---
 import LudusSubscribeWidget from '@components/LudusSubscribeWidget.astro';
+import Button from '@components/Button.astro';
 import { getEntry } from 'astro:content';
 
+interface Props {
+  /**
+   * Embed the Ludus subscribe widget in place. Only /newsletter/ does this — elsewhere the
+   * section links there instead, so Ludus (and the Google Fonts it loads) isn't contacted
+   * on pages where the visitor hasn't asked to sign up (compliance CON-01, Branch A).
+   */
+  embed?: boolean;
+  /** Heading level — h1 on the dedicated page, h2 when used as a section. */
+  level?: 'h1' | 'h2';
+}
+
+const { embed = false, level = 'h2' } = Astro.props as Props;
+const Heading = level;
 const { data: siteCopy } = (await getEntry('siteCopy', 'siteCopy'))!;
 ---
 
@@ -10,12 +24,16 @@ const { data: siteCopy } = (await getEntry('siteCopy', 'siteCopy'))!;
     <p class="font-body text-primary mb-2.5 text-eyebrow font-semibold tracking-[0.09em] uppercase">
       {siteCopy.newsletterEyebrow}
     </p>
-    <h2 class="font-heading text-base-content text-display-sm leading-[1.2] font-semibold tracking-[-0.01em]">
+    <Heading class="font-heading text-base-content text-display-sm leading-[1.2] font-semibold tracking-[-0.01em]">
       {siteCopy.newsletterTitle}
-    </h2>
+    </Heading>
     <p class="font-body text-base-content/70 mt-2">{siteCopy.newsletterDescription}</p>
-    <div class="mx-auto mt-6 max-w-md">
-      <LudusSubscribeWidget />
-    </div>
+    {embed ? (
+      <div class="mx-auto mt-6 max-w-md">
+        <LudusSubscribeWidget />
+      </div>
+    ) : (
+      <Button href="/newsletter/" variant="primary" class="mt-6">{siteCopy.newsletterCtaLabel}</Button>
+    )}
   </div>
 </section>

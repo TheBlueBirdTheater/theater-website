@@ -6,6 +6,6 @@ items:
   - value: 150
     suffix: "+"
     label: Community Productions
-  - value: 100
-    suffix: "%"
-    label: Volunteer-Run
+  - value: 50
+    suffix: "+"
+    label: Junior OPTP Productions

@@ -48,7 +48,7 @@ export const GET: APIRoute = async () => {
   const { data: siteSettings } = (await getEntry('siteSettings', 'siteSettings'))!;
   const contact = await getVenueContact();
   const ticketLines = [
-    `- Buy online: ${url('/tickets/')} — each show and event links to secure checkout on Ludus. Prices are plus Ludus service fees.`,
+    `- Buy online: ${url('/tickets/')} — each show and event links to checkout on Ludus, our ticketing provider. Prices are plus Ludus service fees.`,
     `- Full ticketing portal: ${siteSettings.ludusFallbackUrl}`,
     `- Box office: ${contact.phone} or ${contact.email}`,
   ];

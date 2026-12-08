@@ -4,7 +4,7 @@ amountHelperText: "Select an amount as a starting point — you'll choose the fi
 # Confirmed current — payments go to the treasurer for deposit. Rendered on the Donate page
 # as a Cash App link (https://cash.app/<handle>).
 cashApp: "$OPTP1981"
-nonprofitNote: "The Orangeburg Part-Time Players is a self-supporting, all-volunteer nonprofit 501(c)(3) organization. Every gift is tax-deductible and goes directly toward keeping the Blue Bird's doors open."
+nonprofitNote: "The Orangeburg Part-Time Players is a self-supporting, volunteer-run nonprofit 501(c)(3) organization. Gifts are tax-deductible to the extent allowed by law and go directly toward keeping the Blue Bird's doors open. If you receive goods or services in return, such as tickets, only the amount above their fair market value is deductible."
 givingLevels:
   - name: Friend
     amount: $25+

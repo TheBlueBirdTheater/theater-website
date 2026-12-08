@@ -1,0 +1,19 @@
+---
+import DefaultLayout from '@layouts/DefaultLayout.astro';
+import Schema from '@components/Schema.astro';
+import NewsletterSignup from '@components/NewsletterSignup.astro';
+import { buildBreadcrumbSchema } from '@utils/schema';
+import { getEntry } from 'astro:content';
+
+const { data: siteCopy } = (await getEntry('siteCopy', 'siteCopy'))!;
+
+const breadcrumbSchema = buildBreadcrumbSchema([
+  { name: 'Home', url: '/' },
+  { name: siteCopy.newsletterPageTitle, url: '/newsletter/' },
+]);
+---
+
+<DefaultLayout title={siteCopy.newsletterPageTitle} description={siteCopy.newsletterDescription}>
+  <Schema schema={breadcrumbSchema} />
+  <NewsletterSignup embed level="h1" />
+</DefaultLayout>

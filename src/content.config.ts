@@ -170,6 +170,8 @@ const showSchema = ({ image }: SchemaContext) =>
     metaDescription: z.string().max(160).optional(),
     posterImage: image().optional(),
     posterAlt: z.string(),
+    /** Licensor credit shown under the poster, e.g. the MTI/licensor artwork credit line. */
+    artworkCredit: z.string().optional(),
     /**
      * Stable, unhashed social-share image (e.g. `/images/og/steel-magnolias.jpg`
      * under `public/`, ideally 1200x630) — intentionally NOT the `image()` helper,
@@ -409,6 +411,9 @@ const getInvolved = defineCollection({
         description: z.string(),
       })
     ),
+    /** Printable membership form (PDF). The link is shown on /volunteer/ only when set. */
+    membershipFormUrl: z.string().optional(),
+    membershipFormLabel: z.string().optional(),
     /** Social-share image for the Volunteer page. Falls back to the site default when omitted. */
     ogImage: z.string().optional(),
   })),
@@ -443,6 +448,8 @@ const eventSchema = ({ image }: SchemaContext) =>
     performers: z.array(z.string()).optional(),
     image: image().optional(),
     imageAlt: z.string().optional(),
+    /** Credit shown under the event image (artist, licensor, or source). */
+    artworkCredit: z.string().optional(),
     /**
      * Stable, unhashed social-share image (e.g. `/images/og/my-event.jpg`
      * under `public/`, ideally 1200x630) — intentionally NOT the `image()` helper,
@@ -515,6 +522,8 @@ const rentals = defineCollection({
       ),
       /** Note shown below the rate tiers for needs a flat rate doesn't cover — not itself a tier. */
       additionalNeedsNote: z.string().optional(),
+      /** States that bookings are confirmed by a separate written rental agreement. */
+      agreementNote: z.string().optional(),
       photos: z
         .array(
           z.object({
@@ -567,6 +576,8 @@ const extras = defineCollection({
       contactEmail: z.string(),
       /** Title for the homepage banner (JuniorOptpBanner) — the rest of that component's copy comes from this same object. */
       bannerTitle: z.string(),
+      /** Shown under the Junior OPTP sign-up button — parent/guardian must submit for minors. */
+      parentNotice: z.string().optional(),
     }),
     /** Copy for /auditions/sign-up-soon, shown when a show/event has no auditions.signUpUrl yet. */
     auditionSignUpSoon: z
@@ -613,6 +624,10 @@ const siteCopy = defineCollection({
     newsletterEyebrow: z.string(),
     newsletterTitle: z.string(),
     newsletterDescription: z.string(),
+    /** Homepage button linking to /newsletter/, where the Ludus signup widget loads. */
+    newsletterCtaLabel: z.string(),
+    /** Page title (tab + breadcrumb) for /newsletter/. */
+    newsletterPageTitle: z.string(),
     venueInfoStripTitle: z.string(),
     /** Shown next to ticket prices — OPTP passes Ludus service fees on to patrons. */
     ticketFeeNote: z.string(),
@@ -627,6 +642,11 @@ const siteCopy = defineCollection({
     legalEffectiveLabel: z.string(),
     /** Legal pages: prefix before the document version, e.g. "Version". */
     legalVersionLabel: z.string(),
+    /** Small label under "Blue Bird Theatre" in the footer. */
+    footerEstLabel: z.string(),
+    /** Homepage history banner. */
+    historyBannerEyebrow: z.string(),
+    historyBannerTitle: z.string(),
     /** Social-share image for the Home page. Falls back to the site default when omitted. */
     ogImage: z.string().optional(),
   })),
