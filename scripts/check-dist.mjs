@@ -1,6 +1,4 @@
-// Must match src/data/site-url.ts.
-const SITE_URL = process.env.SITE_URL || 'https://bluebirdtheater.netlify.app';
-const SITE_HOST = new URL(SITE_URL).host;// Post-build guard for the static output in dist/. Zero dependencies, run after
+// Post-build guard for the static output in dist/. Zero dependencies, run after
 // `npm run build` (locally: `node scripts/check-dist.mjs`; in CI: .github/workflows/ci.yml).
 //
 // Checks (each failure is printed; exit code 1 if any fail):

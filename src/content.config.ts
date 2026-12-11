@@ -284,7 +284,7 @@ const showSchema = ({ image }: SchemaContext) =>
       ctx.addIssue({
         code: 'custom',
         path: ['season'],
-        message: `Season  does not match the year of the first performance. Use that year (CMS: "Season").`,
+        message: `Season ${show.season} does not match the year of the first performance. Use that year (CMS: "Season").`,
       });
     }
     if (show.posterImage && !show.posterAlt) {
@@ -579,7 +579,7 @@ const eventSchema = ({ image }: SchemaContext) =>
       ctx.addIssue({
         code: 'custom',
         path: ['season'],
-        message: `Season  does not match the year of the first date. Use that year (CMS: "Season").`,
+        message: `Season ${event.season} does not match the year of the first date. Use that year (CMS: "Season").`,
       });
     }
     if (event.image && !event.imageAlt) {

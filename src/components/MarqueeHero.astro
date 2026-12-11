@@ -24,8 +24,8 @@
  *   --mq-sign-bottom (where the sign's visible bottom edge sits in its own image, as a fraction).
  *
  * Accessibility: both images are decorative (alt=""). The marquee's lettering ("Live Theater
- * Since 1981", "Get Your Tickets Today") repeats the eyebrow and the ticket button, so screen
- * readers would only hear it twice.
+ * Since 1981", "Get Your Tickets Today") repeats the eyebrow and the ticket button, so marking it
+ * decorative keeps screen readers from announcing it twice.
  */
 import { getImage, Picture } from 'astro:assets';
 import { getEntry } from 'astro:content';
