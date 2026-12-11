@@ -8,23 +8,27 @@ interface Props {
   label: string;
   value: string;
   href?: string;
+  /** 'dark' for rows on a navy (bg-primary) card: the default charcoal text is unreadable there. */
+  tone?: 'light' | 'dark';
 }
 
-const { icon = '◆', iconDef, label, value, href } = Astro.props as Props;
+const { icon = '◆', iconDef, label, value, href, tone = 'light' } = Astro.props as Props;
+const dark = tone === 'dark';
+const iconColor = dark ? 'text-secondary-accessible' : 'text-primary';
 ---
 
 <div class="font-body flex items-start gap-3">
   {iconDef ? (
-    <Icon icon={iconDef} class="text-primary mt-0.5 h-4.5 w-4.5 shrink-0" />
+    <Icon icon={iconDef} class={`${iconColor} mt-0.5 h-4.5 w-4.5 shrink-0`} />
   ) : (
-    <span aria-hidden="true" class="text-primary w-[22px] shrink-0 text-center text-callout leading-[1.4]">{icon}</span>
+    <span aria-hidden="true" class:list={[iconColor, 'w-[22px] shrink-0 text-center text-callout leading-[1.4]']}>{icon}</span>
   )}
   <div>
-    <div class="text-base-content/70 mb-0.5 text-eyebrow tracking-[0.09em] uppercase">{label}</div>
+    <div class:list={[dark ? 'text-secondary-accessible' : 'text-base-content/70', 'mb-0.5 text-eyebrow tracking-[0.09em] uppercase']}>{label}</div>
     {href ? (
-      <a href={href} class="link link-primary text-base font-medium">{value}</a>
+      <a href={href} class:list={['link text-base font-medium', dark ? 'text-primary-content' : 'link-primary']}>{value}</a>
     ) : (
-      <div class="text-base-content text-base font-medium">{value}</div>
+      <div class:list={[dark ? 'text-primary-content' : 'text-base-content', 'text-base font-medium']}>{value}</div>
     )}
   </div>
 </div>

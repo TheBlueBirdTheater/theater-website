@@ -826,6 +826,7 @@ collections:
           - { label: Ticket Fee Note, name: ticketFeeNote, widget: string, hint: "Shown in brackets after every ticket price, e.g. plus Ludus service fees." }
           - { label: "“Tickets on Sale” Button Text", name: ticketsOnSaleLabel, widget: string, pattern: ["[{]date[}]", "Include {date} where the date should appear"], hint: "Shown instead of Get Tickets before the on-sale date. Keep {date} — it's replaced with the date." }
           - { label: "Screen Readers: New Tab Warning", name: newTabLabel, widget: string, hint: "Read aloud after links that open in a new tab, e.g. (opens in new tab). Not visible on screen." }
+          - { label: "Screen Readers: Ticketing Frame Name", name: ludusWidgetTitle, widget: string, hint: "Read aloud for the Ludus ticket box on the Tickets page, e.g. Buy tickets through Ludus. Not visible on screen." }
           - { label: "Privacy & Terms Pages: “Effective” Label", name: legalEffectiveLabel, widget: string }
           - { label: "Privacy & Terms Pages: “Version” Label", name: legalVersionLabel, widget: string }
 

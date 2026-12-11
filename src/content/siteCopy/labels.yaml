@@ -3,5 +3,6 @@
 ticketFeeNote: "plus Ludus service fees"
 ticketsOnSaleLabel: "Tickets on sale {date}"
 newTabLabel: "(opens in new tab)"
+ludusWidgetTitle: "Buy tickets through Ludus"
 legalEffectiveLabel: "Effective"
 legalVersionLabel: "Version"

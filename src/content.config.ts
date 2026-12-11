@@ -810,7 +810,8 @@ const labels = defineCollection({
     }),
     /** Visually-hidden suffix announced on links that open in a new tab, e.g. "(opens in new tab)". */
     newTabLabel: z.string(),
-    /** Labels for the homepage hero animation pause/play toggle (WCAG 2.2.2). */
+    /** Screen-reader name for the embedded Ludus ticketing frame on /tickets (WCAG 4.1.2). */
+    ludusWidgetTitle: z.string(),
     /** Legal pages: prefix before the effective date, e.g. "Effective". */
     legalEffectiveLabel: z.string(),
     /** Legal pages: prefix before the document version, e.g. "Version". */

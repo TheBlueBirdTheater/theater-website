@@ -1,6 +1,7 @@
 ---
 import { LUDUS_SUBDOMAIN } from '@data/venue';
 import { serializeJsonForScript } from '@utils/json';
+import { getEntry } from 'astro:content';
 
 interface Props {
   /** Ludus event/show ID to scope the widget to a single production — omit to list everything. */
@@ -14,6 +15,7 @@ interface Props {
 }
 
 const { showId = '', sections = 'all', categoryId = '', hideNav = false, width = '100%' } = Astro.props as Props;
+const { data: labels } = (await getEntry('labels', 'labels'))!;
 
 /**
  * Ludus's widget.js reads these as bare globals rather than exporting an init
@@ -43,3 +45,18 @@ const configScript = `
   });
 </script>
 <script type="text/javascript" src={`https://${LUDUS_SUBDOMAIN}.ludus.com/widget.js`} is:inline />
+<script is:inline define:vars={{ frameTitle: labels.ludusWidgetTitle }}>
+  // widget.js creates <iframe id="ludusWidget"> without a title, so screen readers announce an
+  // unnamed frame (axe frame-title, WCAG 4.1.2). Name it once it appears.
+  (() => {
+    const name = () => {
+      const frame = document.getElementById('ludusWidget');
+      if (frame && !frame.title) frame.title = frameTitle;
+      return Boolean(frame);
+    };
+    if (name()) return;
+    const observer = new MutationObserver(() => name() && observer.disconnect());
+    observer.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => observer.disconnect(), 20000);
+  })();
+</script>
