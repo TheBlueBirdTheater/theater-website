@@ -29,10 +29,13 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     <SectionHeading title="Rent the Blue Bird Theatre" level="h1" />
     <p class="font-body text-base-content mt-4 text-lead">{rentals.intro}</p>
 
+    {/* Flex, not a 3-column grid: the values are editable text, and a word like "Downtown"
+       is wider than a third of a phone screen. Items share the row but never shrink below
+       their content, so a long value wraps to a new line instead of overflowing. */}
     {rentals.topFacts && rentals.topFacts.length > 0 && (
-      <div class="mt-8 grid grid-cols-3 gap-4 text-center">
+      <div class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-5 text-center">
         {rentals.topFacts.map((fact) => (
-          <div>
+          <div class="flex-1">
             <p class="font-heading text-primary text-stat font-semibold leading-none">{fact.value}</p>
             <p class="font-body text-base-content/70 mt-1.5 text-eyebrow tracking-[0.09em] uppercase">{fact.label}</p>
           </div>
@@ -43,7 +46,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     {rentals.amenities && rentals.amenities.length > 0 && (
       <div class="mt-8">
         <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Amenities</h2>
-        <ul class="font-body text-base-content mt-3 list-inside list-disc space-y-1">
+        <ul class="font-body text-base-content mt-3 list-outside list-disc space-y-1 pl-5">
           {rentals.amenities.map((amenity) => <li>{amenity}</li>)}
         </ul>
       </div>
