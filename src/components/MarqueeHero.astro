@@ -9,8 +9,8 @@
  *   separate transparent image). The scene box always has the background's exact aspect ratio,
  *   and the marquee is positioned in percentages of that box, so it stays on the entrance
  *   canopy at every screen size.
- * - Phones use a portrait background, tablets and desktops a landscape one (art direction via
- *   <picture>, so each visitor downloads only one background).
+ * - Phones held upright use a portrait background, wider screens a landscape one (art
+ *   direction via <picture>, so each visitor downloads only one background).
  * - The text sits in the same grid cell as the scene. On narrow screens it reserves the lower
  *   part of the scene with padding-bottom (a percentage of the width, so it scales with the
  *   scene); on wide screens it sits over the empty night sky on the left. If the text grows
@@ -41,7 +41,7 @@ const { heroPrimaryCta: primary, heroSecondaryCta: secondary } = homepage;
 
 // Backgrounds are never generated wider than their source (1672 px), so they are never upscaled
 // at build time; the scene is also capped at 1680 CSS px wide (see --scene-max below).
-const LANDSCAPE_MEDIA = '(min-width: 768px)';
+const LANDSCAPE_MEDIA = '(min-width: 560px)';
 const [desktopAvif, desktopWebp, mobileAvif, mobileWebp] = await Promise.all([
   getImage({ src: bgDesktop, widths: [960, 1280, 1672], format: 'avif' }),
   getImage({ src: bgDesktop, widths: [960, 1280, 1672], format: 'webp' }),
@@ -90,7 +90,7 @@ const fallback = await getImage({ src: bgMobile, width: 720, format: 'webp' });
         formats={['avif', 'webp']}
         fallbackFormat="webp"
         widths={[400, 700, 1000, 1448]}
-        sizes="(min-width: 1024px) min(40vw, 672px), (min-width: 768px) 40vw, 50vw"
+        sizes="(min-width: 1024px) min(40vw, 672px), (min-width: 560px) 40vw, 50vw"
         loading="eager"
         class="marquee-hero__marquee"
       />
@@ -132,7 +132,7 @@ const fallback = await getImage({ src: bgMobile, width: 720, format: 'webp' });
     --mq-sign-bottom-at: 68.5; /* where the sign's bottom edge lands, % of scene height (canopy top is 67.4) */
     /* Space kept free for the building below the text, % of the hero's width:
        the text ends above the tree and sign; the scrim below covers the overlap with the sky. */
-    --copy-reserve: 100%;
+    --copy-reserve: 92%;
 
     /* The marquee artwork itself: its box is 1448 × 1086 (height = 0.75 × width), and the sign's
        visible bottom edge sits at 81.5% of the box height (measured from its transparency). */
@@ -143,8 +143,9 @@ const fallback = await getImage({ src: bgMobile, width: 720, format: 'webp' });
     overflow: hidden;
   }
 
-  @media (min-width: 768px) {
-    /* Landscape art from tablet width up. Below 1024px the text sits above the scene. */
+  @media (min-width: 560px) {
+    /* Landscape art from 560px (wider than any phone held upright; also 200% zoom on a laptop).
+       Below 1024px the text sits above the scene. */
     .marquee-hero {
       --scene-ratio: 1672 / 941;
       --scene-aspect: 1.7768;
@@ -190,7 +191,7 @@ const fallback = await getImage({ src: bgMobile, width: 720, format: 'webp' });
     }
   }
 
-  @media (max-width: 767.98px) {
+  @media (max-width: 559.98px) {
     /* Phones: the text can reach down to the lit tree, so a scrim keeps it readable there. It
        is clear again before the top of the marquee sign (about 55% down the scene). */
     .marquee-hero__scene::after {
@@ -224,7 +225,7 @@ const fallback = await getImage({ src: bgMobile, width: 720, format: 'webp' });
     position: relative;
     z-index: 1;
     align-self: start;
-    padding: 2.5rem 1.25rem var(--copy-reserve);
+    padding: 2rem 1.25rem var(--copy-reserve);
   }
 
   .marquee-hero__eyebrow {
