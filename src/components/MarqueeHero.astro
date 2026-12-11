@@ -343,17 +343,18 @@ const fallback = await getImage({ src: bgMobile, width: 720, format: 'webp' });
        than its middle (the scene is taller than the screen), so the buttons fit above the fold. */
     .marquee-hero__copy {
       align-self: start;
-      width: 54%;
-      padding: 1rem 0 1.5rem 8%;
+      width: 48%; /* the sign starts at about 48% of the scene width */
+      padding: 1rem 1rem 1.5rem 8%;
     }
 
     .marquee-hero__title {
-      font-size: clamp(1.75rem, 1rem + 2.5vw, 2.5rem);
+      font-size: clamp(1.625rem, 0.75rem + 2.5vw, 2.5rem);
     }
 
     .marquee-hero__intro {
       margin-top: 0.75rem;
-      font-size: 1rem;
+      font-size: 0.9375rem;
+      line-height: 1.5;
     }
 
     .marquee-hero__ctas {
