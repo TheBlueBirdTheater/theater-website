@@ -345,7 +345,21 @@ collections:
         fields:
           - { label: "Opening Section: Small Heading", name: heroEyebrow, widget: string, hint: "The short line above the big heading, e.g. OPTP · Est. 1981" }
           - { label: "Opening Section: Big Heading", name: heroTitle, widget: string }
-          - { label: "Opening Section: Text", name: heroDescription, widget: text }
+          - { label: "Opening Section: Text", name: heroDescription, widget: text, hint: "One or two sentences. Long text pushes the buttons down on phones." }
+          - label: "Opening Section: Main Button"
+            name: heroPrimaryCta
+            widget: object
+            hint: "The gold button. Usually Get Tickets."
+            fields:
+              - { label: "Button Text", name: label, widget: string, hint: "Keep it to two or three words." }
+              - { label: "Link", name: href, widget: string, pattern: ["^(https://|mailto:|/)", "Start with / for a page on this site (e.g. /tickets/), or https://"], hint: "A page on this site, e.g. /tickets/" }
+          - label: "Opening Section: Second Button"
+            name: heroSecondaryCta
+            widget: object
+            hint: "The outlined button next to it. Usually See What's On."
+            fields:
+              - { label: "Button Text", name: label, widget: string, hint: "Keep it to two or three words." }
+              - { label: "Link", name: href, widget: string, pattern: ["^(https://|mailto:|/)", "Start with / for a page on this site (e.g. /shows/), or https://"], hint: "A page on this site, e.g. /shows/" }
           - { label: "History Section: Small Heading", name: historyBannerEyebrow, widget: string }
           - { label: "History Section: Heading", name: historyBannerTitle, widget: string, hint: "Avoid claims you can't back up, such as 'the largest'. The paragraph under it comes from Pages → About Page: History." }
           - { label: "“Know Before You Go” Heading", name: venueInfoStripTitle, widget: string }
@@ -812,8 +826,6 @@ collections:
           - { label: Ticket Fee Note, name: ticketFeeNote, widget: string, hint: "Shown in brackets after every ticket price, e.g. plus Ludus service fees." }
           - { label: "“Tickets on Sale” Button Text", name: ticketsOnSaleLabel, widget: string, pattern: ["[{]date[}]", "Include {date} where the date should appear"], hint: "Shown instead of Get Tickets before the on-sale date. Keep {date} — it's replaced with the date." }
           - { label: "Screen Readers: New Tab Warning", name: newTabLabel, widget: string, hint: "Read aloud after links that open in a new tab, e.g. (opens in new tab). Not visible on screen." }
-          - { label: "Homepage Animation: Pause Button", name: motionPauseLabel, widget: string }
-          - { label: "Homepage Animation: Play Button", name: motionPlayLabel, widget: string }
           - { label: "Privacy & Terms Pages: “Effective” Label", name: legalEffectiveLabel, widget: string }
           - { label: "Privacy & Terms Pages: “Version” Label", name: legalVersionLabel, widget: string }
 

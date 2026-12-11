@@ -3,6 +3,12 @@
 heroEyebrow: "OPTP · Est. 1981"
 heroTitle: "Orangeburg's Home for Live Theater"
 heroDescription: "The Orangeburg Part-Time Players have brought community-powered plays and musicals to Orangeburg since 1981, and today call the historic Blue Bird Theatre home."
+heroPrimaryCta:
+  label: "Get Tickets"
+  href: "/tickets/"
+heroSecondaryCta:
+  label: "See What's On"
+  href: "/shows/"
 historyBannerEyebrow: "OPTP Since 1981"
 historyBannerTitle: "Community theater at the heart of Orangeburg"
 venueInfoStripTitle: "Everything you need to know before curtain"

@@ -761,6 +761,9 @@ const homepage = defineCollection({
     heroEyebrow: z.string(),
     heroTitle: z.string(),
     heroDescription: z.string(),
+    /** Hero buttons. The primary one is gold; keep labels short so both fit side by side. */
+    heroPrimaryCta: z.object({ label: z.string(), href: linkString }),
+    heroSecondaryCta: z.object({ label: z.string(), href: linkString }),
     historyBannerEyebrow: z.string(),
     historyBannerTitle: z.string(),
     venueInfoStripTitle: z.string(),
@@ -808,8 +811,6 @@ const labels = defineCollection({
     /** Visually-hidden suffix announced on links that open in a new tab, e.g. "(opens in new tab)". */
     newTabLabel: z.string(),
     /** Labels for the homepage hero animation pause/play toggle (WCAG 2.2.2). */
-    motionPauseLabel: z.string(),
-    motionPlayLabel: z.string(),
     /** Legal pages: prefix before the effective date, e.g. "Effective". */
     legalEffectiveLabel: z.string(),
     /** Legal pages: prefix before the document version, e.g. "Version". */

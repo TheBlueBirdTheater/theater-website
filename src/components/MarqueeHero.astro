@@ -1,0 +1,278 @@
+---
+/**
+ * Homepage hero: an illustrated night-time storefront of the Blue Bird Theatre with a lit
+ * marquee, framed by stage curtains. The headline, text and buttons are live HTML edited in the
+ * CMS (Pages → Homepage → Opening Section); nothing here needs JavaScript.
+ *
+ * How the picture is built
+ * - Two layers share one "scene" box: the storefront background and the marquee sign (a
+ *   separate transparent image). The scene box always has the background's exact aspect ratio,
+ *   and the marquee is positioned in percentages of that box, so it stays on the entrance
+ *   canopy at every screen size.
+ * - Phones use a portrait background, tablets and desktops a landscape one (art direction via
+ *   <picture>, so each visitor downloads only one background).
+ * - The text sits in the same grid cell as the scene. On narrow screens it reserves the lower
+ *   part of the scene with padding-bottom (a percentage of the width, so it scales with the
+ *   scene); on wide screens it sits over the empty night sky on the left. If the text grows
+ *   (zoom, larger text settings), the hero grows and the night-sky color fills above the scene.
+ *
+ * Replacing the artwork (for example with real photography)
+ * - Replace the files in src/assets/images/hero/, keeping the night sky clear of detail where
+ *   the text sits. Then re-measure and update the --scene-* and --mq-* values in the <style>
+ *   block below: the canopy's top edge (as % of image height) and its horizontal center and
+ *   width (as % of image width). Marquee art with a different transparent margin also needs
+ *   --mq-sign-bottom (where the sign's visible bottom edge sits in its own image, as a fraction).
+ *
+ * Accessibility: both images are decorative (alt=""). The marquee's lettering ("Live Theater
+ * Since 1981", "Get Your Tickets Today") repeats the eyebrow and the ticket button, so screen
+ * readers would only hear it twice.
+ */
+import { getImage, Picture } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Button from '@components/Button.astro';
+import Icon from '@components/Icon.astro';
+import { faMasksTheater, faTicket } from '@fortawesome/free-solid-svg-icons';
+import bgDesktop from '@assets/images/hero/hero-bg-desktop.png';
+import bgMobile from '@assets/images/hero/hero-bg-mobile.png';
+import marquee from '@assets/images/hero/hero-marquee.png';
+
+const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
+const { heroPrimaryCta: primary, heroSecondaryCta: secondary } = homepage;
+
+// Backgrounds are never generated wider than their source (1672 px), so they are never upscaled
+// at build time; the scene is also capped at 1680 CSS px wide (see --scene-max below).
+const LANDSCAPE_MEDIA = '(min-width: 768px)';
+const [desktopAvif, desktopWebp, mobileAvif, mobileWebp] = await Promise.all([
+  getImage({ src: bgDesktop, widths: [960, 1280, 1672], format: 'avif' }),
+  getImage({ src: bgDesktop, widths: [960, 1280, 1672], format: 'webp' }),
+  getImage({ src: bgMobile, widths: [480, 720, 941], format: 'avif' }),
+  getImage({ src: bgMobile, widths: [480, 720, 941], format: 'webp' }),
+]);
+const fallback = await getImage({ src: bgMobile, width: 720, format: 'webp' });
+---
+
+<section class="marquee-hero bg-hero-night" aria-labelledby="hero-title">
+  <div class="marquee-hero__stage">
+    <div class="marquee-hero__scene" aria-hidden="true">
+      <picture>
+        <source
+          media={LANDSCAPE_MEDIA}
+          type="image/avif"
+          srcset={desktopAvif.srcSet.attribute}
+          sizes="min(100vw, 1680px)"
+          width={bgDesktop.width}
+          height={bgDesktop.height}
+        />
+        <source
+          media={LANDSCAPE_MEDIA}
+          type="image/webp"
+          srcset={desktopWebp.srcSet.attribute}
+          sizes="min(100vw, 1680px)"
+          width={bgDesktop.width}
+          height={bgDesktop.height}
+        />
+        <source type="image/avif" srcset={mobileAvif.srcSet.attribute} sizes="100vw" />
+        <source type="image/webp" srcset={mobileWebp.srcSet.attribute} sizes="100vw" />
+        <img
+          class="marquee-hero__bg"
+          src={fallback.src}
+          width={bgMobile.width}
+          height={bgMobile.height}
+          alt=""
+          loading="eager"
+          decoding="async"
+          fetchpriority="high"
+        />
+      </picture>
+      <Picture
+        src={marquee}
+        alt=""
+        formats={['avif', 'webp']}
+        fallbackFormat="webp"
+        widths={[400, 700, 1000, 1448]}
+        sizes="(min-width: 1024px) min(40vw, 672px), (min-width: 768px) 40vw, 50vw"
+        loading="eager"
+        class="marquee-hero__marquee"
+      />
+    </div>
+
+    <div class="marquee-hero__copy">
+      <p class="marquee-hero__eyebrow font-body text-eyebrow font-semibold tracking-[0.12em] uppercase">
+        {homepage.heroEyebrow}
+      </p>
+      <h1 id="hero-title" class="marquee-hero__title font-heading text-base-100 mt-3 font-semibold">
+        {homepage.heroTitle}
+      </h1>
+      <p class="font-body text-base-100/90 mt-4 max-w-[34rem] text-lg leading-relaxed">
+        {homepage.heroDescription}
+      </p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <Button href={primary.href} variant="marquee" size="lg">
+          <Icon icon={faTicket} class="h-5 w-5" />
+          {primary.label}
+        </Button>
+        <Button href={secondary.href} variant="outline-inverse" size="lg">
+          <Icon icon={faMasksTheater} class="h-5 w-5" />
+          {secondary.label}
+        </Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Scene geometry, measured on the supplied artwork (see the comment at the top of the file).
+     All values are percentages of the scene box, except the unitless helpers. */
+  .marquee-hero {
+    /* Portrait (phones) */
+    --scene-ratio: 941 / 1672;
+    --scene-aspect: 0.5628; /* width ÷ height, as a number for calc() */
+    --mq-center: 64; /* canopy center, % of scene width */
+    --mq-width: 50; /* marquee box width, % of scene width */
+    --mq-sign-bottom-at: 68.5; /* where the sign's bottom edge lands, % of scene height (canopy top is 67.4) */
+    /* Space kept free for the building below the text, % of the hero's width:
+       the text ends above the tree and sign; the scrim below covers the overlap with the sky. */
+    --copy-reserve: 100%;
+
+    /* The marquee artwork itself: its box is 1448 × 1086 (height = 0.75 × width), and the sign's
+       visible bottom edge sits at 81.5% of the box height (measured from its transparency). */
+    --mq-box-ratio: 0.75;
+    --mq-sign-bottom: 0.815;
+    --scene-max: 1680px;
+
+    overflow: hidden;
+  }
+
+  @media (min-width: 768px) {
+    /* Landscape art from tablet width up. Below 1024px the text sits above the scene. */
+    .marquee-hero {
+      --scene-ratio: 1672 / 941;
+      --scene-aspect: 1.7768;
+      --mq-center: 67.5;
+      --mq-width: 40;
+      --mq-sign-bottom-at: 53.5; /* canopy top is 52.1 */
+      --copy-reserve: 54%;
+    }
+  }
+
+  .marquee-hero__stage {
+    position: relative;
+    display: grid;
+    max-width: var(--scene-max);
+    margin-inline: auto;
+  }
+
+  .marquee-hero__scene,
+  .marquee-hero__copy {
+    grid-area: 1 / 1;
+  }
+
+  .marquee-hero__scene {
+    position: relative;
+    align-self: end;
+    aspect-ratio: var(--scene-ratio);
+    width: 100%;
+  }
+
+  .marquee-hero__bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-width: 1023.98px) {
+    /* Stacked: the text sits above the scene and may overlap the top of its sky, so the scene's
+       top edge fades into the night-sky color. */
+    .marquee-hero__scene {
+      mask-image: linear-gradient(to bottom, transparent 0, #000 12%);
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    /* Phones: the text can reach down to the lit tree, so a scrim keeps it readable there. It
+       is clear again before the top of the marquee sign (about 55% down the scene). */
+    .marquee-hero__scene::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgb(2 26 57 / 0.85) 0,
+        rgb(2 26 57 / 0.7) 35%,
+        transparent 55%
+      );
+    }
+  }
+
+  /* The marquee box is placed so that the sign's visible bottom edge lands on the canopy:
+     top = (sign bottom position) − (sign bottom within its box) × (box height as % of scene height). */
+  .marquee-hero__scene :global(.marquee-hero__marquee) {
+    position: absolute;
+    z-index: 1; /* above the scrims, which are ::after the scene's children */
+    left: calc((var(--mq-center) - var(--mq-width) / 2) * 1%);
+    top: calc(
+      (var(--mq-sign-bottom-at) - var(--mq-sign-bottom) * var(--mq-width) * var(--mq-box-ratio) * var(--scene-aspect)) * 1%
+    );
+    width: calc(var(--mq-width) * 1%);
+    height: auto;
+    filter: drop-shadow(0 0.6vw 1.2vw rgba(0, 0, 0, 0.45));
+  }
+
+  .marquee-hero__copy {
+    position: relative;
+    z-index: 1;
+    align-self: start;
+    padding: 2.5rem 1.25rem var(--copy-reserve);
+  }
+
+  .marquee-hero__eyebrow {
+    color: var(--color-marquee-gold);
+  }
+
+  .marquee-hero__title {
+    font-size: clamp(2.25rem, 1.6rem + 3vw, 3.75rem);
+    line-height: 1.06;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 768px) {
+    .marquee-hero__copy {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    /* Side by side: the text sits over the empty night sky on the left (the curtain covers the
+       first ~8% of the scene), vertically centred. A soft night-colored band behind it keeps
+       contrast safe if the artwork is ever replaced with something busier. */
+    .marquee-hero {
+      --copy-reserve: 0;
+    }
+
+    .marquee-hero__scene::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        90deg,
+        transparent 6%,
+        rgb(2 26 57 / 0.75) 11%,
+        rgb(2 26 57 / 0.55) 36%,
+        transparent 50%
+      );
+    }
+
+    .marquee-hero__copy {
+      align-self: center;
+      width: 46%;
+      padding: 3rem 0 3rem 10%;
+    }
+
+    .marquee-hero__title {
+      font-size: clamp(2.5rem, 0.6rem + 3.4vw, 4rem);
+    }
+  }
+</style>

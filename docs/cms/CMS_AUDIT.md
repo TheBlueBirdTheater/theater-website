@@ -73,7 +73,7 @@ Editors then go to *the thing they're changing*: a show, a page or a setting. Pa
 | footerTagline, footerEstLabel, footerCopyrightNote | Footer, every page | **Footer** |
 | newsletterEyebrow/Title/Description/CtaLabel/PageTitle | Homepage section and /newsletter/ | **Newsletter** |
 | ticketFeeNote, ticketsOnSaleLabel | Show and event pages, ticket cards | **Labels & Accessibility Text** |
-| newTabLabel, motionPauseLabel, motionPlayLabel | Screen readers and the hero pause button | **Labels & Accessibility Text** |
+| newTabLabel | Screen readers (the hero pause labels were removed with the static marquee hero, 2026-12) | **Labels & Accessibility Text** |
 | legalEffectiveLabel, legalVersionLabel | Privacy and Terms pages | **Labels & Accessibility Text** |
 
 There are two ways to do this:
