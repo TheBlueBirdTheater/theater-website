@@ -120,7 +120,7 @@ npm warn install-scripts esbuild@0.28.1 (postinstall: node install.js) … not c
 **Deviations from the plan:**
 - **daisyui held at 5.6.18.** `npm update` moved it to 5.8.3, which rewrote component CSS (buttons, badges, cards). It isn't part of any advisory, so it was pinned back with `npm install daisyui@5.6.18`; `package.json` is unchanged. With it held, the remaining CSS differences come from the minifier (vendor prefixes, an equivalent radius literal) and render the same. Upgrading daisyui is a separate design-reviewed change.
 - **astro first stopped at 7.3.8.** astro 7.4.x declares `engines.node >=22.23.4`, and the local Node was 22.15, so npm chose the newest compatible version. The remaining astro advisories (GHSA-mh32-jxcr-mh9f, dynamic tag names; GHSA-r3h5-4585-7x3w, `@astrojs/node` only) need 7.4.7+. Neither was reachable here. It was finished in a follow-up commit; see section 6a.
-- **CI Node.** `undici` 8.14 and `sitemap` 10 declare Node ≥22.19 and ≥22.22.1. CI moved from a pinned 22.12.0 to `22` (latest), matching Netlify's `NODE_VERSION = "22"` (`18133e3`).
+- **CI Node.** `undici` 8.14 and `sitemap` 10 declare Node ≥22.19 and ≥22.22.1. CI moved from a pinned 22.12.0 to `22` (latest) (`18133e3`). The commit assumed Netlify already used "22"; it did not (see the correction in 6a).
 - `fast-uri` was also fixed (3.1.9 exists within `^3`). The earlier "no in-range fix" note in section 2 was wrong.
 
 ## 6a. astro 7.3.8 → 7.4.14 (executed 2026-12-07, agent, WSL, Node 22.23.5 / npm 10.9.9)
@@ -142,7 +142,7 @@ Lockfile changes that come with astro 7.4:
 - new `satteri` markdown packages
 - `rolldown` deduplicated at 1.3.4, the version vite already used
 
-**Local Node requirement.** astro 7.4 needs Node ≥22.23.4. Use `nvm use 22` (22.23.5 is now installed in WSL) or the default `lts/*` (v24). Node 22.15 is too old. CI and Netlify use the latest 22 and are unaffected.
+**Local Node requirement.** astro 7.4 needs Node ≥22.23.4. Use `nvm use 22` (22.23.5 is now installed in WSL) or the default `lts/*` (v24). Node 22.15 is too old. CI uses the latest 22. **Correction (2026-12-11, audit OPS-01):** Netlify did not; `netlify.toml` still pinned 22.12.0, so Netlify production builds from `d3e87ba` onward most likely failed and the live site stayed on `7bde410`. Fixed on `feat/marquee-hero` by setting `NODE_VERSION = "22"`.
 
 **Still accepted:**
 - `@hapi/joi`: dev-only, deprecated, no patched release.

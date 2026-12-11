@@ -15,8 +15,10 @@ Netlify watches the repo. On a push, it runs the build defined in `netlify.toml`
 ```
 
 `npm run build` runs `astro build`, which generates the whole site as static files into `dist/`;
-Netlify publishes that folder. The Node version is pinned in `netlify.toml`
-(`NODE_VERSION = "22.12.0"`) so the build environment matches what's expected locally.
+Netlify publishes that folder. The Node version is set in `netlify.toml` (`NODE_VERSION = "22"`, the
+latest 22.x, same as CI). astro 7.4 needs Node 22.23.4 or newer, so never pin an older exact
+version there: Netlify builds would fail while CI stays green, and the live site would silently
+stop updating (this happened from 2026-12-07 until the fix on `feat/marquee-hero`; audit OPS-01).
 
 Netlify's normal preview-deploy behavior applies here too: pushes to branches other than the
 production branch get their own preview URL, separate from the live site, so a change can be

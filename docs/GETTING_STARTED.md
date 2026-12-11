@@ -5,7 +5,7 @@ Decap CMS, Netlify) — no prior familiarity with any of them is assumed.
 
 ## Running the site locally
 
-You'll need [Node.js](https://nodejs.org) 22.12.0 or newer. Then, from the repo root:
+You'll need [Node.js](https://nodejs.org) 22.23.4 or newer (`nvm install 22`). Then, from the repo root:
 
 ```bash
 npm install
