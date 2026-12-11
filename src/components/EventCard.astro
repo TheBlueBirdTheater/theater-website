@@ -42,7 +42,7 @@ const showBadge = !archived && !(status === 'upcoming' && hideUpcomingBadge);
         src={data.image}
         alt={data.imageAlt ?? data.title}
         format="webp"
-        class="h-full w-full object-cover"
+        class="h-full w-full object-cover object-top"
         loading="lazy"
       />
     ) : (
