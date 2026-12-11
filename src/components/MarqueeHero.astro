@@ -41,6 +41,8 @@ const { heroPrimaryCta: primary, heroSecondaryCta: secondary } = homepage;
 
 // Backgrounds are never generated wider than their source (1672 px), so they are never upscaled
 // at build time; the scene is also capped at 1680 CSS px wide (see --scene-max below).
+// Keep this breakpoint in step with the 560px media queries in the <style> block: they switch the
+// marquee's position at the same width the <picture> switches art.
 const LANDSCAPE_MEDIA = '(min-width: 560px)';
 const [desktopAvif, desktopWebp, mobileAvif, mobileWebp] = await Promise.all([
   getImage({ src: bgDesktop, widths: [960, 1280, 1672], format: 'avif' }),
@@ -97,16 +99,16 @@ const fallback = await getImage({ src: bgMobile, width: 720, format: 'webp' });
     </div>
 
     <div class="marquee-hero__copy">
-      <p class="marquee-hero__eyebrow font-body text-eyebrow font-semibold tracking-[0.12em] uppercase">
+      <p class="marquee-hero__eyebrow font-body text-sm font-semibold tracking-[0.12em] uppercase">
         {homepage.heroEyebrow}
       </p>
       <h1 id="hero-title" class="marquee-hero__title font-heading text-base-100 mt-3 font-semibold">
         {homepage.heroTitle}
       </h1>
-      <p class="font-body text-base-100/90 mt-4 max-w-[34rem] text-lg leading-relaxed">
+      <p class="marquee-hero__intro font-body text-base-100/90 mt-4 leading-relaxed">
         {homepage.heroDescription}
       </p>
-      <div class="mt-7 flex flex-wrap gap-3">
+      <div class="marquee-hero__ctas mt-7 flex flex-wrap gap-3">
         <Button href={primary.href} variant="marquee" size="lg">
           <Icon icon={faTicket} class="h-5 w-5" />
           {primary.label}
@@ -122,11 +124,12 @@ const fallback = await getImage({ src: bgMobile, width: 720, format: 'webp' });
 
 <style>
   /* Scene geometry, measured on the supplied artwork (see the comment at the top of the file).
-     All values are percentages of the scene box, except the unitless helpers. */
+     --scene-w / --scene-h are the background's pixel size; the --mq-* values are percentages of
+     the scene box. */
   .marquee-hero {
     /* Portrait (phones) */
-    --scene-ratio: 941 / 1672;
-    --scene-aspect: 0.5628; /* width ÷ height, as a number for calc() */
+    --scene-w: 941;
+    --scene-h: 1672;
     --mq-center: 64; /* canopy center, % of scene width */
     --mq-width: 50; /* marquee box width, % of scene width */
     --mq-sign-bottom-at: 68.5; /* where the sign's bottom edge lands, % of scene height (canopy top is 67.4) */
@@ -145,10 +148,10 @@ const fallback = await getImage({ src: bgMobile, width: 720, format: 'webp' });
 
   @media (min-width: 560px) {
     /* Landscape art from 560px (wider than any phone held upright; also 200% zoom on a laptop).
-       Below 1024px the text sits above the scene. */
+       Must match LANDSCAPE_MEDIA in the frontmatter. Below 1024px the text sits above the scene. */
     .marquee-hero {
-      --scene-ratio: 1672 / 941;
-      --scene-aspect: 1.7768;
+      --scene-w: 1672;
+      --scene-h: 941;
       --mq-center: 67.5;
       --mq-width: 40;
       --mq-sign-bottom-at: 53.5; /* canopy top is 52.1 */
@@ -171,7 +174,7 @@ const fallback = await getImage({ src: bgMobile, width: 720, format: 'webp' });
   .marquee-hero__scene {
     position: relative;
     align-self: end;
-    aspect-ratio: var(--scene-ratio);
+    aspect-ratio: var(--scene-w) / var(--scene-h);
     width: 100%;
   }
 
@@ -214,11 +217,15 @@ const fallback = await getImage({ src: bgMobile, width: 720, format: 'webp' });
     z-index: 1; /* above the scrims, which are ::after the scene's children */
     left: calc((var(--mq-center) - var(--mq-width) / 2) * 1%);
     top: calc(
-      (var(--mq-sign-bottom-at) - var(--mq-sign-bottom) * var(--mq-width) * var(--mq-box-ratio) * var(--scene-aspect)) * 1%
+      (
+          var(--mq-sign-bottom-at) - var(--mq-sign-bottom) * var(--mq-width) * var(--mq-box-ratio) *
+            (var(--scene-w) / var(--scene-h))
+        ) *
+        1%
     );
     width: calc(var(--mq-width) * 1%);
     height: auto;
-    filter: drop-shadow(0 0.6vw 1.2vw rgba(0, 0, 0, 0.45));
+    filter: drop-shadow(0 clamp(4px, 0.6vw, 10px) clamp(8px, 1.2vw, 20px) rgb(0 0 0 / 0.45));
   }
 
   .marquee-hero__copy {
@@ -239,18 +246,42 @@ const fallback = await getImage({ src: bgMobile, width: 720, format: 'webp' });
     text-wrap: balance;
   }
 
+  .marquee-hero__intro {
+    max-width: 32rem;
+    font-size: 1rem;
+  }
+
+  @media (max-width: 559.98px) {
+    /* Phones: one full-width button per row, so both are easy to hit. */
+    .marquee-hero__ctas > :global(.btn) {
+      width: 100%;
+    }
+  }
+
+  @media (min-width: 560px) {
+    .marquee-hero__intro {
+      font-size: 1.125rem;
+    }
+  }
+
   @media (min-width: 768px) {
     .marquee-hero__copy {
       padding-inline: 2.5rem;
     }
   }
 
-  @media (min-width: 1024px) {
-    /* Side by side: the text sits over the empty night sky on the left (the curtain covers the
-       first ~8% of the scene), vertically centred. A soft night-colored band behind it keeps
-       contrast safe if the artwork is ever replaced with something busier. */
+  /* Side by side: wide screens, and short landscape screens such as a phone turned sideways,
+     where stacking would push the buttons below the fold. The text sits over the empty night
+     sky on the left (the curtain covers the first ~8% of the scene), vertically centred. A soft
+     night-colored band behind it keeps contrast safe if the artwork is ever replaced with
+     something busier. */
+  @media (min-width: 1024px), (min-width: 700px) and (max-height: 540px) {
     .marquee-hero {
       --copy-reserve: 0;
+    }
+
+    .marquee-hero__scene {
+      mask-image: none;
     }
 
     .marquee-hero__scene::after {
@@ -271,9 +302,62 @@ const fallback = await getImage({ src: bgMobile, width: 720, format: 'webp' });
       width: 46%;
       padding: 3rem 0 3rem 10%;
     }
+  }
 
+  @media (min-width: 1024px) {
     .marquee-hero__title {
       font-size: clamp(2.5rem, 0.6rem + 3.4vw, 4rem);
+    }
+  }
+
+  @media (min-width: 1024px) and (max-width: 1279.98px) {
+    /* Small laptops: the text column needs a little more room, so the band behind it is
+       wider and slightly darker. */
+    .marquee-hero__scene::after {
+      background: linear-gradient(
+        90deg,
+        transparent 5%,
+        rgb(2 26 57 / 0.8) 10%,
+        rgb(2 26 57 / 0.65) 40%,
+        transparent 58%
+      );
+    }
+
+    .marquee-hero__copy {
+      width: 50%;
+      padding-left: 9%;
+    }
+
+    .marquee-hero__intro {
+      max-width: 30rem;
+    }
+  }
+
+  @media (min-width: 700px) and (max-height: 540px) {
+    /* Short landscape screens: smaller type so the text and buttons fit beside the sign. */
+    .marquee-hero__copy {
+      width: 54%;
+      padding: 1.5rem 0 1.5rem 8%;
+    }
+
+    .marquee-hero__title {
+      font-size: clamp(1.75rem, 1rem + 2.5vw, 2.5rem);
+    }
+
+    .marquee-hero__intro {
+      margin-top: 0.75rem;
+      font-size: 1rem;
+    }
+
+    .marquee-hero__ctas {
+      margin-top: 1.25rem;
+    }
+  }
+
+  @media (min-width: 1700px) {
+    /* The scene stops growing at 1680px; fade its side edges into the night sky around it. */
+    .marquee-hero__scene {
+      mask-image: linear-gradient(to right, transparent 0, #000 3%, #000 97%, transparent 100%);
     }
   }
 </style>
