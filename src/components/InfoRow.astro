@@ -21,7 +21,7 @@ const iconColor = dark ? 'text-secondary-accessible' : 'text-primary';
   {iconDef ? (
     <Icon icon={iconDef} class={`${iconColor} mt-0.5 h-4.5 w-4.5 shrink-0`} />
   ) : (
-    <span aria-hidden="true" class:list={[iconColor, 'w-[22px] shrink-0 text-center text-callout leading-[1.4]']}>{icon}</span>
+    <span aria-hidden="true" class:list={[iconColor, 'w-5.5 shrink-0 text-center text-callout leading-[1.4]']}>{icon}</span>
   )}
   <div>
     <div class:list={[dark ? 'text-secondary-accessible' : 'text-base-content/70', 'mb-0.5 text-eyebrow tracking-[0.09em] uppercase']}>{label}</div>
