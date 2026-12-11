@@ -29,7 +29,12 @@ const galleryIsEmpty = !existsSync(galleryDir) || !readdirSync(galleryDir).some(
 // productions are listed on /shows/archive/ instead. Send their old URLs there, so links shared
 // during a run (posters, Facebook, search results) land on the archive rather than the 404 page
 // after the season rolls over on January 1.
+/**
+ * @param {'shows' | 'events'} kind
+ * @returns {Record<string, string>}
+ */
 function retiredPages(kind) {
+  /** @type {Record<string, string>} */
   const redirects = {};
   const currentSeason = Number(getCurrentSeason());
   // scripts/archive-seasons.mjs moves old entries to src/archive/<kind>/<season>/, so read recursively;
