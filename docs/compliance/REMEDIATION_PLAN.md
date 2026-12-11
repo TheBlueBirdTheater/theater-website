@@ -116,7 +116,7 @@ Prepared 2026-12-07, based on [AUDIT_REPORT.md](AUDIT_REPORT.md).
 ### Infrastructure
 - **INF-01:** `src/pages/robots.txt.ts` uses `SITE_URL`; delete `public/robots.txt`.
 - **PRV-03:** limit `webmcp({ collections })` so `/admin` and noindex pages are excluded. Check by grepping the built manifest.
-- **TST-01:** `.github/workflows/ci.yml` (Node 22.12.0) runs `npm ci`, `astro check`, `build` and `node scripts/check-dist.mjs`. `check-dist.mjs` checks:
+- **TST-01:** `.github/workflows/ci.yml` (Node 22, latest release; was 22.12.0 when this plan was written) runs `npm ci`, `astro check`, `build` and `node scripts/check-dist.mjs`. `check-dist.mjs` checks:
   - legal links;
   - the tracker host allowlist;
   - no `«` in the output;

@@ -25,7 +25,7 @@ npm run preview   # preview the production build
 npm run cms:local # decap-server, for local CMS auth
 ```
 
-Requires Node >= 22.12.0. New to this project or this stack? See
+Requires Node >= 22.23.4 (Astro 7.4). New to this project or this stack? See
 [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) for a plain-language walkthrough.
 
 ## Project shape
