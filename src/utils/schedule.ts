@@ -42,13 +42,56 @@ export function pickCurrent<T>(items: { item: T; dates: string[] }[], today: Dat
 
 /**
  * Seasons are calendar years, and pages list entries by season, so an entry's season must be
- * the year of its first or its last date (audit CON-01: an August 2027 event filed under 2026
- * showed up as "next" with nothing in between). A run that crosses New Year may use either
- * year; filing it under the later year keeps its page live after January 1. Undated (TBA)
- * entries can't be checked.
+ * the year of its last date (audit CON-01: an August 2027 event filed under 2026 showed up as
+ * "next" with nothing in between). For a run that crosses New Year that is the later year: only
+ * the current and next seasons are built, so filing it under the earlier year would take its
+ * page down on January 1, mid-run (audit CMS-02). Undated (TBA) entries can't be checked.
  */
 export function seasonMatchesDates(season: string, dates: string[]): boolean {
   if (dates.length === 0) return true;
-  const sorted = [...dates].sort();
-  return sorted[0].slice(0, 4) === season || sorted[sorted.length - 1].slice(0, 4) === season;
+  const latest = dates.reduce((max, d) => (d > max ? d : max));
+  return latest.slice(0, 4) === season;
+}
+
+/** Dates that change what a production's pages and listings show. */
+export interface ScheduleEntry {
+  /** Performance (or event) dates, "YYYY-MM-DD". */
+  dates: string[];
+  ticketsOnSaleDate?: string;
+  /** Audition and callback dates, which drop off /auditions/ once past. */
+  auditionDates?: string[];
+}
+
+/**
+ * Every venue date on which a fresh build would differ from yesterday's (audit OPS-02), for the
+ * scheduled rebuild (.github/workflows/scheduled-rebuild.yml): the start of each "Now Playing"
+ * window, the day tickets go on sale, the day after each performance or audition (the next
+ * performance, "past" status and listings move on), and January 1 of the following year (the
+ * season and copyright year roll over). Sorted, unique, and never before `from`.
+ */
+export function rebuildDates(entries: ScheduleEntry[], from: string): string[] {
+  const out = new Set<string>([`${Number(from.slice(0, 4)) + 1}-01-01`]);
+  for (const entry of entries) {
+    if (entry.dates.length > 0) out.add(addDays([...entry.dates].sort()[0], -CURRENT_WINDOW_DAYS));
+    if (entry.ticketsOnSaleDate) out.add(entry.ticketsOnSaleDate);
+    for (const d of [...entry.dates, ...(entry.auditionDates ?? [])]) out.add(addDays(d, 1));
+  }
+  return [...out].filter((d) => d > from).sort();
+}
+
+/**
+ * True when a build made on `builtOn` is stale on `today`: a rebuild date falls after the build
+ * and on or before today. Catching up this way means a skipped or failed day is not lost.
+ */
+export function isRebuildDue(schedule: { builtOn: string; rebuildOn: string[] }, today: string): boolean {
+  return schedule.rebuildOn.some((d) => d > schedule.builtOn && d <= today);
+}
+
+/**
+ * A run that crosses New Year is filed under its last date's year (CMS-02), i.e. next season,
+ * but it is playing in this one. Listings for a season therefore also take next-season entries
+ * whose first date falls in this season's year.
+ */
+export function startsInSeason(firstDateStr: string | undefined, season: string): boolean {
+  return firstDateStr?.slice(0, 4) === season;
 }

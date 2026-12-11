@@ -3,7 +3,7 @@
 //   TZ=UTC node --experimental-strip-types scripts/test-show-dates.mjs
 // (CI also runs it with TZ=Pacific/Auckland to prove the machine zone doesn't matter).
 import assert from 'node:assert/strict';
-import { getStatusFromDates, pickCurrent, seasonMatchesDates } from '../src/utils/schedule.ts';
+import { getStatusFromDates, isRebuildDue, pickCurrent, rebuildDates, seasonMatchesDates, startsInSeason } from '../src/utils/schedule.ts';
 
 let passed = 0;
 function check(name, fn) {
@@ -63,20 +63,42 @@ check('pickCurrent: ignores undated (TBA) entries', () => {
   assert.equal(pickCurrent([{ item: 'tba', dates: [] }], noonOf('2026-12-20')), null);
 });
 
-check('season: matches the year of the first date', () => {
+check('season: matches the year of the last date', () => {
   assert.equal(seasonMatchesDates('2026', carol), true);
   assert.equal(seasonMatchesDates('2027', ['2027-08-03']), true);
 });
 check('season: an August 2027 date filed under 2026 is rejected (CON-01)', () => {
   assert.equal(seasonMatchesDates('2026', ['2027-08-03']), false);
 });
-check('season: a run crossing New Year may use either year, even if the list is out of order', () => {
-  assert.equal(seasonMatchesDates('2026', ['2027-01-02', '2026-12-31']), true);
+check('season: a run crossing New Year belongs to the later year, even if the list is out of order', () => {
   assert.equal(seasonMatchesDates('2027', ['2027-01-02', '2026-12-31']), true);
-  assert.equal(seasonMatchesDates('2025', ['2027-01-02', '2026-12-31']), false);
+  assert.equal(seasonMatchesDates('2026', ['2027-01-02', '2026-12-31']), false);
 });
 check('season: undated (TBA) entries pass', () => {
   assert.equal(seasonMatchesDates('2027', []), true);
+});
+
+const carolEntry = { dates: carol, ticketsOnSaleDate: '2026-11-01', auditionDates: ['2026-10-05'] };
+check('rebuild: window start, on-sale day, the day after each performance, and January 1', () => {
+  assert.deepEqual(rebuildDates([carolEntry], '2026-10-20'), [
+    '2026-11-01', '2026-11-26', '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2027-01-01',
+  ]);
+});
+check('rebuild: dates on or before the build day are left out', () => {
+  assert.deepEqual(rebuildDates([carolEntry], '2026-12-12'), ['2026-12-13', '2026-12-14', '2027-01-01']);
+});
+check('rebuild: due once a rebuild date has passed since the last build, even after a missed day', () => {
+  const schedule = { builtOn: '2026-12-10', rebuildOn: ['2026-12-11', '2026-12-14'] };
+  assert.equal(isRebuildDue(schedule, '2026-12-10'), false);
+  assert.equal(isRebuildDue(schedule, '2026-12-11'), true);
+  assert.equal(isRebuildDue(schedule, '2026-12-13'), true);
+  assert.equal(isRebuildDue({ builtOn: '2026-12-11', rebuildOn: ['2026-12-14'] }, '2026-12-13'), false);
+});
+
+check('listing: a run crossing New Year (season 2027) is listed in 2026, where it opens', () => {
+  assert.equal(startsInSeason('2026-12-26', '2026'), true);
+  assert.equal(startsInSeason('2027-01-08', '2026'), false);
+  assert.equal(startsInSeason(undefined, '2026'), false);
 });
 
 console.log(`\n${passed} checks passed`);

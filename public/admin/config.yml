@@ -75,7 +75,7 @@ collections:
         name: season
         widget: string
         pattern: ["^\\d{4}$", "Enter a 4-digit year, e.g. 2026"]
-        hint: "Usually the year of the first performance (seasons are calendar years). The site will not publish if this is not the year of the first or last performance. For a run that crosses New Year, use the later year so its page stays up in January. A show dated next year appears under “Coming Next Season”."
+        hint: "The year of the last performance (seasons are calendar years). For a run that crosses New Year, that is the later year, so its page stays up in January. The site will not publish if this does not match. A show dated next year appears under “Coming Next Season”."
       - label: Performed By
         name: performingGroup
         widget: string
@@ -120,8 +120,8 @@ collections:
         name: ludusShowId
         widget: string
         required: false
-        pattern: ["^\\d+$", "Numbers only — copy the number from the end of the show's Ludus link"]
-        hint: "Optional. The number at the end of this show's public Ludus link (optp.ludus.com/12345 → 12345). When set, Get Tickets goes straight to this show on Ludus; when empty, it goes to the site's Tickets page."
+        pattern: ["^\\d+$", "Numbers only: copy the number from the end of the show's Ludus link"]
+        hint: "Optional. The number at the end of this show's public Ludus link (optp.ludus.com/12345 → 12345). When set, Get Tickets goes straight to this show on Ludus; when empty, it goes to the ticket box on the site's Tickets page."
       # --- Know before you go ---
       - { label: Run Time, name: runTime, widget: string, required: false, hint: "Optional, e.g. '2 hours, including one 15-minute intermission'." }
       - { label: Doors Open (minutes before showtime), name: doorsOpenMinutesBefore, widget: number, value_type: int, min: 0, max: 180, required: false, hint: "Optional, e.g. 30." }
@@ -225,7 +225,7 @@ collections:
         name: season
         widget: string
         pattern: ["^\\d{4}$", "Enter a 4-digit year, e.g. 2026"]
-        hint: "Usually the year of the event's first date (seasons are calendar years). The site will not publish if this is not the year of the first or last date. For dates that cross New Year, use the later year so the page stays up in January."
+        hint: "The year of the event's last date (seasons are calendar years). For dates that cross New Year, that is the later year, so the page stays up in January. The site will not publish if this does not match."
       - { label: Description, name: description, widget: text, hint: "What the event is. Shown on the event's page." }
       - { label: Presented By, name: host, widget: string, required: false, hint: "Optional. Who is presenting it, e.g. a visiting choir. Leave empty if OPTP is hosting." }
       - label: Performers
@@ -270,8 +270,8 @@ collections:
         name: ludusShowId
         widget: string
         required: false
-        pattern: ["^\\d+$", "Numbers only — copy the number from the end of the event's Ludus link"]
-        hint: "Optional. The number at the end of this event's public Ludus link (optp.ludus.com/12345 → 12345). When empty, Get Tickets goes to the site's Tickets page."
+        pattern: ["^\\d+$", "Numbers only: copy the number from the end of the event's Ludus link"]
+        hint: "Optional. The number at the end of this event's public Ludus link (optp.ludus.com/12345 → 12345). When empty, Get Tickets goes to the ticket box on the site's Tickets page."
       - { label: Run Time, name: runTime, widget: string, required: false }
       - { label: Doors Open (minutes before start), name: doorsOpenMinutesBefore, widget: number, value_type: int, min: 0, max: 180, required: false }
       - { label: Dress Code, name: dressCode, widget: string, required: false }

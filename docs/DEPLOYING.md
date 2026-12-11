@@ -24,6 +24,40 @@ Netlify's normal preview-deploy behavior applies here too: pushes to branches ot
 production branch get their own preview URL, separate from the live site, so a change can be
 reviewed before it reaches visitors.
 
+## Scheduled rebuilds
+
+Because the site is built ahead of time, anything that depends on today's date is fixed at the last
+build: which production is "Now Playing", which performances are past, whether tickets show as on
+sale, the season, and the footer's copyright year. A CMS publish rebuilds the site, but a quiet week
+does not.
+
+`.github/workflows/scheduled-rebuild.yml` fixes this cheaply. Every morning it reads
+`/rebuild-schedule.json` from the live site. That file is written at build time and lists the build
+date and every date on which a new build would change the site: the start of each 14-day "Now
+Playing" window, on-sale days, the day after each performance or audition, and January 1. Only when
+one of those dates has passed since the last build does the workflow call a Netlify build hook. A
+missed day is caught up the next morning.
+
+That is about 6 to 8 builds per production plus one for New Year, instead of 30 a month. Under
+Netlify's credit-based plans each production deploy uses 15 credits (300 a month on the Free plan),
+so a season of 6 productions uses roughly 750 credits a year, about 60 a month. A plain daily
+rebuild would use about 450 a month. A failed build also leaves the date due, so it is retried each
+morning until a build succeeds; watch the Netlify deploy list if builds start failing.
+
+**To turn it on** (after the PR that adds it is merged):
+
+1. Netlify: Site configuration, Build & deploy, Build hooks, Add build hook. Name it "Scheduled
+   rebuild", branch `main`. Copy the URL. Treat it as a secret: anyone with it can start builds.
+2. GitHub: the repository's Settings, Secrets and variables, Actions, New repository secret, named
+   `NETLIFY_BUILD_HOOK`, with that URL as the value.
+3. Optional: at the optp.org cutover, add a repository **variable** `SITE_URL` with the new address.
+4. Test it from the Actions tab: Scheduled rebuild, Run workflow. The log says whether a rebuild was
+   due and whether one was triggered.
+
+Until the secret exists, the workflow only logs what it would have done. GitHub pauses scheduled
+workflows after 60 days without repository activity; re-enable it from the Actions tab if that
+happens.
+
 ## Decap CMS's login (Netlify Functions)
 
 Editing content through `/admin` (see [docs/CONTENT_EDITING.md](CONTENT_EDITING.md)) needs to

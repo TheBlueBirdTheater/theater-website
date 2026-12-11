@@ -3,6 +3,7 @@ import { getCurrentSeason, getNextSeason } from '@utils/seasons';
 import { getNextShowing, toUtcInstant, venueToday, type Showing } from '@utils/showings';
 import { getTicketUrl } from '@data/venue';
 import { getTicketState } from '@utils/shows';
+import { startsInSeason } from '@utils/schedule';
 
 export type WhatsOnItem =
   | { kind: 'show'; entry: CollectionEntry<'shows'> }
@@ -33,6 +34,11 @@ async function getSeasonItems(season: string): Promise<WhatsOnItem[]> {
   ];
 }
 
+async function getDisplaySeasonItems(season: string): Promise<WhatsOnItem[]> {
+  const [own, following] = await Promise.all([getSeasonItems(season), getSeasonItems(String(Number(season) + 1))]);
+  return [...own, ...following.filter((item) => startsInSeason(firstDate(item), season))];
+}
+
 export interface WhatsOnGroups {
   /** Upcoming/current shows and events (including TBA), soonest first, TBA last. */
   upcoming: WhatsOnItem[];
@@ -45,7 +51,7 @@ export interface WhatsOnGroups {
  * current) into upcoming and past groups, each date-sorted.
  */
 export async function getWhatsOnGroups(season: string = getCurrentSeason()): Promise<WhatsOnGroups> {
-  const items = await getSeasonItems(season);
+  const items = await getDisplaySeasonItems(season);
   const todayStr = venueToday();
 
   const upcoming = items
@@ -89,9 +95,10 @@ export interface SiteWideNextShowing {
  * tied to one show's or event's own page.
  */
 export async function getNextShowingSiteWide(season: string = getCurrentSeason()): Promise<SiteWideNextShowing | null> {
+  const following = String(Number(season) + 1); // cross-year runs, see startsInSeason
   const [shows, events] = await Promise.all([
-    getCollection('shows', ({ data }) => !data.draft && data.season === season),
-    getCollection('events', ({ data }) => !data.draft && data.season === season),
+    getCollection('shows', ({ data }) => !data.draft && (data.season === season || (data.season === following && startsInSeason(data.runDates[0]?.date, season)))),
+    getCollection('events', ({ data }) => !data.draft && (data.season === season || (data.season === following && startsInSeason(data.showDates[0]?.date, season)))),
   ]);
 
   let best: SiteWideNextShowing | null = null;
