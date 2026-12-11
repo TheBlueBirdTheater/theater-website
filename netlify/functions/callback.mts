@@ -7,12 +7,14 @@ function scriptJson(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
-// Origins allowed to receive the token: this function's own origin, Netlify's primary site URL
-// (custom domain, if attached), and an optional comma-separated CMS_ALLOWED_ORIGINS override.
+// Origins allowed to receive the token: this function's own origin, the site's SITE_URL (set at
+// the optp.org cutover; see docs/DEPLOYING.md), and an optional comma-separated CMS_ALLOWED_ORIGINS
+// override. Not Netlify's URL: that is the primary custom domain, which can outlive its DNS (audit
+// SEC-02: it named a dead domain, and a lapsed domain on this list could receive editor tokens).
 // Decap opens the popup at config.yml `base_url`, which may differ from the origin /admin was
 // loaded from — hence a list rather than a single same-origin check.
 function allowedOrigins(requestOrigin: string): string[] {
-  const candidates = [requestOrigin, process.env.URL, ...(process.env.CMS_ALLOWED_ORIGINS ?? '').split(',')];
+  const candidates = [requestOrigin, process.env.SITE_URL, ...(process.env.CMS_ALLOWED_ORIGINS ?? '').split(',')];
   const origins = new Set<string>();
   for (const candidate of candidates) {
     if (!candidate?.trim()) continue;

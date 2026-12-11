@@ -51,6 +51,14 @@ check('pickCurrent: after closing, features the next dated production (next seas
 check('pickCurrent: never falls back to a past production (TIX-01)', () => {
   assert.equal(pickCurrent(items.slice(0, 3), noonOf('2026-12-20')), null);
 });
+check('pickCurrent: when two are current, the one already running wins, whatever the list order', () => {
+  // On Dec 8, Carol opens Dec 10 and a show opening Dec 20 is also inside its 14-day window.
+  const overlap = [
+    { item: 'later', dates: ['2026-12-20', '2026-12-21'] },
+    { item: 'carol', dates: carol },
+  ];
+  assert.equal(pickCurrent(overlap, noonOf('2026-12-08')), 'carol');
+});
 check('pickCurrent: ignores undated (TBA) entries', () => {
   assert.equal(pickCurrent([{ item: 'tba', dates: [] }], noonOf('2026-12-20')), null);
 });
@@ -62,8 +70,10 @@ check('season: matches the year of the first date', () => {
 check('season: an August 2027 date filed under 2026 is rejected (CON-01)', () => {
   assert.equal(seasonMatchesDates('2026', ['2027-08-03']), false);
 });
-check('season: uses the earliest date even if the list is out of order', () => {
+check('season: a run crossing New Year may use either year, even if the list is out of order', () => {
   assert.equal(seasonMatchesDates('2026', ['2027-01-02', '2026-12-31']), true);
+  assert.equal(seasonMatchesDates('2027', ['2027-01-02', '2026-12-31']), true);
+  assert.equal(seasonMatchesDates('2025', ['2027-01-02', '2026-12-31']), false);
 });
 check('season: undated (TBA) entries pass', () => {
   assert.equal(seasonMatchesDates('2027', []), true);

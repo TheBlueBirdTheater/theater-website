@@ -221,7 +221,7 @@ const auditionInfoFields = {
     .optional(),
 };
 
-/** Which season (calendar year) an entry belongs to. Editor-set, but must equal the year of its first date (seasonMatchesDates). */
+/** Which season (calendar year) an entry belongs to. Editor-set, but must be the year of its first or last date (seasonMatchesDates). */
 const seasonField = z.string().regex(/^\d{4}$/, 'Format: 4-digit year, e.g. 2026');
 
 /** Shared by the live `shows` collection and the `archivedShows` collection it eventually feeds. */
@@ -284,7 +284,7 @@ const showSchema = ({ image }: SchemaContext) =>
       ctx.addIssue({
         code: 'custom',
         path: ['season'],
-        message: `Season ${show.season} does not match the year of the first performance. Use that year (CMS: "Season").`,
+        message: `Season ${show.season} is not the year of the first or last performance. Use one of those years (CMS: "Season").`,
       });
     }
     if (show.posterImage && !show.posterAlt) {
@@ -579,7 +579,7 @@ const eventSchema = ({ image }: SchemaContext) =>
       ctx.addIssue({
         code: 'custom',
         path: ['season'],
-        message: `Season ${event.season} does not match the year of the first date. Use that year (CMS: "Season").`,
+        message: `Season ${event.season} is not the year of the first or last date. Use one of those years (CMS: "Season").`,
       });
     }
     if (event.image && !event.imageAlt) {

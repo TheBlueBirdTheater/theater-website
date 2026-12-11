@@ -10,14 +10,15 @@
 //   5. robots.txt's Sitemap line points at SITE_URL's host and the sitemap file exists.
 //   6. Every canonical, og:url, og:image, twitter:image and sitemap <loc> uses SITE_URL's host
 //      (audit SEO-01: a stale Netlify primary domain once broke all of them in production).
+//   7. The sitemap lists no page marked noindex (audit SEO-02).
 //
 // These are regression aids, not proof of compliance — see docs/compliance/TEST_RESULTS.md.
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
+// Plain-JS module with a .ts name; Node 22.18+ loads it directly (engines requires 22.23.4+).
+import { SITE_URL } from '../src/data/site-url.ts';
 
 const DIST = path.resolve('dist');
-// Must match src/data/site-url.ts.
-const SITE_URL = process.env.SITE_URL || 'https://bluebirdtheater.netlify.app';
 const SITE_HOST = new URL(SITE_URL).host;
 
 const SCRIPT_HOSTS = new Set(['optp.ludus.com']);
@@ -143,19 +144,36 @@ if (await exists(robotsPath)) {
 // 6: absolute URLs read by search engines and link previews must use SITE_URL's host
 const META_URL =
   /<link[^>]+rel="canonical"[^>]+href="([^"]+)"|<meta[^>]+(?:property|name)="(?:og:url|og:image|twitter:image)"[^>]+content="([^"]+)"/gi;
+const NOINDEX = /<meta[^>]+name="robots"[^>]+content="[^"]*noindex/i;
+const noindexPages = new Set();
 for (const file of htmlFiles) {
   const page = rel(file);
   if (page.startsWith('/admin/')) continue;
   const html = await readFile(file, 'utf8');
+  if (NOINDEX.test(html)) noindexPages.add(page);
   for (const m of html.matchAll(META_URL)) {
     const value = m[1] ?? m[2];
     if (new URL(value, SITE_URL).host !== SITE_HOST) fail('site-url', `${page}: ${value} is not on ${SITE_HOST}`);
   }
 }
+// If the tag markup in SEO.astro is ever reordered, the pattern above silently matches nothing.
+const homeHtml = await readFile(path.join(DIST, 'index.html'), 'utf8');
+if (![...homeHtml.matchAll(META_URL)].some((m) => m[1])) {
+  fail('site-url', '/index.html: no canonical link found; update META_URL in scripts/check-dist.mjs');
+}
+
+// 7: the sitemap lists no page that asks not to be indexed (audit SEO-02). Skipped for preview
+// builds, where BaseLayout marks every page noindex.
+const previewBuild = noindexPages.has('/index.html');
 for (const file of files.filter((f) => /sitemap[^/\\]*\.xml$/.test(f))) {
   const xml = await readFile(file, 'utf8');
   for (const [, loc] of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
-    if (new URL(loc).host !== SITE_HOST) fail('site-url', `${rel(file)}: ${loc} is not on ${SITE_HOST}`);
+    const url = new URL(loc);
+    if (url.host !== SITE_HOST) fail('site-url', `${rel(file)}: ${loc} is not on ${SITE_HOST}`);
+    const page = url.pathname.endsWith('/') ? `${url.pathname}index.html` : url.pathname;
+    if (!previewBuild && noindexPages.has(page)) {
+      fail('sitemap', `${rel(file)}: ${loc} is marked noindex; exclude it in astro.config.mjs`);
+    }
   }
 }
 

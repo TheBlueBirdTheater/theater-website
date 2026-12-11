@@ -46,16 +46,17 @@ const configScript = `
 </script>
 <script type="text/javascript" src={`https://${LUDUS_SUBDOMAIN}.ludus.com/widget.js`} is:inline />
 <script is:inline define:vars={{ frameTitle: labels.ludusWidgetTitle }}>
-  // widget.js creates <iframe id="ludusWidget"> without a title, so screen readers announce an
-  // unnamed frame (axe frame-title, WCAG 4.1.2). Name it once it appears.
+  // widget.js creates <iframe id="ludusWidget"> without a title (confirmed by an axe scan of the
+  // live /tickets/ page), so screen readers announce an unnamed frame (axe frame-title, WCAG
+  // 4.1.2). Name it, and any frame it is replaced with, as it appears.
   (() => {
     const name = () => {
-      const frame = document.getElementById('ludusWidget');
-      if (frame && !frame.title) frame.title = frameTitle;
-      return Boolean(frame);
+      document
+        .querySelectorAll('#ludusWidget, iframe[src*="ludus.com"]')
+        .forEach((frame) => frame.title || (frame.title = frameTitle));
     };
-    if (name()) return;
-    const observer = new MutationObserver(() => name() && observer.disconnect());
+    name();
+    const observer = new MutationObserver(name);
     observer.observe(document.body, { childList: true, subtree: true });
     setTimeout(() => observer.disconnect(), 20000);
   })();

@@ -76,7 +76,7 @@ Prepared 2026-12-07, based on [AUDIT_REPORT.md](AUDIT_REPORT.md).
 - **A11Y-04:**
   - the AddToCalendar `<select>` gets a `<label>`;
   - required fields get a visible marker;
-  - the hero marquee gets a pause toggle (CSS `animation-play-state`, plus stopping the three.js render loop).
+  - the hero marquee gets a pause toggle (CSS `animation-play-state`, plus stopping the three.js render loop). (Superseded 2026-12: the new MarqueeHero has no animation, so no toggle is needed.)
 - **A11Y-05:**
   - /shows/ heading levels fixed;
   - detail-page section heads become `<h2>`;

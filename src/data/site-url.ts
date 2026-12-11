@@ -7,7 +7,7 @@
 //   - default: the live Netlify subdomain;
 //   - at the optp.org cutover: set a `SITE_URL` environment variable in Netlify (production
 //     context) to https://optp.org, or change the default below. See docs/DEPLOYING.md.
-// scripts/check-dist.mjs repeats this expression and fails the build if any canonical, og:url,
+// scripts/check-dist.mjs imports this value and fails CI (not the Netlify build) if any canonical, og:url,
 // og:image or sitemap URL in dist/ uses another host.
 //
 // Kept in its own module (no other imports) so both `astro.config.mjs` (evaluated before

@@ -69,11 +69,17 @@ Canonical URLs, Open Graph tags, the sitemap and `robots.txt` all use one consta
 It deliberately does **not** use Netlify's built-in `URL` variable. That variable is whatever custom
 domain is marked primary in Netlify's domain settings, and a stale entry there (`optp.wesdevpro.com`,
 which no longer resolves) once pointed every canonical, share image and sitemap link at a dead host
-(audit SEO-01). `node scripts/check-dist.mjs` now fails the build if any of those URLs uses a host
-other than `SITE_URL`.
+(audit SEO-01). `node scripts/check-dist.mjs` fails **CI** (GitHub Actions, on pull requests and
+pushes to `main`) if any of those URLs uses a host other than `SITE_URL`. Netlify's own build does
+not run it, so CI checks the default host only: after changing `SITE_URL` in Netlify, check the
+live page source as described below.
+
+The CMS sign-in (`netlify/functions/callback.mts`) uses the same `SITE_URL` variable to decide which
+site may receive an editor's GitHub token, and also ignores Netlify's `URL` for the same reason.
 
 **At the optp.org cutover:** set `SITE_URL=https://optp.org` in Netlify (Site configuration →
-Environment variables, production context only), redeploy, then check the page source of the home
+Environment variables, production context only, with both the **Builds** and **Functions** scopes so
+that editors can sign in to `/admin` on optp.org), redeploy, then check the page source of the home
 page for `rel="canonical"`. Deploy previews keep using the default and are `noindex` anyway.
 
 ## WebMCP
