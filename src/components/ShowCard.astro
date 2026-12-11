@@ -84,13 +84,13 @@ const badgeClasses = [
         </p>
       </div>
     </Tag>
-    <div class="px-5.5 pb-5.5">
+    <div class="px-5.5 pb-2.5">
       <button
         type="button"
         aria-expanded="false"
         aria-controls={expandId}
         data-expand-toggle
-        class="text-primary font-body flex items-center gap-1.5 text-sm font-semibold"
+        class="text-primary font-body flex min-h-11 items-center gap-1.5 text-sm font-semibold"
       >
         Quick Look
         <span data-expand-icon class="inline-block transition-transform duration-200">
@@ -98,7 +98,7 @@ const badgeClasses = [
         </span>
       </button>
       <div class="show-expand" id={expandId}>
-        <div class="pt-4">
+        <div class="pt-1 pb-3">
           <p class="font-body text-base-content/80 text-sm">{data.synopsis}</p>
           {!archived && ticketPrice && ticketState !== 'past' && (
             <p class="font-body text-base-content/70 mt-3 text-xs">

@@ -334,10 +334,12 @@ const fallback = await getImage({ src: bgMobile, width: 720, format: 'webp' });
   }
 
   @media (min-width: 700px) and (max-height: 540px) {
-    /* Short landscape screens: smaller type so the text and buttons fit beside the sign. */
+    /* Short landscape screens: smaller type, and the text starts at the top of the scene rather
+       than its middle (the scene is taller than the screen), so the buttons fit above the fold. */
     .marquee-hero__copy {
+      align-self: start;
       width: 54%;
-      padding: 1.5rem 0 1.5rem 8%;
+      padding: 1rem 0 1.5rem 8%;
     }
 
     .marquee-hero__title {

@@ -5,7 +5,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import webmcp from 'astro-webmcp';
 import { SITE_URL } from './src/data/site-url';
-import { readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 
 // astro-webmcp lists every built page in /_webmcp/manifest.json unless given an allowlist of
 // top-level path segments. Derive it from src/pages so new sections are included automatically,
@@ -17,6 +17,11 @@ const webmcpSections = [
       .filter((name) => !['admin', '404', 'index'].includes(name) && !name.startsWith('_') && !name.includes('.'))
   ),
 ];
+
+// /gallery/ is noindex while it has no photos (src/pages/gallery.astro), so it stays out of the
+// sitemap until the first photo entry exists in src/content/gallery (same rule, read from disk).
+const galleryDir = new URL('./src/content/gallery', import.meta.url);
+const galleryIsEmpty = !existsSync(galleryDir) || !readdirSync(galleryDir).some((name) => name.endsWith('.yaml'));
 
 // https://astro.build/config
 export default defineConfig({
@@ -32,6 +37,7 @@ export default defineConfig({
         const pathname = new URL(page).pathname;
         // Pages that set noindex must stay out of the sitemap too (audit SEO-02).
         const noindexPages = ['/auditions/sign-up-soon/', '/auditions/thanks/', '/404/'];
+        if (galleryIsEmpty) noindexPages.push('/gallery/');
         return !pathname.startsWith('/admin') && !pathname.includes('zz-test') && !noindexPages.includes(pathname);
       },
     }),
