@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { getCurrentSeason } from '@utils/seasons';
+import { getCurrentSeason, getNextSeason } from '@utils/seasons';
 import { getNextShowing, toUtcInstant, venueToday, type Showing } from '@utils/showings';
 import { getTicketUrl } from '@data/venue';
 import { getTicketState } from '@utils/shows';
@@ -59,9 +59,13 @@ export async function getWhatsOnGroups(season: string = getCurrentSeason()): Pro
   return { upcoming, past };
 }
 
-/** The next N upcoming (non-past, dated) shows/events, soonest first — for homepage teasers. */
-export async function getUpcomingWhatsOn(count: number, season: string = getCurrentSeason()): Promise<WhatsOnItem[]> {
-  const items = await getSeasonItems(season);
+/**
+ * The next N upcoming (non-past, dated) shows/events from this season and next, soonest first,
+ * for the homepage, /tickets and teasers. Next season is included so that in late December a
+ * January production still appears as "next" (audit CON-01).
+ */
+export async function getUpcomingWhatsOn(count: number): Promise<WhatsOnItem[]> {
+  const items = (await Promise.all([getCurrentSeason(), getNextSeason()].map(getSeasonItems))).flat();
   const todayStr = venueToday();
 
   return items

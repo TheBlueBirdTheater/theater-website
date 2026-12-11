@@ -110,7 +110,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     {restOfUpcoming.length > 0 && (
       <div class="mt-10">
         <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">
-          Also On Sale
+          {currentShow ? 'Also Coming Up' : 'Coming Up'}
         </h2>
         <ul class="border-line divide-line mt-4 divide-y rounded-lg border">
           {restOfUpcoming.map((item) => {

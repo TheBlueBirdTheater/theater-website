@@ -2,6 +2,7 @@ import { defineCollection, type SchemaContext } from 'astro:content';
 import { glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { LUDUS_SUBDOMAIN } from './data/ludus-subdomain';
+import { seasonMatchesDates } from './utils/schedule';
 
 /**
  * A URL that must live on OPTP's Ludus account (`https://<subdomain>.ludus.com/...`). Catches a
@@ -220,7 +221,7 @@ const auditionInfoFields = {
     .optional(),
 };
 
-/** Which season's program an entry belongs to — editor-set, not derived from its dates (see hint in config.yml). */
+/** Which season (calendar year) an entry belongs to. Editor-set, but must equal the year of its first date (seasonMatchesDates). */
 const seasonField = z.string().regex(/^\d{4}$/, 'Format: 4-digit year, e.g. 2026');
 
 /** Shared by the live `shows` collection and the `archivedShows` collection it eventually feeds. */
@@ -279,6 +280,13 @@ const showSchema = ({ image }: SchemaContext) =>
     /** Hides this entry from the site (sitemap, listings, and its own page) without deleting it. */
     draft: z.boolean().optional(),
   }).superRefine((show, ctx) => {
+    if (!seasonMatchesDates(show.season, show.runDates.map((d) => d.date))) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['season'],
+        message: `Season  does not match the year of the first performance. Use that year (CMS: "Season").`,
+      });
+    }
     if (show.posterImage && !show.posterAlt) {
       ctx.addIssue({
         code: 'custom',
@@ -567,6 +575,13 @@ const eventSchema = ({ image }: SchemaContext) =>
     /** Hides this entry from the site (sitemap, listings, and its own page) without deleting it. */
     draft: z.boolean().optional(),
   }).superRefine((event, ctx) => {
+    if (!seasonMatchesDates(event.season, event.showDates.map((d) => d.date))) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['season'],
+        message: `Season  does not match the year of the first date. Use that year (CMS: "Season").`,
+      });
+    }
     if (event.image && !event.imageAlt) {
       ctx.addIssue({
         code: 'custom',
