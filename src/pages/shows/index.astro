@@ -24,6 +24,7 @@ const nextSeasonEvents = (await getCollection('events', ({ data }) => !data.draf
   .sort((a, b) => a.data.title.localeCompare(b.data.title));
 
 const { data: extras } = (await getEntry('extras', 'extras'))!;
+const { data: labels } = (await getEntry('labels', 'labels'))!;
 
 const breadcrumbSchema = buildBreadcrumbSchema([
   { name: 'Home', url: '/' },
@@ -75,7 +76,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
         ))}
       </div>
     ) : (
-      <p class="font-body text-base-content mt-4">Our next season is coming together. Check back soon!</p>
+      <p class="font-body text-base-content mt-4">{labels.noShowsMessage}</p>
     )}
   </div>
 

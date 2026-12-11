@@ -829,6 +829,7 @@ collections:
           - { label: "Screen Readers: Ticketing Frame Name", name: ludusWidgetTitle, widget: string, hint: "Read aloud for the Ludus ticket box on the Tickets page, e.g. Buy tickets through Ludus. Not visible on screen." }
           - { label: "Privacy & Terms Pages: “Effective” Label", name: legalEffectiveLabel, widget: string }
           - { label: "Privacy & Terms Pages: “Version” Label", name: legalVersionLabel, widget: string }
+          - { label: "When Nothing Is Coming Up", name: noShowsMessage, widget: text, hint: "Shown on the homepage, Shows page and Tickets page when no show or event is on the calendar, such as between seasons. One or two short sentences." }
 
       - name: siteSettings
         label: "Ticketing & Forms (Ludus)"

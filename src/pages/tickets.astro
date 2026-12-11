@@ -81,12 +81,10 @@ const breadcrumbSchema = buildBreadcrumbSchema([
   <div class="mx-auto max-w-(--container-narrow) px-4 py-16">
     <SectionHeading title="Tickets & Box Office" level="h1" />
 
-    {/* Same wording as the home page and /shows when nothing is listed. Not "nothing on sale":
+    {/* Same message (Labels in the CMS) as the home page and /shows when nothing is listed. Not "nothing on sale":
        the Ludus portal below can still sell classes or passes. */}
     {!currentShow && restOfUpcoming.length === 0 && (
-      <p class="font-body text-base-content mt-6">
-        There's no production on the calendar right now. Our next season is coming together. Check back soon!
-      </p>
+      <p class="font-body text-base-content mt-6">{labels.noShowsMessage}</p>
     )}
 
     {currentShow && (

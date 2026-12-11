@@ -816,6 +816,8 @@ const labels = defineCollection({
     legalEffectiveLabel: z.string(),
     /** Legal pages: prefix before the document version, e.g. "Version". */
     legalVersionLabel: z.string(),
+    /** Shown on the home page, /shows/ and /tickets/ when no show or event is coming up. */
+    noShowsMessage: z.string(),
   })),
 });
 
