@@ -11,7 +11,7 @@ interface Props {
   title?: string;
   /** Renders an "Upcoming Show"/"Upcoming Event" label above the title — used alongside `title` on the shows listing page. */
   kind?: 'show' | 'event';
-  /** Shows a "Get Tickets" button under the title — used on the shows listing page, where the banner isn't next to the show's own ticket button. */
+  /** Shows a "Get Tickets" button under the title. Pass it only while tickets are on sale. */
   ticketUrl?: string;
   ticketPrice?: string;
 }
@@ -38,7 +38,7 @@ const hourLabel = (n: number) => (n === 1 ? 'Hr' : 'Hrs');
           </p>
         )}
         <p class="font-body text-caption font-semibold">
-          {title ? `${title} — ` : ''}{next.label ? `${next.label}: ` : 'Next showing: '}{formatDate(next.date)}
+          {title ? `${title}: ` : ''}{next.label ? `${next.label}: ` : 'Next showing: '}{formatDate(next.date)}
         </p>
         {next.time && (
           <noscript>

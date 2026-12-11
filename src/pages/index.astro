@@ -50,6 +50,7 @@ const featuredEventSchema = (() => {
       offerUrl: getTicketUrl(entry.data.ludusShowId),
       offerPrice: entry.data.ticketPrice,
       description: entry.data.synopsis,
+      imageUrl: entry.data.posterImage?.src,
     });
   }
   const { entry } = featured;

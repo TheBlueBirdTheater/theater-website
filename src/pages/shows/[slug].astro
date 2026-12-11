@@ -46,7 +46,7 @@ const { data } = show;
 
 const contact = await getVenueContact();
 const performingGroup = data.performingGroup ?? OPTP_NAME;
-// This show's Ludus page when ludusShowId is set, otherwise the site's own Tickets page —
+// This show's Ludus page when ludusShowId is set, otherwise the ticket widget on /tickets/;
 // matches every other surface (homepage, ShowCard, Tickets page) that calls getTicketUrl.
 const ticketUrl = getTicketUrl(data.ludusShowId);
 
@@ -97,17 +97,26 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
   <Schema schema={eventSchemas} />
   <Schema schema={breadcrumbSchema} />
 
-  <CountdownBanner next={nextShowing} isPast={allShowingsPast} />
+  {/* The page's own ticket button sits below the poster and dates (about 1,400 px down on a
+     phone), so the banner offers one at the top while tickets are on sale. */}
+  <CountdownBanner next={nextShowing} isPast={allShowingsPast} ticketUrl={ticketState === 'onSale' ? ticketUrl : undefined} />
 
   <Breadcrumb items={breadcrumbItems} />
 
   <div class="mx-auto grid max-w-(--container-max) gap-14 px-4 py-14 md:grid-cols-[0.85fr_1.15fr] md:items-start">
     {data.posterImage ? (
       <figure class="min-w-0 self-start">
+        {/* The poster is the largest thing in the first screen (Lighthouse LCP element), so it
+           loads eagerly at high priority. sizes follows the grid: full width less padding
+           below md, then 0.85/2 of the container less gaps. */}
         <Image
           src={data.posterImage}
           alt={data.posterAlt ?? data.title}
           format="webp"
+          widths={[320, 480, 640, 960, 1280]}
+          sizes="(min-width: 1200px) 473px, (min-width: 768px) calc((100vw - 88px) * 0.425), calc(100vw - 32px)"
+          loading="eager"
+          fetchpriority="high"
           class="border-line w-full rounded-lg border shadow-card"
         />
         {data.artworkCredit && <figcaption class="font-body text-base-content/70 mt-2 text-xs">{data.artworkCredit}</figcaption>}
@@ -136,7 +145,7 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
               <li>
                 {rd.label && <span class="font-medium">{rd.label}: </span>}
                 {formatDate(rd.date)}
-                {' — '}
+                {', '}
                 {rd.time ? formatTime(rd.time) : 'Time TBA'}
                 {rd.accessibilityTag && ` (${rd.accessibilityTag})`}
               </li>
@@ -149,10 +158,6 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
         <InfoRow label="Venue" value={data.venue} />
         <InfoRow label="Presented By" value={performingGroup} />
         {data.dressCode && <InfoRow label="Dress Code" value={data.dressCode} iconDef={faShirt} />}
-      </div>
-
-      <div class="mt-7">
-        <VenueMap address={venueAddress} lat={contact.mapLat} lng={contact.mapLng} />
       </div>
 
       {data.ticketPrice && ticketState !== 'past' && (
@@ -170,6 +175,11 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
           description={data.synopsis}
         />
         <ShareButton title={data.title} size="lg" />
+      </div>
+
+      {/* After the buttons, so buying tickets comes straight after the dates (the map is tall). */}
+      <div class="mt-7">
+        <VenueMap address={venueAddress} lat={contact.mapLat} lng={contact.mapLng} />
       </div>
 
       <div class="mt-7">

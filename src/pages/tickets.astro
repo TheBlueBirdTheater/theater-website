@@ -8,7 +8,7 @@ import LudusWidget from '@components/LudusWidget.astro';
 import { buildEventSchema, buildBreadcrumbSchema, OPTP_NAME } from '@utils/schema';
 import { getCurrentShow } from '@utils/shows';
 import { getUpcomingWhatsOn } from '@utils/whatsOn';
-import { getVenueContact, getTicketUrl, THEATRE_NAME } from '@data/venue';
+import { getVenueContact, getTicketUrl, SITE_TICKETS_URL, THEATRE_NAME } from '@data/venue';
 import { getTicketState } from '@utils/shows';
 import TicketButton from '@components/TicketButton.astro';
 import { formatDateRange, formatEventDates } from '@utils/dates';
@@ -44,6 +44,7 @@ const upcomingEventSchemas = upcoming.flatMap((item) => {
         offerUrl: getTicketUrl(data.ludusShowId),
         offerPrice: data.ticketPrice,
         description: data.synopsis,
+        imageUrl: data.posterImage?.src,
       }),
     ];
   }
@@ -80,6 +81,14 @@ const breadcrumbSchema = buildBreadcrumbSchema([
   <div class="mx-auto max-w-(--container-narrow) px-4 py-16">
     <SectionHeading title="Tickets & Box Office" level="h1" />
 
+    {/* Same wording as the home page and /shows when nothing is listed. Not "nothing on sale":
+       the Ludus portal below can still sell classes or passes. */}
+    {!currentShow && restOfUpcoming.length === 0 && (
+      <p class="font-body text-base-content mt-6">
+        There's no production on the calendar right now. Our next season is coming together. Check back soon!
+      </p>
+    )}
+
     {currentShow && (
       <div class="mt-8">
         <h2 class="font-heading text-base-content text-xl font-semibold">{currentShow.data.title}</h2>
@@ -87,17 +96,18 @@ const breadcrumbSchema = buildBreadcrumbSchema([
         <div class="mt-4">
           <InfoRow label="Dates" value={formatDateRange(currentShow.data.runDates)} />
         </div>
-        {/* Only a real Ludus link is worth a button here — currentShowTicketUrl falling back to
-           "/tickets/" would just point back at the page the visitor is already on. */}
         {currentShow.data.ticketPrice && (
           <p class="font-body text-base-content/70 mt-4 text-sm">
             {currentShow.data.ticketPrice} ({labels.ticketFeeNote})
           </p>
         )}
-        {currentShowTicketUrl && currentShowTicketUrl !== '/tickets/' && (
+        {/* With a Ludus show ID the button opens that show in Ludus. Without one, getTicketUrl
+           falls back to this page's widget, so the button jumps to it further
+           down instead: the featured production always has a buy button near the top. */}
+        {currentShowTicketUrl && (
           <TicketButton
             state={getTicketState({ onSaleDate: currentShow.data.ticketsOnSaleDate, allShowingsPast: false })}
-            href={currentShowTicketUrl}
+            href={currentShowTicketUrl === SITE_TICKETS_URL ? '#buy-online' : currentShowTicketUrl}
             onSaleDate={currentShow.data.ticketsOnSaleDate}
             size="lg"
             label="Buy Tickets"
@@ -127,9 +137,9 @@ const breadcrumbSchema = buildBreadcrumbSchema([
               <li class="flex flex-wrap items-center justify-between gap-3 p-5">
                 <div>
                   <a href={href} class="font-heading text-base-content text-lg font-semibold hover:underline">{title}</a>
-                  <p class="font-body text-base-content/70 mt-1 text-sm">{dateLabel}{ticketPrice ? ` — ${ticketPrice} (${labels.ticketFeeNote})` : ''}</p>
+                  <p class="font-body text-base-content/70 mt-1 text-sm">{dateLabel}{ticketPrice ? `, ${ticketPrice} (${labels.ticketFeeNote})` : ''}</p>
                 </div>
-                {ticketUrl !== '/tickets/' ? (
+                {ticketUrl !== SITE_TICKETS_URL ? (
                   <TicketButton state={ticketState} href={ticketUrl} onSaleDate={onSaleDate} variant="secondary" />
                 ) : (
                   <a href={href} class="font-body text-base-content/70 text-sm font-medium">More details →</a>
@@ -149,14 +159,16 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       <Button href={siteSettings.ludusFallbackUrl} variant="secondary" class="mt-4">Open Ludus Ticketing</Button>
     </div>
 
-    <div class="mt-10">
+    <div id="buy-online" class="mt-10 scroll-mt-24">
+      {/* Every ticket button without a Ludus show ID lands here (SITE_TICKETS_URL), so name the block. */}
+      <h2 class="font-body text-primary text-eyebrow mb-4 font-semibold tracking-[0.09em] uppercase">Buy online</h2>
       <LudusWidget sections="all" />
     </div>
 
     <div class="border-line bg-base-200 mt-8 rounded-lg border p-6">
       <h3 class="font-heading text-base-content text-lg font-semibold">Prefer to call or email?</h3>
       <p class="font-body text-base-content mt-2">
-        Our online ticketing is still limited — reach the box office directly and we'll take care of you.
+        Our online ticketing is still limited, so reach the box office directly and we'll take care of you.
       </p>
       <div class="mt-4 flex flex-col gap-2">
         <InfoRow label="Phone" value={contact.phone} href={`tel:${contact.phone}`} />
