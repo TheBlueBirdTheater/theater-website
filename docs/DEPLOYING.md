@@ -60,17 +60,21 @@ This one exists because the FAQ page was merged into `/contact/` — anyone with
 link (or a search-engine result pointing at it) still lands somewhere real. If you rename or merge
 a page, add a redirect like this rather than letting the old URL 404.
 
-## Where the placeholder production domain comes from
+## Where the site's own URL comes from
 
-You may notice `optp.org` referenced as this site's domain in a few places, even though that's not
-a confirmed final domain yet (see the branding skill's placeholder list). That value comes from
-`src/data/site-url.ts` — a single `SITE_URL` constant, shared by `astro.config.mjs` (Astro's
-`site` config, used for things like the sitemap and canonical URLs) and `src/data/venue.ts`. On
-Netlify, it's overridden automatically: Netlify sets a `URL` environment variable at build time to
-the site's real domain (a custom domain if one is attached, otherwise the `*.netlify.app`
-subdomain), and `SITE_URL` prefers that over the placeholder. So the placeholder only ever shows up
-in a build that isn't running on Netlify (e.g. building locally) — it's not a sign that anything's
-misconfigured on the live site.
+Canonical URLs, Open Graph tags, the sitemap and `robots.txt` all use one constant, `SITE_URL` in
+`src/data/site-url.ts` (shared by `astro.config.mjs` and `src/data/venue.ts`). It is
+`https://bluebirdtheater.netlify.app` unless a `SITE_URL` environment variable is set.
+
+It deliberately does **not** use Netlify's built-in `URL` variable. That variable is whatever custom
+domain is marked primary in Netlify's domain settings, and a stale entry there (`optp.wesdevpro.com`,
+which no longer resolves) once pointed every canonical, share image and sitemap link at a dead host
+(audit SEO-01). `node scripts/check-dist.mjs` now fails the build if any of those URLs uses a host
+other than `SITE_URL`.
+
+**At the optp.org cutover:** set `SITE_URL=https://optp.org` in Netlify (Site configuration →
+Environment variables, production context only), redeploy, then check the page source of the home
+page for `rel="canonical"`. Deploy previews keep using the default and are `noindex` anyway.
 
 ## WebMCP
 

@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { SITE_URL } from '@data/site-url';
 
 /**
- * robots.txt generated from SITE_URL (Netlify `URL` at build time) so the Sitemap line always
+ * robots.txt generated from SITE_URL (src/data/site-url.ts) so the Sitemap line always
  * points at the domain actually being served — the old static file hardcoded the not-yet-live
  * optp.org placeholder (audit INF-01).
  */

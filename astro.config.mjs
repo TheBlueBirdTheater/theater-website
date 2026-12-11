@@ -21,7 +21,7 @@ const webmcpSections = [
 // https://astro.build/config
 export default defineConfig({
   // Shared with src/data/venue.ts's SITE_URL (both read src/data/site-url.ts) so the two
-  // can't drift apart — see src/data/site-url.ts for the Netlify `URL` env var behavior.
+  // can't drift apart. See src/data/site-url.ts for why it ignores Netlify's `URL` variable.
   site: SITE_URL,
   output: 'static',
   trailingSlash: 'always',
@@ -30,7 +30,9 @@ export default defineConfig({
     sitemap({
       filter: (page) => {
         const pathname = new URL(page).pathname;
-        return !pathname.startsWith('/admin') && !pathname.includes('zz-test');
+        // Pages that set noindex must stay out of the sitemap too (audit SEO-02).
+        const noindexPages = ['/auditions/sign-up-soon/', '/auditions/thanks/', '/404/'];
+        return !pathname.startsWith('/admin') && !pathname.includes('zz-test') && !noindexPages.includes(pathname);
       },
     }),
     webmcp({ collections: webmcpSections }),

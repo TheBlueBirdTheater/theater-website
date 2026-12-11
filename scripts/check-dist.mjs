@@ -1,4 +1,6 @@
-// Post-build guard for the static output in dist/. Zero dependencies, run after
+// Must match src/data/site-url.ts.
+const SITE_URL = process.env.SITE_URL || 'https://bluebirdtheater.netlify.app';
+const SITE_HOST = new URL(SITE_URL).host;// Post-build guard for the static output in dist/. Zero dependencies, run after
 // `npm run build` (locally: `node scripts/check-dist.mjs`; in CI: .github/workflows/ci.yml).
 //
 // Checks (each failure is printed; exit code 1 if any fail):
@@ -8,13 +10,17 @@
 //   3. No unapproved legal-draft markers («OWNER: / «COUNSEL: / «DEVELOPER:) ship in dist.
 //   4. The WebMCP manifest exposes nothing under /admin.
 //   5. robots.txt's Sitemap line points at SITE_URL's host and the sitemap file exists.
+//   6. Every canonical, og:url, og:image, twitter:image and sitemap <loc> uses SITE_URL's host
+//      (audit SEO-01: a stale Netlify primary domain once broke all of them in production).
 //
 // These are regression aids, not proof of compliance — see docs/compliance/TEST_RESULTS.md.
 import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 
 const DIST = path.resolve('dist');
-const SITE_URL = process.env.URL || 'https://optp.org';
+// Must match src/data/site-url.ts.
+const SITE_URL = process.env.SITE_URL || 'https://bluebirdtheater.netlify.app';
+const SITE_HOST = new URL(SITE_URL).host;
 
 const SCRIPT_HOSTS = new Set(['optp.ludus.com']);
 const FRAME_HOSTS = new Set(['optp.ludus.com', 'www.openstreetmap.org']);
@@ -134,6 +140,25 @@ if (await exists(robotsPath)) {
   }
 } else {
   fail('robots', 'robots.txt missing');
+}
+
+// 6: absolute URLs read by search engines and link previews must use SITE_URL's host
+const META_URL =
+  /<link[^>]+rel="canonical"[^>]+href="([^"]+)"|<meta[^>]+(?:property|name)="(?:og:url|og:image|twitter:image)"[^>]+content="([^"]+)"/gi;
+for (const file of htmlFiles) {
+  const page = rel(file);
+  if (page.startsWith('/admin/')) continue;
+  const html = await readFile(file, 'utf8');
+  for (const m of html.matchAll(META_URL)) {
+    const value = m[1] ?? m[2];
+    if (new URL(value, SITE_URL).host !== SITE_HOST) fail('site-url', `${page}: ${value} is not on ${SITE_HOST}`);
+  }
+}
+for (const file of files.filter((f) => /sitemap[^/\\]*\.xml$/.test(f))) {
+  const xml = await readFile(file, 'utf8');
+  for (const [, loc] of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) {
+    if (new URL(loc).host !== SITE_HOST) fail('site-url', `${rel(file)}: ${loc} is not on ${SITE_HOST}`);
+  }
 }
 
 console.log(`check-dist: ${htmlFiles.length} HTML files, ${checkedLinks.size} internal link targets, SITE_URL=${SITE_URL}`);
