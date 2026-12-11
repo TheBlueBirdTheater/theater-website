@@ -1,4 +1,5 @@
-import { venueToday } from '@utils/showings';
+// Relative, not @utils: astro.config.mjs imports this file, and the config does not resolve aliases.
+import { venueToday } from './showings';
 
 /** Season rolls over on the calendar year (at the venue) — Jan 1 the current season becomes N+1. */
 export function getCurrentSeason(today: Date = new Date()): string {
