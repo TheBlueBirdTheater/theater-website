@@ -17,7 +17,7 @@ const { id, src, alt } = Astro.props as Props;
 <button type="button" data-lightbox-open={id} aria-haspopup="dialog" class="block w-full cursor-zoom-in border-0 bg-transparent p-0 text-left">
   <slot />
 </button>
-<dialog id={id} data-lightbox aria-label={`${alt} — full size`}>
+<dialog id={id} data-lightbox aria-label={`${alt}, full size`}>
   <IconButton data-lightbox-close aria-label="Close" class="absolute top-3 right-3 z-10">
     <Icon icon={faXmark} class="h-4 w-4" />
   </IconButton>

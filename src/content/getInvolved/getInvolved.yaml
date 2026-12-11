@@ -5,7 +5,7 @@ homeTeaserEyebrow: "Get Involved"
 homeTeaserTitle: "There's a role for you at the Blue Bird"
 homeTeaserCards:
   - title: Audition
-    description: "Join the cast or crew of an upcoming production — no experience necessary."
+    description: "Join the cast or crew of an upcoming production. No experience necessary."
     href: /auditions/
     buttonLabel: Auditions
   - title: Volunteer

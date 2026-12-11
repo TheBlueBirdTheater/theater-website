@@ -39,7 +39,7 @@ const tba = !auditions.auditionDates || auditions.auditionDates.length === 0;
         : auditions.auditionDates!
             .map((d) => {
               const dateTime = `${formatDate(d.date)}, ${formatTime(d.time)}`;
-              return d.location ? `${dateTime} — ${d.location}` : dateTime;
+              return d.location ? `${dateTime}, ${d.location}` : dateTime;
             })
             .join(' · ')}
     />
