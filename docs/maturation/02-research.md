@@ -1,6 +1,6 @@
 # 02: Competitive Research
 
-BlueBird Theatre / OPTP website maturation. Researched December 10, 2026.
+Blue Bird Theatre / OPTP website maturation. Researched December 10, 2026.
 
 ## Method and limits
 
@@ -11,12 +11,12 @@ BlueBird Theatre / OPTP website maturation. Researched December 10, 2026.
 
 ## Headline findings
 
-1. **The bar for community theatre sites is low, and BlueBird is already above most of it.** Nearly every comparable site has placeholder links, stale copyright years, or a homepage that lists show titles with no dates. Examples: Barter Theatre shows the stock text "This is the description of the show. Usually 1-3 paragraphs." on every show card. Maddermarket's page title is still "Just another WordPress site." Sumter Little Theatre has its Audition and Volunteer links pointing to each other's pages. To stand out, BlueBird mainly has to be complete, correct and current.
-2. **Being correct is the real differentiator, so the stale-date problem is the biggest risk.** The most common failure across all 30 sites is out-of-date or contradictory information: date ranges with no year, reviews that describe the wrong show, footers saying 2018 or 2020. BlueBird's known issues (no scheduled rebuild, an August 2027 "next" event, the "50+ productions" stat) are in exactly this category.
-3. **Nobody in the comparable set embeds ticketing.** All 30 sites link out to their ticketing provider. That includes the three Ludus users found (Grand Rapids Civic Theatre, Station Theatre, Playhouse at McConnellstown). Grand Rapids Civic is Michigan's largest community theatre, is celebrating its centennial, and still links out to grct.ludus.com. This argues against paying for the Ludus Embed Widget right now (see the Ludus section).
+1. **The bar for community theatre sites is low, and Blue Bird is already above most of it.** Nearly every comparable site has placeholder links, stale copyright years, or a homepage that lists show titles with no dates. Examples: Barter Theatre shows the stock text "This is the description of the show. Usually 1-3 paragraphs." on every show card. Maddermarket's page title is still "Just another WordPress site." Sumter Little Theatre has its Audition and Volunteer links pointing to each other's pages. To stand out, Blue Bird mainly has to be complete, correct and current.
+2. **Being correct is the real differentiator, so the stale-date problem is the biggest risk.** The most common failure across all 30 sites is out-of-date or contradictory information: date ranges with no year, reviews that describe the wrong show, footers saying 2018 or 2020. Blue Bird's known issues (no scheduled rebuild, an August 2027 "next" event, the "50+ productions" stat) are in exactly this category.
+3. **Nobody in the comparable set embeds ticketing.** All 30 sites link out to their ticketing provider. That includes the three Ludus users found (Grand Rapids Civic Theatre, Station Theatre, Playhouse at McConnellstown). Grand Rapids Civic is Michigan's largest community theatre, is celebrating its centennial, and still links out to grct.ludus.com. **Correction (December 11, RES-01):** Blue Bird is the exception. Its `/tickets/` page already embeds the Ludus widget (`src/components/LudusWidget.astro`), so the embed fee may already apply to OPTP ticket sales. Check the Ludus account before treating it as a new purchase (see the Ludus section).
 4. **Access information on each show is the clearest professional pattern a small theatre can copy.** The Old Vic, Shakespeare's Globe and the Lyric Belfast put access tags (captioned, audio described, signed, relaxed) on every show card. Omaha puts audio-described and relaxed performances, a specific content advisory and an age guide on each show page. None of this needs money, only a few CMS fields.
 5. **Production history is where community theatres show what makes them distinctive, and few do it well.** Theatre Tallahassee ("Show History 1949-Present"), Des Moines (Playhouse Digital Archive), Grand Rapids (Digital Playbill Archive) and Stockport Garrick (Past Productions plus Archive) all treat their history as a feature. OPTP has 45 years and 150+ productions, and the current site turns that into a single stat.
-6. **Donation pages are weak almost everywhere.** Only two sites show amounts on the homepage: Sumter ($5/$25/$50/$100, with one-time or monthly options) and the Old Vic (£10/£20/£50 buttons plus a plain statement of its funding gap). Only Barter prints an EIN. Almost no one explains what a gift pays for. A specific, honest giving page would put BlueBird near the top of this group.
+6. **Donation pages are weak almost everywhere.** Only two sites show amounts on the homepage: Sumter ($5/$25/$50/$100, with one-time or monthly options) and the Old Vic (£10/£20/£50 buttons plus a plain statement of its funding gap). Only Barter prints an EIN. Almost no one explains what a gift pays for. A specific, honest giving page would put Blue Bird near the top of this group.
 
 ## Comparison table
 
@@ -24,7 +24,7 @@ Scores run from 1 to 5 and are based on homepage evidence. Rubric: Tix = ticket 
 
 | Site | Country | Type | Ticketing | Tix | Show | Hist | Inv | Give | Visit | ID | Ed |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| **BlueBird (baseline)** | US | Community | Ludus, internal /tickets/ | 4 | 3 | 1 | 3 | 2 | 4 | 4 | 4 |
+| **Blue Bird (baseline)** | US | Community | Ludus widget embedded on /tickets/ | 4 | 3 | 1 | 3 | 2 | 4 | 4 | 4 |
 | Town Theatre, Columbia SC | US | Community, historic | Arts People link-out | 3 | 1 | 3 | 3 | 2 | 2 | 3 | 2 |
 | Footlight Players, Charleston SC | US | Community, historic (1931) | OvationTix, split paths | 2 | 1 | 3 | 2 | 2 | 3 | 3 | 3 |
 | Sumter Little Theatre, SC | US | Community | TicketPeak link-out | 3 | 2 | 3 | 2 | 4 | 3 | 2 | 3 |
@@ -56,7 +56,7 @@ Scores run from 1 to 5 and are based on homepage evidence. Rubric: Tix = ticket 
 | Sydney Theatre Company | AU | Major | Own checkout plus partner venues | 4 | 3 | 3 | 3 | 4 | 4 | 4 | 1 |
 | The Court Theatre, Christchurch | NZ | Largest producing company in NZ | Separate ticket site, new window | 4 | 3 | 2 | 3 | 4 | 4 | 4 | 2 |
 
-## Ten patterns worth bringing to BlueBird
+## Ten patterns worth bringing to Blue Bird
 
 Ranked by value to OPTP divided by the effort a volunteer team would need. Each one maps to a CMS field or a component, not a new system.
 
@@ -65,17 +65,17 @@ Ranked by value to OPTP divided by the effort a volunteer team would need. Each 
 3. **A searchable production history.** Source: Theatre Tallahassee's "Show History 1949-Present", the Des Moines Playhouse Digital Archive, the Grand Rapids Digital Playbill Archive, and Stockport Garrick's Past Productions. Fit: past shows are already a content collection, so an archive page that lists them by season costs little. Volunteers and alumni can backfill photos and programs over time. This is the strongest "heritage" story available to OPTP, and the board will understand it immediately.
 4. **Show cards with exactly two actions.** Each card carries the date with the year, a one-line teaser, then "More info" and "Buy tickets". Source: The Court Theatre (courttheatre.org.nz), Sydney Theatre Company. Fit: makes the card component consistent and stops a buy button from landing on a donation page, as Midland's does.
 5. **Specific giving with a statement of need.** Source: the Old Vic's £10/£20/£50 buttons and funding-gap statement; Sumter's one-time and monthly amounts; Des Moines's line that ticket prices cover less than 65% of what a production costs; Barter's EIN in the footer. Fit: a donate page with 3 to 4 suggested amounts tied to concrete things (for example, one tier funds a Junior OPTP scholarship), 501(c)(3) and tax-deductibility language, and the EIN. Ludus can also take donations at checkout, which gives you this without a new payment processor.
-6. **A "Plan your visit" block with real specifics.** Source: Questors (parking, bar, free backstage tours, an FAQ), Stockport Garrick (a sensory guide and car park page), Little Theatre of Norfolk (a plain note on free parking). Fit: BlueBird's "Know Before You Go" section is already ahead of most of the comparable set. Upgrade it by replacing "typically" with each production's actual times, and adding seating, accessible entrance, restrooms, the late-seating policy and a policy on children.
+6. **A "Plan your visit" block with real specifics.** Source: Questors (parking, bar, free backstage tours, an FAQ), Stockport Garrick (a sensory guide and car park page), Little Theatre of Norfolk (a plain note on free parking). Fit: Blue Bird's "Know Before You Go" section is already ahead of most of the comparable set. Upgrade it by replacing "typically" with each production's actual times, and adding seating, accessible entrance, restrooms, the late-seating policy and a policy on children.
 7. **Audition listings with dates on the homepage.** Source: Town & Gown (dates per audition), Des Moines (Amadeus auditions Jan 25, 2027, with a sign-up link), Omaha (dates on the homepage), Midland (a first-timer FAQ called "How to Audition"). Fit: make an audition a dated content type that drops off the page by itself once the date passes. Midland's first-timer guide is especially useful for a community theatre that needs new faces.
 8. **Volunteer roles described as jobs, not a generic card.** Source: Midland (work calls, requirements, roles for each show), Questors (stewarding, bar, stage management, set building), Canberra REP (duty statements), Des Moines (Volunteer of the Year awards). Fit: a short list of named roles with what each involves and how much time it takes, plus a form. This answers the question people actually ask: "what would I do?"
-9. **A season-first homepage with one featured show.** Source: Sydney Theatre Company (season before individual shows), Station Theatre (featured show with full cast and understudies, then the full season with directors and dates). Fit: BlueBird already has a featured show. What it lacks is the season strip beneath it. That one change would fix the gap between "Christmas Carol" and "August 2027".
+9. **A season-first homepage with one featured show.** Source: Sydney Theatre Company (season before individual shows), Station Theatre (featured show with full cast and understudies, then the full season with directors and dates). Fit: Blue Bird already has a featured show. What it lacks is the season strip beneath it. That one change would fix the gap between "Christmas Carol" and "August 2027".
 10. **Recognizing local partners and funders without clutter.** Source: Theatre Tallahassee (city, county arts agency, state), Town Theatre (season sponsors), Omaha (a sponsor credit on each show page). Fit: a sponsor field on each show plus one supporters page. Sponsors want to be seen, and the board pitch benefits from showing it.
 
 Honorable mentions, for later: the Globe's live open/closed status for the box office (needs data OPTP probably does not have), Abbey's €5 "Theatre for All" access tickets (a programming decision, not a site decision), Grand Rapids' Google Maps virtual tour (cheap if someone records it), and Omaha's pre-show talks.
 
-## Anti-patterns seen (and BlueBird's exposure to each)
+## Anti-patterns seen (and Blue Bird's exposure to each)
 
-| Anti-pattern | Where seen | BlueBird exposure |
+| Anti-pattern | Where seen | Blue Bird exposure |
 |---|---|---|
 | Placeholder or template text in production | Barter (stock show copy), Maddermarket (WordPress default title), Genesian (`@username`, a `#` subscribe link), Abbey (unfilled cookie template) | Known placeholder content, plus "Pause animation" visible in the hero |
 | Dates without years, or stale dates | Globe, Questors, Vagabond, Court Theatre, Stockport | Showtimes say "typically"; no scheduled rebuild |
@@ -91,7 +91,7 @@ Honorable mentions, for later: the Globe's live open/closed status for the box o
 - **What the sites do:** all three Ludus users found link out to a `name.ludus.com` page. Playhouse at McConnellstown also offers a QR code on its tickets page.
 - **Cost:** Ludus's support docs say the Embed Widget is a premium feature that adds .05 to the base Ludus fee, with no monthly or per-widget charge. The same docs say an organization without a designed website should just send people to its Ludus page.
 - **Technical fit:** Ludus says the widget resizes itself to fit what is showing, and should sit in a container with no height limit. It recommends a separate "buy tickets" page for the widget. That suits an Astro page, but means a third-party script on that page, which affects your CSP and performance budget.
-- **Recommendation:** keep linking out for now, via a single `/tickets/` page that holds the per-show links, so the URL never changes. Revisit embedding only if Ludus reports show people dropping out between the site and checkout. Treat it as a board decision under "Later", with the per-ticket fee multiplied by a season's typical ticket count.
+- **Recommendation:** keep the single `/tickets/` page as the stable entry point, and add per-show Ludus links (`ludusShowId`) so "Get Tickets" on a show goes straight to that show. The embed already exists on `/tickets/` (RES-01). Before renewing it, the board should check its actual per-ticket cost in Ludus. Revisit embedding only if Ludus reports show people dropping out between the site and checkout. Treat it as a board decision under "Later", with the per-ticket fee multiplied by a season's typical ticket count.
 
 ## Resources for the build and the board pitch
 
@@ -107,3 +107,39 @@ Honorable mentions, for later: the Globe's live open/closed status for the box o
 - **Adopt with content owners:** patterns 5, 6, 8, 10. The code is easy. Someone on the board has to supply the facts (EIN, giving tiers, parking, volunteer roles).
 - **Defer:** the Ludus embed, live box office status, the virtual tour.
 - **Retry in a real browser:** Aiken, Florence, Trustus, Ottawa Little Theatre and the NZ community theatres. Also open 3 to 5 show pages on the top comparable sites (Questors, Stockport Garrick, Theatre Tallahassee, Grand Rapids) to score show pages properly instead of relying on homepage cards.
+
+## Follow-up pass (December 10 to 11, 2026)
+
+This pass retried the sites that failed earlier and read production pages rather than homepages. It used text extraction, so images were not viewed. Each site got one attempt. A site is described only if it loaded.
+
+### Retried homepages
+
+| Site | Result | What it shows |
+|---|---|---|
+| Aiken Community Playhouse (aikencommunityplayhouse.com) | Failed (DNS) | Not inspected |
+| Florence Little Theatre (florencelittletheatre.org) | Loaded | Template placeholders still in the hero slider ("Write your caption here", "Button"). Buy Tickets goes to an internal page; Donate goes to fltheatre.ludus.com. Has Auditions, Volunteer, Education and Production History. |
+| Trustus Theatre (trustus.org) | Loaded | Rotating show slider. Tickets link out to trustus.booktix.com, and a homepage notice says patrons need new accounts after a provider change. The fetched footer contained unrelated gambling spam links, a reminder to watch for compromised CMS content. |
+| Ottawa Little Theatre (ottawalittletheatre.com) | Loaded | Dated "Now Playing" and "2027 Season" grids. Dated audition notices on the homepage ("THE LAST WIFE, Saturday January 23, 2027"). Strong history section ("Looking Back", "100th Season Exhibits", a history book, annual reports). Tickets on its own purchase subdomain. |
+| Dolphin Theatre (dolphintheatre.org.nz) | Loaded | Minimal: a season-ticket banner. Every ticket, donation and voucher path goes to PatronBase. Has an archives page. |
+| Wellington Repertory, Hutt Repertory | Failed (DNS) | Not inspected |
+| National Theatre, The Public Theater | Failed (HTTP 403) | Not inspected |
+
+### Production pages (two per organization)
+
+| Organization and pages | Dates | Price | Ticket link | Access and advisory | Credits and sponsors |
+|---|---|---|---|---|---|
+| Questors: /event/dick-whittington/, /event/mary-shelley/ | 22 per-performance rows, each with availability (Good, Limited, Sold out) | Tiers (Standard, Under 18, Season Pass, Concessions) | Per-performance "Book now" | Captioned and relaxed tags per date. Age guidance ("16+", named themes) | Author line. About 30 photos with photographer credit |
+| Stockport Garrick: /the-phantom-tollbooth, /love-from-a-stranger | Range only, or a single time | Not shown | Per-show TicketSource link | Separate content-warnings page | Licensing credit ("by arrangement with Concord Theatricals") |
+| Theatre Tallahassee: /baskerville/, /the-shape-of-things/ | Per-performance list | Not shown | Generic ticketing link | Content warning on one show | Creative team, but one page had blank staff fields and the homepage linked to a broken `http://shape` |
+| Grand Rapids Civic: /annie/, /comefromaway/ | Range, with a cast-alternation schedule | Not shown (on Ludus) | **Per-show Ludus URLs** (`grct.ludus.com/show_page.php?show_id=…` and short `grct.ludus.com/<id>`). No per-performance Ludus links seen. | ASL, audio description, relaxed and pay-what-you-can dates. Ratings ("PG") | Presenting and supporting sponsors, sponsorship PDF |
+| Omaha Community Playhouse: /a-christmas-carol/, /dear-evan-hansen/ | Range | Not shown | Per-show external ticket page | Audio described, relaxed, ASL dates, sensory guide PDF, child policy, "Suggested Age: 13+" with descriptors | Full creative credits. Sponsors labeled by role |
+
+All URLs above are on each organization's own domain, accessed December 10, 2026.
+
+### What this adds
+
+- **No embedded ticketing was seen.** Nine organizations loaded in this pass (four of them new to the sample). None showed an embedded checkout, though Florence's internal `/buytickets` page was not opened. Blue Bird's embedded widget is unusual (RES-01).
+- **Per-show Ludus links are the realistic standard for a Ludus theatre.** Grand Rapids Civic, a large Ludus user, links per show, not per performance. Blue Bird should do the same through `ludusShowId`, which the site already supports.
+- **The five show-page patterns worth adopting, in order of value for OPTP:** suggested age with a content advisory (Omaha, Questors); access performances marked by date (Questors, GRCT, Omaha); a licensing credit line (Stockport, GRCT), which is often a rights-holder requirement; role-labeled sponsor credits (Omaha, GRCT); and per-performance availability, which needs Ludus data OPTP does not expose, so it stays in "Later".
+- **No sampled theatre uses an illustrated or photographic storefront and marquee as its hero** (judged from page text; images were not viewed). The Blue Bird marquee hero is a real point of difference, and it suits a building whose marquee is part of its identity.
+- **Stale or broken content is still the most common failure** (Florence's template text, Tallahassee's blank staff fields and broken link, Trustus's footer spam). This supports the build-time validation and `check-dist` guards over adding features.
