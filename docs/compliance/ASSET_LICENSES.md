@@ -28,7 +28,7 @@ Review date: 2026-12-07. Status values:
 | Component | Licence | Shipped to browser? | Obligation |
 |---|---|---|---|
 | astro, @astrojs/*, tailwindcss, daisyui, astro-webmcp | MIT | Partly (runtime snippets / CSS) | Keep copyright notice; notice file drafted |
-| three 0.185.1 | MIT | **Yes** (MarqueeGlow) | MIT notice (bundle strips the banner); add to notices |
+| three 0.185.1 | MIT | No. Removed from `package.json` in 2026-12 with the old hero animation (MarqueeGlow) | None |
 | @fortawesome/free-solid-svg-icons | CC BY 4.0 (icons) + MIT | Yes (inline SVG) | Attribution |
 | typescript | Apache-2.0 | No (build) | None for site output |
 | `@img/sharp-libvips-*` | LGPL-3.0-or-later | No (build-time binary) | No obligation for website output |

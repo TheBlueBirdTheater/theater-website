@@ -52,6 +52,15 @@
      3.67:1 on base-300. Decorative card borders keep using --color-line. */
   --color-line-input: #7A7062;
 
+  /* Homepage marquee hero (MarqueeHero.astro). hero-night is the night sky sampled from the
+     hero artwork, so the band around the scene blends into it. marquee-gold is the bulb-light
+     accent for the hero's main button: charcoal text on it is 8.8:1 (10.5:1 on hover), gold
+     on hero-night is 9.7:1, and cream on hero-night is 16.3:1.
+     Use sparingly; it is a highlight, not a second brand color. */
+  --color-hero-night: #021A39;
+  --color-marquee-gold: #F2B930;
+  --color-marquee-gold-hover: #FFCB4F;
+
   /* Radius scale — overrides Tailwind's default rounded-md/rounded-lg values.
      rounded-sm (4px) already matches the design system's default, left as-is. */
   --radius-md: 8px;
@@ -135,12 +144,12 @@
    selectors (not an inherited custom property) so a .bg-primary button sitting on a light page —
    whose outline is drawn against the light page — keeps the navy ring. Unlayered on purpose:
    it must beat DaisyUI's component-layer .btn focus styles. */
-:is(.bg-primary, .bg-accent, .bg-navy-hover, .bg-navy-press, .bg-neutral)
+:is(.bg-primary, .bg-accent, .bg-navy-hover, .bg-navy-press, .bg-neutral, .bg-hero-night)
   :is(a, button, summary, input, textarea, select, [tabindex]):focus-visible {
   outline: 2px solid var(--color-base-100);
   outline-offset: 2px;
 }
-:is(.bg-primary, .bg-accent, .bg-navy-hover, .bg-navy-press, .bg-neutral)
+:is(.bg-primary, .bg-accent, .bg-navy-hover, .bg-navy-press, .bg-neutral, .bg-hero-night)
   :is(.bg-base-100, .bg-base-200, .bg-base-300)
   :is(a, button, summary, input, textarea, select, [tabindex]):focus-visible {
   outline-color: var(--color-primary);
@@ -154,7 +163,7 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Motion system — scroll reveals, hover states, hero entrance, lightbox.
+   Motion system — scroll reveals, hover states, lightbox.
    Animations only touch opacity/transform (never layout properties), so
    nothing here causes CLS. The prefers-reduced-motion block at the very end
    is the single mechanism that neutralizes all of it for users who ask for
@@ -169,53 +178,6 @@
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes poster-scale-in {
-  from {
-    opacity: 0;
-    transform: scale(1.03);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@keyframes marquee-pulse {
-  0%,
-  100% {
-    opacity: 0.4;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-/* One bulb's flash within a shared-duration loop — each .marquee-glow-dot
-   uses this same keyframe with a different `animation-delay`, so at any
-   moment only one (or a couple, mid-transition) bulb is bright. Staggered
-   across bulbs in physical order, that reads as a single light chasing
-   around the sign's trim, exactly like a real marquee chaser. */
-@keyframes marquee-chase {
-  0% {
-    opacity: 1;
-  }
-  8%,
-  100% {
-    opacity: 0.15;
   }
 }
 
@@ -331,109 +293,6 @@ body:has(header[data-navbar] details[open]) {
   overflow: hidden;
 }
 
-/* Hero entrance — plays once on load, no JS/IntersectionObserver needed.
-   Scoped entirely inside the no-preference query so reduced-motion users see
-   the final state immediately with no animation ever applied. */
-@media (prefers-reduced-motion: no-preference) {
-  .hero-anim-1 {
-    animation: hero-rise 500ms ease-out both;
-  }
-  .hero-anim-2 {
-    animation: hero-rise 500ms ease-out 100ms both;
-  }
-  .hero-anim-3 {
-    animation: hero-rise 500ms ease-out 200ms both;
-  }
-  .hero-anim-4 {
-    animation: hero-rise 500ms ease-out 300ms both;
-  }
-  .hero-anim-poster {
-    animation: poster-scale-in 600ms ease-out 150ms both;
-  }
-
-  .marquee-dot {
-    animation: marquee-pulse 2.4s ease-in-out infinite;
-  }
-  .marquee-dot:nth-child(even) {
-    animation-delay: 600ms;
-  }
-
-  .marquee-glow-spot {
-    animation: marquee-pulse 2.4s ease-in-out infinite;
-  }
-
-  .marquee-glow-dot {
-    animation: marquee-chase 2.2s linear infinite;
-  }
-}
-
-/* Static baseline for marquee dots — the animation above (when it applies)
-   takes over from this same value, so there's no flash/jump either way. */
-.marquee-dot {
-  opacity: 0.7;
-}
-
-/* Small warm glows layered over specific spots on the hero illustration
-   itself (the marquee sign's bulb trim, the window) — positioned per-instance
-   via inline top/left/width/height percentages, sized relative to the
-   illustration's own box. Static baseline mirrors marquee-dot's pattern.
-
-   These sit BEHIND the illustration in paint order (see HomeHero.astro) —
-   the illustration itself carries `mix-blend-multiply`, which makes its
-   white/cream areas act as see-through (so these glows shine through the
-   window panes and the sign's dot trim) while its solid navy linework
-   stays fully opaque on top. Don't add a blend mode here too; the image is
-   what does the compositing work.
-
-   `ellipse` (not `circle`) matters here: several of these boxes are far
-   from square (e.g. a wide, short strip along the sign's bottom edge), and
-   a circular gradient sized to a non-square box fades at a different rate
-   on each axis than the box's own rounded-full clip — leaving a visible
-   hard edge where the flat, not-yet-transparent part of the circle meets
-   the clip. An ellipse gradient scales independently per axis and always
-   fades out smoothly to its own box's edges. */
-.marquee-glow-spot {
-  position: absolute;
-  opacity: 0.7;
-  border-radius: 9999px;
-  background: radial-gradient(ellipse, rgba(255, 193, 7, 0.85) 0%, rgba(255, 179, 0, 0.4) 45%, transparent 75%);
-  pointer-events: none;
-}
-
-/* One small bulb glow — used in a set along the sign's bulb trim (see
-   HomeHero.astro), each positioned by its exact center point via `left`/
-   `top` with a negative margin recentering this fixed 14px box on that
-   point, rather than the width/height-percentage boxes .marquee-glow-spot
-   uses. A fixed pixel size (not a percentage) is deliberate: these are
-   meant to look like individual small bulbs, not scale with the whole
-   illustration. Static baseline (medium-bright, non-zero) is what shows
-   without JS and for reduced-motion users; the chase animation above is
-   what staggers them into a moving sequence for everyone else. Sits behind
-   the illustration exactly like .marquee-glow-spot, for the same reason. */
-.marquee-glow-dot {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  margin: -7px;
-  opacity: 0.6;
-  border-radius: 9999px;
-  background: radial-gradient(circle, rgba(255, 193, 7, 0.95) 0%, rgba(255, 179, 0, 0.5) 55%, transparent 80%);
-  pointer-events: none;
-}
-
-/* Hero spotlight gradient — purely decorative, no motion involved */
-.hero-spotlight {
-  position: relative;
-}
-
-.hero-spotlight::before {
-  content: '';
-  position: absolute;
-  inset: -10%;
-  z-index: -1;
-  background: radial-gradient(circle at 50% 40%, rgba(31, 78, 121, 0.18), transparent 70%);
-}
-
 /* Show card / donate "other amount" expand — grid-template-rows 0fr -> 1fr is
    the jank-free way to reveal block content: it never animates height or
    margin directly, so the browser can interpolate the track size smoothly. */
@@ -516,12 +375,3 @@ dialog[data-lightbox]::backdrop {
   }
 }
 
-/* Hero animation pause toggle (HomeHero.astro, WCAG 2.2.2). */
-[data-motion='paused'] :is(.marquee-glow-dot, .marquee-glow-spot, .marquee-dot) {
-  animation-play-state: paused !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .motion-toggle {
-    display: none;
-  }
-}

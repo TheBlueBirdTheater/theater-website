@@ -1,8 +1,9 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { getCurrentSeason } from '@utils/seasons';
+import { getCurrentSeason, getNextSeason } from '@utils/seasons';
 import { getNextShowing, toUtcInstant, venueToday, type Showing } from '@utils/showings';
 import { getTicketUrl } from '@data/venue';
 import { getTicketState } from '@utils/shows';
+import { startsInSeason } from '@utils/schedule';
 
 export type WhatsOnItem =
   | { kind: 'show'; entry: CollectionEntry<'shows'> }
@@ -33,6 +34,11 @@ async function getSeasonItems(season: string): Promise<WhatsOnItem[]> {
   ];
 }
 
+async function getDisplaySeasonItems(season: string): Promise<WhatsOnItem[]> {
+  const [own, following] = await Promise.all([getSeasonItems(season), getSeasonItems(String(Number(season) + 1))]);
+  return [...own, ...following.filter((item) => startsInSeason(firstDate(item), season))];
+}
+
 export interface WhatsOnGroups {
   /** Upcoming/current shows and events (including TBA), soonest first, TBA last. */
   upcoming: WhatsOnItem[];
@@ -45,7 +51,7 @@ export interface WhatsOnGroups {
  * current) into upcoming and past groups, each date-sorted.
  */
 export async function getWhatsOnGroups(season: string = getCurrentSeason()): Promise<WhatsOnGroups> {
-  const items = await getSeasonItems(season);
+  const items = await getDisplaySeasonItems(season);
   const todayStr = venueToday();
 
   const upcoming = items
@@ -59,9 +65,13 @@ export async function getWhatsOnGroups(season: string = getCurrentSeason()): Pro
   return { upcoming, past };
 }
 
-/** The next N upcoming (non-past, dated) shows/events, soonest first — for homepage teasers. */
-export async function getUpcomingWhatsOn(count: number, season: string = getCurrentSeason()): Promise<WhatsOnItem[]> {
-  const items = await getSeasonItems(season);
+/**
+ * The next N upcoming (non-past, dated) shows/events from this season and next, soonest first,
+ * for the homepage, /tickets and teasers. Next season is included so that in late December a
+ * January production still appears as "next" (audit CON-01).
+ */
+export async function getUpcomingWhatsOn(count: number): Promise<WhatsOnItem[]> {
+  const items = (await Promise.all([getCurrentSeason(), getNextSeason()].map(getSeasonItems))).flat();
   const todayStr = venueToday();
 
   return items
@@ -85,9 +95,10 @@ export interface SiteWideNextShowing {
  * tied to one show's or event's own page.
  */
 export async function getNextShowingSiteWide(season: string = getCurrentSeason()): Promise<SiteWideNextShowing | null> {
+  const following = String(Number(season) + 1); // cross-year runs, see startsInSeason
   const [shows, events] = await Promise.all([
-    getCollection('shows', ({ data }) => !data.draft && data.season === season),
-    getCollection('events', ({ data }) => !data.draft && data.season === season),
+    getCollection('shows', ({ data }) => !data.draft && (data.season === season || (data.season === following && startsInSeason(data.runDates[0]?.date, season)))),
+    getCollection('events', ({ data }) => !data.draft && (data.season === season || (data.season === following && startsInSeason(data.showDates[0]?.date, season)))),
   ]);
 
   let best: SiteWideNextShowing | null = null;

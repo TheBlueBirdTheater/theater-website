@@ -1,25 +1,9 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { getCurrentSeason } from '@utils/seasons';
-import { addDays, venueToday } from '@utils/showings';
+import { isBuildableSeason } from '@utils/seasons';
+import { venueToday } from '@utils/showings';
+import { getStatusFromDates, pickCurrent } from '@utils/schedule';
 
-const CURRENT_WINDOW_DAYS = 14;
-
-/**
- * Derives a display status from today's date and a sorted list of date strings, rather
- * than trusting a hand-maintained field — an entry shouldn't read as "Now Playing" until
- * it's within CURRENT_WINDOW_DAYS of opening. Shared by shows (runDates) and events (showDates).
- */
-export function getStatusFromDates(dates: string[], today: Date = new Date()): 'upcoming' | 'current' | 'past' {
-  if (dates.length === 0) return 'upcoming';
-
-  // Plain "YYYY-MM-DD" strings compare correctly; "today" is the venue's (Eastern) date.
-  const todayStr = venueToday(today);
-  const currentWindowStart = addDays(dates[0], -CURRENT_WINDOW_DAYS);
-
-  if (todayStr > dates[dates.length - 1]) return 'past';
-  if (todayStr >= currentWindowStart) return 'current';
-  return 'upcoming';
-}
+export { getStatusFromDates };
 
 export function getShowStatus(
   show: CollectionEntry<'shows'>,
@@ -56,17 +40,14 @@ export function getTicketState(
   return 'onSale';
 }
 
-export async function getCurrentShow() {
-  const currentSeason = getCurrentSeason();
-  const shows = (await getCollection('shows')).filter((show) => show.data.season === currentSeason);
-  const withStatus = shows.map((show) => ({ show, status: getShowStatus(show) }));
-
-  const current = withStatus.find((s) => s.status === 'current');
-  if (current) return current.show;
-
-  const nextUpcoming = withStatus
-    .filter((s) => s.status === 'upcoming' && s.show.data.runDates.length > 0)
-    .sort((a, b) => a.show.data.runDates[0].date.localeCompare(b.show.data.runDates[0].date));
-
-  return nextUpcoming[0]?.show ?? shows[0];
+/**
+ * The production featured on /tickets: playing now, else the soonest dated upcoming one (this
+ * season or next), else null. Drafts are skipped. Never falls back to a past show (TIX-01).
+ */
+export async function getCurrentShow(today: Date = new Date()) {
+  const shows = await getCollection('shows', ({ data }) => !data.draft && isBuildableSeason(data.season, today));
+  return pickCurrent(
+    shows.map((show) => ({ item: show, dates: show.data.runDates.map((rd) => rd.date) })),
+    today
+  );
 }

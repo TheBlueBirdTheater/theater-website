@@ -2,6 +2,7 @@ import { defineCollection, type SchemaContext } from 'astro:content';
 import { glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { LUDUS_SUBDOMAIN } from './data/ludus-subdomain';
+import { seasonMatchesDates } from './utils/schedule';
 
 /**
  * A URL that must live on OPTP's Ludus account (`https://<subdomain>.ludus.com/...`). Catches a
@@ -220,7 +221,7 @@ const auditionInfoFields = {
     .optional(),
 };
 
-/** Which season's program an entry belongs to — editor-set, not derived from its dates (see hint in config.yml). */
+/** Which season (calendar year) an entry belongs to. Editor-set, but must be the year of its last date (seasonMatchesDates). */
 const seasonField = z.string().regex(/^\d{4}$/, 'Format: 4-digit year, e.g. 2026');
 
 /** Shared by the live `shows` collection and the `archivedShows` collection it eventually feeds. */
@@ -279,6 +280,13 @@ const showSchema = ({ image }: SchemaContext) =>
     /** Hides this entry from the site (sitemap, listings, and its own page) without deleting it. */
     draft: z.boolean().optional(),
   }).superRefine((show, ctx) => {
+    if (!seasonMatchesDates(show.season, show.runDates.map((d) => d.date))) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['season'],
+        message: `Season ${show.season} is not the year of the last performance. Use that year (CMS: "Season"); for a run that crosses New Year, that is the later year.`,
+      });
+    }
     if (show.posterImage && !show.posterAlt) {
       ctx.addIssue({
         code: 'custom',
@@ -567,6 +575,13 @@ const eventSchema = ({ image }: SchemaContext) =>
     /** Hides this entry from the site (sitemap, listings, and its own page) without deleting it. */
     draft: z.boolean().optional(),
   }).superRefine((event, ctx) => {
+    if (!seasonMatchesDates(event.season, event.showDates.map((d) => d.date))) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['season'],
+        message: `Season ${event.season} is not the year of the last date. Use that year (CMS: "Season"); for dates that cross New Year, that is the later year.`,
+      });
+    }
     if (event.image && !event.imageAlt) {
       ctx.addIssue({
         code: 'custom',
@@ -746,6 +761,9 @@ const homepage = defineCollection({
     heroEyebrow: z.string(),
     heroTitle: z.string(),
     heroDescription: z.string(),
+    /** Hero buttons. The primary one is gold; keep labels short so both fit side by side. */
+    heroPrimaryCta: z.object({ label: z.string(), href: linkString }),
+    heroSecondaryCta: z.object({ label: z.string(), href: linkString }),
     historyBannerEyebrow: z.string(),
     historyBannerTitle: z.string(),
     venueInfoStripTitle: z.string(),
@@ -792,13 +810,14 @@ const labels = defineCollection({
     }),
     /** Visually-hidden suffix announced on links that open in a new tab, e.g. "(opens in new tab)". */
     newTabLabel: z.string(),
-    /** Labels for the homepage hero animation pause/play toggle (WCAG 2.2.2). */
-    motionPauseLabel: z.string(),
-    motionPlayLabel: z.string(),
+    /** Screen-reader name for the embedded Ludus ticketing frame on /tickets (WCAG 4.1.2). */
+    ludusWidgetTitle: z.string(),
     /** Legal pages: prefix before the effective date, e.g. "Effective". */
     legalEffectiveLabel: z.string(),
     /** Legal pages: prefix before the document version, e.g. "Version". */
     legalVersionLabel: z.string(),
+    /** Shown on the home page, /shows/ and /tickets/ when no show or event is coming up. */
+    noShowsMessage: z.string(),
   })),
 });
 

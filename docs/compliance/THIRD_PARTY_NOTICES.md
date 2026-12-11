@@ -18,7 +18,6 @@ Both are licensed under the SIL Open Font License, Version 1.1 (https://openfont
 
 ## Software
 
-- **three.js**, © 2010–present three.js authors. MIT License.
 - **Astro**, © 2021 Fred K. Schott and Astro contributors. MIT License.
 - **Tailwind CSS**, © Tailwind Labs, Inc. MIT License.
 - **daisyUI**, © Pouya Saadeghi. MIT License.

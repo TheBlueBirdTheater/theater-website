@@ -75,7 +75,7 @@ collections:
         name: season
         widget: string
         pattern: ["^\\d{4}$", "Enter a 4-digit year, e.g. 2026"]
-        hint: "The year of the OPTP season this show belongs to (usually the year it opens). To announce a show for next season early, enter next year — it will appear under “Coming Next Season”."
+        hint: "The year of the last performance (seasons are calendar years). For a run that crosses New Year, that is the later year, so its page stays up in January. The site will not publish if this does not match. A show dated next year appears under “Coming Next Season”."
       - label: Performed By
         name: performingGroup
         widget: string
@@ -120,8 +120,8 @@ collections:
         name: ludusShowId
         widget: string
         required: false
-        pattern: ["^\\d+$", "Numbers only — copy the number from the end of the show's Ludus link"]
-        hint: "Optional. The number at the end of this show's public Ludus link (optp.ludus.com/12345 → 12345). When set, Get Tickets goes straight to this show on Ludus; when empty, it goes to the site's Tickets page."
+        pattern: ["^\\d+$", "Numbers only: copy the number from the end of the show's Ludus link"]
+        hint: "Optional. The number at the end of this show's public Ludus link (optp.ludus.com/12345 → 12345). When set, Get Tickets goes straight to this show on Ludus; when empty, it goes to the ticket box on the site's Tickets page."
       # --- Know before you go ---
       - { label: Run Time, name: runTime, widget: string, required: false, hint: "Optional, e.g. '2 hours, including one 15-minute intermission'." }
       - { label: Doors Open (minutes before showtime), name: doorsOpenMinutesBefore, widget: number, value_type: int, min: 0, max: 180, required: false, hint: "Optional, e.g. 30." }
@@ -225,7 +225,7 @@ collections:
         name: season
         widget: string
         pattern: ["^\\d{4}$", "Enter a 4-digit year, e.g. 2026"]
-        hint: "The year of the OPTP season this event belongs to (an event just after New Year's can belong to the previous season)."
+        hint: "The year of the event's last date (seasons are calendar years). For dates that cross New Year, that is the later year, so the page stays up in January. The site will not publish if this does not match."
       - { label: Description, name: description, widget: text, hint: "What the event is. Shown on the event's page." }
       - { label: Presented By, name: host, widget: string, required: false, hint: "Optional. Who is presenting it, e.g. a visiting choir. Leave empty if OPTP is hosting." }
       - label: Performers
@@ -270,8 +270,8 @@ collections:
         name: ludusShowId
         widget: string
         required: false
-        pattern: ["^\\d+$", "Numbers only — copy the number from the end of the event's Ludus link"]
-        hint: "Optional. The number at the end of this event's public Ludus link (optp.ludus.com/12345 → 12345). When empty, Get Tickets goes to the site's Tickets page."
+        pattern: ["^\\d+$", "Numbers only: copy the number from the end of the event's Ludus link"]
+        hint: "Optional. The number at the end of this event's public Ludus link (optp.ludus.com/12345 → 12345). When empty, Get Tickets goes to the ticket box on the site's Tickets page."
       - { label: Run Time, name: runTime, widget: string, required: false }
       - { label: Doors Open (minutes before start), name: doorsOpenMinutesBefore, widget: number, value_type: int, min: 0, max: 180, required: false }
       - { label: Dress Code, name: dressCode, widget: string, required: false }
@@ -345,7 +345,21 @@ collections:
         fields:
           - { label: "Opening Section: Small Heading", name: heroEyebrow, widget: string, hint: "The short line above the big heading, e.g. OPTP · Est. 1981" }
           - { label: "Opening Section: Big Heading", name: heroTitle, widget: string }
-          - { label: "Opening Section: Text", name: heroDescription, widget: text }
+          - { label: "Opening Section: Text", name: heroDescription, widget: text, hint: "One or two sentences. Long text pushes the buttons down on phones." }
+          - label: "Opening Section: Main Button"
+            name: heroPrimaryCta
+            widget: object
+            hint: "The gold button. Usually Get Tickets."
+            fields:
+              - { label: "Button Text", name: label, widget: string, hint: "Keep it to two or three words." }
+              - { label: "Link", name: href, widget: string, pattern: ["^(https://|mailto:|/)", "Start with / for a page on this site (e.g. /tickets/), or https://"], hint: "A page on this site, e.g. /tickets/" }
+          - label: "Opening Section: Second Button"
+            name: heroSecondaryCta
+            widget: object
+            hint: "The outlined button next to it. Usually See What's On."
+            fields:
+              - { label: "Button Text", name: label, widget: string, hint: "Keep it to two or three words." }
+              - { label: "Link", name: href, widget: string, pattern: ["^(https://|mailto:|/)", "Start with / for a page on this site (e.g. /shows/), or https://"], hint: "A page on this site, e.g. /shows/" }
           - { label: "History Section: Small Heading", name: historyBannerEyebrow, widget: string }
           - { label: "History Section: Heading", name: historyBannerTitle, widget: string, hint: "Avoid claims you can't back up, such as 'the largest'. The paragraph under it comes from Pages → About Page: History." }
           - { label: "“Know Before You Go” Heading", name: venueInfoStripTitle, widget: string }
@@ -812,10 +826,10 @@ collections:
           - { label: Ticket Fee Note, name: ticketFeeNote, widget: string, hint: "Shown in brackets after every ticket price, e.g. plus Ludus service fees." }
           - { label: "“Tickets on Sale” Button Text", name: ticketsOnSaleLabel, widget: string, pattern: ["[{]date[}]", "Include {date} where the date should appear"], hint: "Shown instead of Get Tickets before the on-sale date. Keep {date} — it's replaced with the date." }
           - { label: "Screen Readers: New Tab Warning", name: newTabLabel, widget: string, hint: "Read aloud after links that open in a new tab, e.g. (opens in new tab). Not visible on screen." }
-          - { label: "Homepage Animation: Pause Button", name: motionPauseLabel, widget: string }
-          - { label: "Homepage Animation: Play Button", name: motionPlayLabel, widget: string }
+          - { label: "Screen Readers: Ticketing Frame Name", name: ludusWidgetTitle, widget: string, hint: "Read aloud for the Ludus ticket box on the Tickets page, e.g. Buy tickets through Ludus. Not visible on screen." }
           - { label: "Privacy & Terms Pages: “Effective” Label", name: legalEffectiveLabel, widget: string }
           - { label: "Privacy & Terms Pages: “Version” Label", name: legalVersionLabel, widget: string }
+          - { label: "When Nothing Is Coming Up", name: noShowsMessage, widget: text, hint: "Shown on the homepage, Shows page and Tickets page when no show or event is on the calendar, such as between seasons. One or two short sentences." }
 
       - name: siteSettings
         label: "Ticketing & Forms (Ludus)"

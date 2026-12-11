@@ -62,7 +62,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
   </div>
 
   {photos.length > 0 && (
-    <dialog id="gallery-lightbox" data-lightbox aria-label="Gallery photo — full size">
+    <dialog id="gallery-lightbox" data-lightbox aria-label="Gallery photo, full size">
       <IconButton data-lightbox-close aria-label="Close" class="absolute top-3 right-3 z-10">
         <Icon icon={faXmark} class="h-4 w-4" />
       </IconButton>
@@ -95,7 +95,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       index = (i + photos.length) % photos.length;
       img!.src = photos[index].src;
       img!.alt = photos[index].alt;
-      dialog!.setAttribute('aria-label', `${photos[index].alt} — full size`);
+      dialog!.setAttribute('aria-label', `${photos[index].alt}, full size`);
     }
 
     document.querySelectorAll<HTMLElement>('[data-gallery-open]').forEach((thumb) => {

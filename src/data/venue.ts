@@ -43,13 +43,16 @@ export async function getVenueContact(): Promise<VenueContact> {
   };
 }
 
+/** The ticket widget on the site's own /tickets/ page (the `#buy-online` block). */
+export const SITE_TICKETS_URL = '/tickets/#buy-online';
+
 /**
  * Authoritative ticket link for a show/event: its own Ludus show page when `ludusShowId` is
  * set (get this from the show's Ludus event page -> More -> Share -> Public Share Link),
- * otherwise the site's own /tickets/ page — never a raw third-party fallback, so a show
- * without a specific Ludus ID still sends visitors somewhere useful (the general Ludus
- * portal, box-office contact, and whatever else IS individually linked from that page).
+ * otherwise the ticket widget on the site's own /tickets/ page. Never a raw third-party
+ * fallback, so a show without a specific Ludus ID still lands where tickets can be bought,
+ * with the box-office contact just below.
  */
 export function getTicketUrl(ludusShowId?: string): string {
-  return ludusShowId ? `https://${LUDUS_SUBDOMAIN}.ludus.com/${ludusShowId}` : '/tickets/';
+  return ludusShowId ? `https://${LUDUS_SUBDOMAIN}.ludus.com/${ludusShowId}` : SITE_TICKETS_URL;
 }

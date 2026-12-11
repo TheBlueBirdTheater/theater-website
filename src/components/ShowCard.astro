@@ -59,7 +59,7 @@ const badgeClasses = [
     <Tag href={archived ? undefined : `/shows/${show.id}/`} class="flex flex-col no-underline">
       <div class="border-line relative aspect-4/3 overflow-hidden border-b">
         {data.posterImage ? (
-          <Image src={data.posterImage} alt={data.posterAlt ?? data.title} format="webp" class="h-full w-full object-cover" loading="lazy" />
+          <Image src={data.posterImage} alt={data.posterAlt ?? data.title} format="webp" class="h-full w-full object-cover object-top" loading="lazy" />
         ) : (
           <ImagePlaceholder label="Poster coming soon" class="h-full w-full" />
         )}
@@ -84,13 +84,13 @@ const badgeClasses = [
         </p>
       </div>
     </Tag>
-    <div class="px-5.5 pb-5.5">
+    <div class="px-5.5 pb-2.5">
       <button
         type="button"
         aria-expanded="false"
         aria-controls={expandId}
         data-expand-toggle
-        class="text-primary font-body flex items-center gap-1.5 text-sm font-semibold"
+        class="text-primary font-body flex min-h-11 items-center gap-1.5 text-sm font-semibold"
       >
         Quick Look
         <span data-expand-icon class="inline-block transition-transform duration-200">
@@ -116,7 +116,7 @@ const badgeClasses = [
   <Tag href={archived ? undefined : `/shows/${show.id}/`} class:list={[...cardClasses, 'no-underline']}>
     <div class="border-line relative aspect-4/3 overflow-hidden border-b">
       {data.posterImage ? (
-        <Image src={data.posterImage} alt={data.posterAlt ?? data.title} format="webp" class="h-full w-full object-cover" loading="lazy" />
+        <Image src={data.posterImage} alt={data.posterAlt ?? data.title} format="webp" class="h-full w-full object-cover object-top" loading="lazy" />
       ) : (
         <ImagePlaceholder label="Poster coming soon" class="h-full w-full" />
       )}

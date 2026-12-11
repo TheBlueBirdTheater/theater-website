@@ -15,14 +15,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          # Match Netlify (netlify.toml NODE_VERSION = "22" = latest 22.x); some deps now need >=22.22.
+          # Match Netlify (netlify.toml NODE_VERSION = "22" = latest 22.x). astro 7.4 needs >=22.23.4.
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Venue time zone checks (machine in UTC and far-east zone)
+      - name: Venue time and show date checks (machine in UTC and far-east zone)
         run: |
-          TZ=UTC node --experimental-strip-types --no-warnings scripts/test-venue-time.mjs
-          TZ=Pacific/Auckland node --experimental-strip-types --no-warnings scripts/test-venue-time.mjs
+          for tz in UTC Pacific/Auckland; do
+            TZ=$tz node --experimental-strip-types --no-warnings scripts/test-venue-time.mjs
+            TZ=$tz node --experimental-strip-types --no-warnings scripts/test-show-dates.mjs
+          done
       - run: npx astro check
       - run: npm run build
       - run: node scripts/check-dist.mjs

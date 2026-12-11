@@ -69,8 +69,8 @@ mailing address `P.O. Box 1291, Orangeburg, SC 29116`, Facebook
 Still unconfirmed/placeholder — flagged with `TODO` or inline comments in the code, don't treat as
 final and don't invent a replacement value yourself:
 
-- **Production domain** `optp.org` — used as the `site` fallback in `astro.config.mjs` and
-  `SITE_URL` in `venue.ts`, marked "unconfirmed per BRAND/CONTACT spec."
+- **Production domain** `optp.org` — intended but not live. `SITE_URL` (`src/data/site-url.ts`)
+  defaults to `https://bluebirdtheater.netlify.app` until the cutover sets a `SITE_URL` env var.
 - **Donation platform URL** (`donate.astro`) — no third-party giving platform chosen yet.
 - Privacy policy and terms pages are boilerplate pending legal review.
 - Real photography — most images are stock/placeholder; `src/assets/README.md` notes the

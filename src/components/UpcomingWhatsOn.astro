@@ -4,6 +4,7 @@ import Button from '@components/Button.astro';
 import ShowCard from '@components/ShowCard.astro';
 import EventCard from '@components/EventCard.astro';
 import { getUpcomingWhatsOn } from '@utils/whatsOn';
+import { getEntry } from 'astro:content';
 
 interface Props {
   eyebrow?: string;
@@ -14,6 +15,7 @@ interface Props {
 }
 
 const { eyebrow = 'Coming Up', title = 'Next at the Blue Bird', count = 3, skip = 0 } = Astro.props as Props;
+const { data: labels } = (await getEntry('labels', 'labels'))!;
 
 const whatsOn = (await getUpcomingWhatsOn(count + skip)).slice(skip);
 ---
@@ -29,7 +31,7 @@ const whatsOn = (await getUpcomingWhatsOn(count + skip)).slice(skip);
       ))}
     </div>
   ) : (
-    <p class="font-body text-base-content mt-4">Our next season is coming together — check back soon!</p>
+    <p class="font-body text-base-content mt-4">{labels.noShowsMessage}</p>
   )}
   <Button href="/shows/" variant="secondary" class="mt-8">See Everything On Stage</Button>
 </section>

@@ -2,7 +2,8 @@
 import { getEntry } from 'astro:content';
 
 interface Props {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'inverse';
+  /** marquee and outline-inverse are for dark backgrounds such as the homepage hero. */
+  variant?: 'primary' | 'secondary' | 'ghost' | 'inverse' | 'marquee' | 'outline-inverse';
   size?: 'sm' | 'md' | 'lg';
   href?: string;
   type?: 'button' | 'submit';
@@ -21,6 +22,8 @@ const variantClasses = {
   secondary: 'btn-outline btn-primary',
   ghost: 'btn-ghost text-primary',
   inverse: 'bg-base-100 text-primary border-base-100 hover:bg-base-200',
+  marquee: 'bg-marquee-gold text-base-content border-marquee-gold hover:bg-marquee-gold-hover hover:border-marquee-gold-hover',
+  'outline-inverse': 'btn-outline border-2 border-base-100 text-base-100 hover:bg-base-100 hover:border-base-100 hover:text-primary',
 };
 
 const sizeClasses = {

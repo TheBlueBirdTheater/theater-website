@@ -1,12 +1,32 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Button from '@components/Button.astro';
+
+// The places most visitors are looking for, so a broken link is not a dead end.
+// Labels match the footer's own links.
+const links = [
+  { href: '/shows/', label: 'Current Season' },
+  { href: '/tickets/', label: 'Tickets' },
+  { href: '/visit/', label: 'Visit' },
+  { href: '/auditions/', label: 'Auditions' },
+  { href: '/contact/', label: 'Contact & FAQ' },
+];
 ---
 
 <DefaultLayout title="Page Not Found" description="The page you're looking for doesn't exist." noindex>
-  <div class="mx-auto max-w-xl px-4 py-24 text-center">
+  <div class="mx-auto flex min-h-[60svh] max-w-xl flex-col items-center justify-center px-4 py-24 text-center">
     <h1 class="font-heading text-base-content text-4xl font-bold">404</h1>
     <p class="font-body text-base-content mt-4">Sorry, we couldn't find that page.</p>
     <Button href="/" variant="primary" class="mt-6">Back to Home</Button>
+    <nav aria-labelledby="not-found-links" class="mt-10">
+      <h2 id="not-found-links" class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">
+        Or try
+      </h2>
+      <ul class="font-body mt-3 flex flex-wrap justify-center gap-x-6 gap-y-1">
+        {links.map((l) => (
+          <li><a href={l.href} class="link link-primary inline-block py-2.5">{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
   </div>
 </DefaultLayout>

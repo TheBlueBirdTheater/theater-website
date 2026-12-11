@@ -25,7 +25,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 
 <DefaultLayout
   title="Visit"
-  description="Plan your visit to the Blue Bird Theatre in downtown Orangeburg, SC — address, parking, accessibility, and what to expect."
+  description="Plan your visit to the Blue Bird Theatre in downtown Orangeburg, SC: address, parking, accessibility, and what to expect."
 >
   <Schema schema={breadcrumbSchema} />
 
@@ -53,14 +53,14 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">What to Expect</h2>
       <p class="font-body text-base-content mt-2">{showtimesFaq.data.answer}</p>
       <p class="font-body text-base-content mt-2">
-        Doors-open time varies by show — check your show's own page for its exact time. Concessions are typically available in the lobby before the show and during intermission.
+        Doors-open time varies by show. Check your show's own page for its exact time. Concessions are typically available in the lobby before the show and during intermission.
       </p>
     </div>
 
     <div class="mt-8">
       <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Accessibility</h2>
       <p class="font-body text-base-content mt-2">
-        If you have an accessibility need — seating, hearing, or otherwise — contact us ahead of your visit at{' '}
+        If you have an accessibility need (seating, hearing, or otherwise), contact us ahead of your visit at{' '}
         <a href={`tel:${contact.phone}`} class="link link-primary">{contact.phone}</a> or{' '}
         <a href={`mailto:${contact.email}`} class="link link-primary">{contact.email}</a> and we'll do our best to accommodate you.
         Individual shows may list additional accessibility notes on their own pages.

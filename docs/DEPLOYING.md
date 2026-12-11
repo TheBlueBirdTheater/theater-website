@@ -15,12 +15,48 @@ Netlify watches the repo. On a push, it runs the build defined in `netlify.toml`
 ```
 
 `npm run build` runs `astro build`, which generates the whole site as static files into `dist/`;
-Netlify publishes that folder. The Node version is pinned in `netlify.toml`
-(`NODE_VERSION = "22.12.0"`) so the build environment matches what's expected locally.
+Netlify publishes that folder. The Node version is set in `netlify.toml` (`NODE_VERSION = "22"`, the
+latest 22.x, same as CI). astro 7.4 needs Node 22.23.4 or newer, so never pin an older exact
+version there: Netlify builds would fail while CI stays green, and the live site would silently
+stop updating (this happened from 2026-12-07 until the fix on `feat/marquee-hero`; audit OPS-01).
 
 Netlify's normal preview-deploy behavior applies here too: pushes to branches other than the
 production branch get their own preview URL, separate from the live site, so a change can be
 reviewed before it reaches visitors.
+
+## Scheduled rebuilds
+
+Because the site is built ahead of time, anything that depends on today's date is fixed at the last
+build: which production is "Now Playing", which performances are past, whether tickets show as on
+sale, the season, and the footer's copyright year. A CMS publish rebuilds the site, but a quiet week
+does not.
+
+`.github/workflows/scheduled-rebuild.yml` fixes this cheaply. Every morning it reads
+`/rebuild-schedule.json` from the live site. That file is written at build time and lists the build
+date and every date on which a new build would change the site: the start of each 14-day "Now
+Playing" window, on-sale days, the day after each performance or audition, and January 1. Only when
+one of those dates has passed since the last build does the workflow call a Netlify build hook. A
+missed day is caught up the next morning.
+
+That is about 6 to 8 builds per production plus one for New Year, instead of 30 a month. Under
+Netlify's credit-based plans each production deploy uses 15 credits (300 a month on the Free plan),
+so a season of 6 productions uses roughly 750 credits a year, about 60 a month. A plain daily
+rebuild would use about 450 a month. A failed build also leaves the date due, so it is retried each
+morning until a build succeeds; watch the Netlify deploy list if builds start failing.
+
+**To turn it on** (after the PR that adds it is merged):
+
+1. Netlify: Site configuration, Build & deploy, Build hooks, Add build hook. Name it "Scheduled
+   rebuild", branch `main`. Copy the URL. Treat it as a secret: anyone with it can start builds.
+2. GitHub: the repository's Settings, Secrets and variables, Actions, New repository secret, named
+   `NETLIFY_BUILD_HOOK`, with that URL as the value.
+3. Optional: at the optp.org cutover, add a repository **variable** `SITE_URL` with the new address.
+4. Test it from the Actions tab: Scheduled rebuild, Run workflow. The log says whether a rebuild was
+   due and whether one was triggered.
+
+Until the secret exists, the workflow only logs what it would have done. GitHub pauses scheduled
+workflows after 60 days without repository activity; re-enable it from the Actions tab if that
+happens.
 
 ## Decap CMS's login (Netlify Functions)
 
@@ -58,17 +94,27 @@ This one exists because the FAQ page was merged into `/contact/` — anyone with
 link (or a search-engine result pointing at it) still lands somewhere real. If you rename or merge
 a page, add a redirect like this rather than letting the old URL 404.
 
-## Where the placeholder production domain comes from
+## Where the site's own URL comes from
 
-You may notice `optp.org` referenced as this site's domain in a few places, even though that's not
-a confirmed final domain yet (see the branding skill's placeholder list). That value comes from
-`src/data/site-url.ts` — a single `SITE_URL` constant, shared by `astro.config.mjs` (Astro's
-`site` config, used for things like the sitemap and canonical URLs) and `src/data/venue.ts`. On
-Netlify, it's overridden automatically: Netlify sets a `URL` environment variable at build time to
-the site's real domain (a custom domain if one is attached, otherwise the `*.netlify.app`
-subdomain), and `SITE_URL` prefers that over the placeholder. So the placeholder only ever shows up
-in a build that isn't running on Netlify (e.g. building locally) — it's not a sign that anything's
-misconfigured on the live site.
+Canonical URLs, Open Graph tags, the sitemap and `robots.txt` all use one constant, `SITE_URL` in
+`src/data/site-url.ts` (shared by `astro.config.mjs` and `src/data/venue.ts`). It is
+`https://bluebirdtheater.netlify.app` unless a `SITE_URL` environment variable is set.
+
+It deliberately does **not** use Netlify's built-in `URL` variable. That variable is whatever custom
+domain is marked primary in Netlify's domain settings, and a stale entry there (`optp.wesdevpro.com`,
+which no longer resolves) once pointed every canonical, share image and sitemap link at a dead host
+(audit SEO-01). `node scripts/check-dist.mjs` fails **CI** (GitHub Actions, on pull requests and
+pushes to `main`) if any of those URLs uses a host other than `SITE_URL`. Netlify's own build does
+not run it, so CI checks the default host only: after changing `SITE_URL` in Netlify, check the
+live page source as described below.
+
+The CMS sign-in (`netlify/functions/callback.mts`) uses the same `SITE_URL` variable to decide which
+site may receive an editor's GitHub token, and also ignores Netlify's `URL` for the same reason.
+
+**At the optp.org cutover:** set `SITE_URL=https://optp.org` in Netlify (Site configuration →
+Environment variables, production context only, with both the **Builds** and **Functions** scopes so
+that editors can sign in to `/admin` on optp.org), redeploy, then check the page source of the home
+page for `rel="canonical"`. Deploy previews keep using the default and are `noindex` anyway.
 
 ## WebMCP
 
