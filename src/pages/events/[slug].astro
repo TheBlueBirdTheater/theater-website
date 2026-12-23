@@ -91,7 +91,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
         class="border-line rounded-lg aspect-4/5 w-full border object-cover shadow-card"
       />
     ) : (
-      <div class="border-line rounded-lg bg-base-200 text-base-content/60 font-body flex aspect-4/5 w-full items-center justify-center border text-sm">
+      <div class="border-line rounded-lg bg-base-200 text-base-content/70 font-body flex aspect-4/5 w-full items-center justify-center border text-sm">
         {formatEventDates(data.showDates)}
       </div>
     )}
@@ -99,7 +99,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       <h1 class="font-heading text-base-content text-[2.75rem] leading-[1.08] font-semibold tracking-[-0.01em]">
         {data.title}
       </h1>
-      {data.host && <p class="font-body text-base-content/60 mt-2 text-[1.1875rem] italic">Presented by {data.host}</p>}
+      {data.host && <p class="font-body text-base-content/70 mt-2 text-[1.1875rem] italic">Presented by {data.host}</p>}
       <p class="font-body text-base-content mt-4">{data.description}</p>
 
       <div class="mt-7 grid gap-4.5 sm:grid-cols-2">
