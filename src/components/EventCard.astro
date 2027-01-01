@@ -4,13 +4,13 @@ import { Image } from 'astro:assets';
 import Badge from '@components/Badge.astro';
 import ImagePlaceholder from '@components/ImagePlaceholder.astro';
 import { formatEventDates, formatTime } from '@utils/dates';
-import { getEventStatus } from '@utils/shows';
+import { getEventStatus, pageSlug } from '@utils/shows';
 
 interface Props {
   /** Heading level for the card title — h2 when the card list sits directly under the page h1. */
   headingLevel?: 'h2' | 'h3';
   event: CollectionEntry<'events'> | CollectionEntry<'archivedEvents'>;
-  /** Renders as a plain, non-linking card — used on the season archive page where no detail page exists. */
+  /** Season archive page: no status badge, since the page itself says these are past. */
   archived?: boolean;
   /** Renders with reduced opacity/grayscale, but still links through — used for past events on /shows/. */
   muted?: boolean;
@@ -21,18 +21,17 @@ interface Props {
 const { event, archived = false, muted = false, hideUpcomingBadge = false, headingLevel = 'h3' } = Astro.props as Props;
 const TitleTag = headingLevel;
 const { data } = event;
-const Tag = archived ? 'div' : 'a';
 
 const singleDateTimes = data.showDates.length === 1 ? data.showDates[0].times : undefined;
-const status = getEventStatus(event as CollectionEntry<'events'>);
+const status = getEventStatus(event);
 const showBadge = !archived && !(status === 'upcoming' && hideUpcomingBadge);
 ---
 
-<Tag
-  href={archived ? undefined : `/events/${event.id}/`}
+<a
+  href={`/events/${pageSlug(event)}/`}
   class:list={[
     'border-line bg-base-100 flex flex-col overflow-hidden rounded-lg border no-underline shadow-card',
-    !archived && 'hover-lift',
+    'hover-lift',
     muted && 'card-muted',
   ]}
 >
@@ -67,4 +66,4 @@ const showBadge = !archived && !(status === 'upcoming' && hideUpcomingBadge);
       {singleDateTimes && singleDateTimes.length > 0 && ` · ${singleDateTimes.map((t) => formatTime(t.time)).join(' & ')}`}
     </p>
   </div>
-</Tag>
+</a>

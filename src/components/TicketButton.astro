@@ -8,13 +8,15 @@ interface Props {
   state: TicketState;
   href: string;
   onSaleDate?: string;
+  /** ISO instant the run ends; the browser hides the button after it (src/scripts/expire.ts). */
+  expires?: string;
   variant?: 'primary' | 'secondary' | 'ghost' | 'inverse';
   size?: 'sm' | 'md' | 'lg';
   class?: string;
   label?: string;
 }
 
-const { state, href, onSaleDate, variant = 'primary', size = 'md', class: className, label = 'Get Tickets' } =
+const { state, href, onSaleDate, expires, variant = 'primary', size = 'md', class: className, label = 'Get Tickets' } =
   Astro.props as Props;
 
 const { data: copy } = (await getEntry('labels', 'labels'))!;
@@ -23,7 +25,7 @@ const onSaleText =
 ---
 
 {state === 'onSale' && (
-  <Button href={href} variant={variant} size={size} class={className}>{label}</Button>
+  <Button href={href} variant={variant} size={size} class={className} data-expires={expires}>{label}</Button>
 )}
 {state === 'upcoming' && (
   <span

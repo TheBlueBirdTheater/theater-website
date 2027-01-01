@@ -20,6 +20,8 @@ const { data: labels } = (await getEntry('labels', 'labels'))!;
 const whatsOn = (await getUpcomingWhatsOn(count + skip)).slice(skip);
 ---
 
+{/* Nothing beyond the featured production: say nothing, rather than "no production on the calendar" under one. */}
+{(whatsOn.length > 0 || skip === 0) && (
 <section class="mx-auto max-w-(--container-max) px-4 py-14 md:py-16">
   <SectionHeading eyebrow={eyebrow} title={title} />
   {whatsOn.length > 0 ? (
@@ -35,3 +37,4 @@ const whatsOn = (await getUpcomingWhatsOn(count + skip)).slice(skip);
   )}
   <Button href="/shows/" variant="secondary" class="mt-8">See Everything On Stage</Button>
 </section>
+)}

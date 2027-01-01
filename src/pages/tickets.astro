@@ -6,13 +6,12 @@ import Button from '@components/Button.astro';
 import InfoRow from '@components/InfoRow.astro';
 import LudusWidget from '@components/LudusWidget.astro';
 import { buildEventSchema, buildBreadcrumbSchema, OPTP_NAME } from '@utils/schema';
-import { getCurrentShow } from '@utils/shows';
+import { eventShowings, getCurrentShow, getOfferUrl, getTicketState, showShowings } from '@utils/shows';
 import { getUpcomingWhatsOn } from '@utils/whatsOn';
 import { getVenueContact, getTicketUrl, SITE_TICKETS_URL, THEATRE_NAME } from '@data/venue';
-import { getTicketState } from '@utils/shows';
 import TicketButton from '@components/TicketButton.astro';
 import { formatDateRange, formatEventDates } from '@utils/dates';
-import { toVenueIsoString } from '@utils/showings';
+import { runEndsAt, toVenueIsoString } from '@utils/showings';
 import { getEntry } from 'astro:content';
 
 const currentShow = await getCurrentShow();
@@ -41,7 +40,7 @@ const upcomingEventSchemas = upcoming.flatMap((item) => {
         venueName: data.venue,
         venueAddress: contact.address,
         performerName: data.performingGroup ?? OPTP_NAME,
-        offerUrl: getTicketUrl(data.ludusShowId),
+        offerUrl: getOfferUrl(getTicketState({ hasDates: true, onSaleDate: data.ticketsOnSaleDate, allShowingsPast: false }), data.ludusShowId, first.date),
         offerPrice: data.ticketPrice,
         description: data.synopsis,
         imageUrl: data.posterImage?.src,
@@ -60,7 +59,7 @@ const upcomingEventSchemas = upcoming.flatMap((item) => {
       venueName: THEATRE_NAME,
       venueAddress: contact.address,
       performerName: data.host,
-      offerUrl: getTicketUrl(data.ludusShowId),
+      offerUrl: getOfferUrl(getTicketState({ hasDates: true, onSaleDate: data.ticketsOnSaleDate, allShowingsPast: false }), data.ludusShowId, first.date),
       offerPrice: data.ticketPrice,
       description: data.description,
       imageUrl: data.image?.src,
@@ -104,9 +103,10 @@ const breadcrumbSchema = buildBreadcrumbSchema([
            down instead: the featured production always has a buy button near the top. */}
         {currentShowTicketUrl && (
           <TicketButton
-            state={getTicketState({ onSaleDate: currentShow.data.ticketsOnSaleDate, allShowingsPast: false })}
+            state={getTicketState({ hasDates: true, onSaleDate: currentShow.data.ticketsOnSaleDate, allShowingsPast: false })}
             href={currentShowTicketUrl === SITE_TICKETS_URL ? '#buy-online' : currentShowTicketUrl}
             onSaleDate={currentShow.data.ticketsOnSaleDate}
+            expires={runEndsAt(showShowings(currentShow))}
             size="lg"
             label="Buy Tickets"
             class="mt-6"
@@ -130,7 +130,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
             const ticketPrice = item.entry.data.ticketPrice;
             const onSaleDate = item.entry.data.ticketsOnSaleDate;
             // `upcoming` never includes past items, so only the on-sale date matters here.
-            const ticketState = getTicketState({ onSaleDate, allShowingsPast: false });
+            const ticketState = getTicketState({ hasDates: true, onSaleDate, allShowingsPast: false });
             return (
               <li class="flex flex-wrap items-center justify-between gap-3 p-5">
                 <div>
@@ -138,7 +138,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
                   <p class="font-body text-base-content/70 mt-1 text-sm">{dateLabel}{ticketPrice ? `, ${ticketPrice} (${labels.ticketFeeNote})` : ''}</p>
                 </div>
                 {ticketUrl !== SITE_TICKETS_URL ? (
-                  <TicketButton state={ticketState} href={ticketUrl} onSaleDate={onSaleDate} variant="secondary" />
+                  <TicketButton state={ticketState} href={ticketUrl} onSaleDate={onSaleDate} expires={runEndsAt(item.kind === 'show' ? showShowings(item.entry) : eventShowings(item.entry))} variant="secondary" />
                 ) : (
                   <a href={href} class="font-body text-base-content/70 text-sm font-medium">More details →</a>
                 )}

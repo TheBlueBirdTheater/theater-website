@@ -13,8 +13,9 @@ import RentalsTeaser from '@components/RentalsTeaser.astro';
 import StatsBand from '@components/StatsBand.astro';
 import { buildPerformingGroupSchema, buildTheaterVenueSchema, buildEventSchema, OPTP_NAME, THEATRE_NAME } from '@utils/schema';
 import { getUpcomingWhatsOn } from '@utils/whatsOn';
+import { getOfferUrl, getTicketState } from '@utils/shows';
 import { toVenueIsoString } from '@utils/showings';
-import { getVenueContact, getTicketUrl } from '@data/venue';
+import { getVenueContact } from '@data/venue';
 import { getEntry } from 'astro:content';
 
 const contact = await getVenueContact();
@@ -34,6 +35,7 @@ const performingGroupSchema = buildPerformingGroupSchema({
 });
 
 const [featured] = await getUpcomingWhatsOn(1);
+const ticketStateOf = (onSaleDate?: string) => getTicketState({ hasDates: true, onSaleDate, allShowingsPast: false });
 const featuredEventSchema = (() => {
   if (!featured) return null;
   if (featured.kind === 'show') {
@@ -47,7 +49,7 @@ const featuredEventSchema = (() => {
       venueName: entry.data.venue,
       venueAddress: contact.address,
       performerName: entry.data.performingGroup ?? OPTP_NAME,
-      offerUrl: getTicketUrl(entry.data.ludusShowId),
+      offerUrl: getOfferUrl(ticketStateOf(entry.data.ticketsOnSaleDate), entry.data.ludusShowId, firstRunDate.date),
       offerPrice: entry.data.ticketPrice,
       description: entry.data.synopsis,
       imageUrl: entry.data.posterImage?.src,
@@ -64,7 +66,7 @@ const featuredEventSchema = (() => {
     venueName: THEATRE_NAME,
     venueAddress: contact.address,
     performerName: entry.data.host,
-    offerUrl: getTicketUrl(entry.data.ludusShowId),
+    offerUrl: getOfferUrl(ticketStateOf(entry.data.ticketsOnSaleDate), entry.data.ludusShowId, firstShowDate.date),
     offerPrice: entry.data.ticketPrice,
     description: entry.data.description,
     imageUrl: entry.data.image?.src,

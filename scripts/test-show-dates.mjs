@@ -3,7 +3,7 @@
 //   TZ=UTC node --experimental-strip-types scripts/test-show-dates.mjs
 // (CI also runs it with TZ=Pacific/Auckland to prove the machine zone doesn't matter).
 import assert from 'node:assert/strict';
-import { getStatusFromDates, isRebuildDue, pickCurrent, rebuildDates, seasonMatchesDates, startsInSeason } from '../src/utils/schedule.ts';
+import { getStatusFromDates, getTicketState, isCarriedOver, isRebuildDue, pickCurrent, rebuildDates, seasonMatchesDates, startsInSeason } from '../src/utils/schedule.ts';
 
 let passed = 0;
 function check(name, fn) {
@@ -99,6 +99,22 @@ check('listing: a run crossing New Year (season 2027) is listed in 2026, where i
   assert.equal(startsInSeason('2026-12-26', '2026'), true);
   assert.equal(startsInSeason('2027-01-08', '2026'), false);
   assert.equal(startsInSeason(undefined, '2026'), false);
+});
+
+const tickets = (over, date) => getTicketState({ hasDates: true, allShowingsPast: false, ...over }, noonOf(date));
+check('tickets: an undated production never has a button, even with an on-sale date', () => {
+  assert.equal(tickets({ hasDates: false }, '2027-01-01'), 'unannounced');
+  assert.equal(tickets({ hasDates: false, onSaleDate: '2026-12-01' }, '2027-01-01'), 'unannounced');
+});
+check('tickets: past once the run ends, upcoming before the on-sale date, else on sale', () => {
+  assert.equal(tickets({ allShowingsPast: true }, '2027-01-01'), 'past');
+  assert.equal(tickets({ onSaleDate: '2027-06-01' }, '2027-05-31'), 'upcoming');
+  assert.equal(tickets({ onSaleDate: '2027-06-01' }, '2027-06-01'), 'onSale');
+});
+check('carried over: undated from an earlier season is still to come; dated or current is not', () => {
+  assert.equal(isCarriedOver('2026', [], '2027'), true);
+  assert.equal(isCarriedOver('2026', carol, '2027'), false);
+  assert.equal(isCarriedOver('2027', [], '2027'), false);
 });
 
 console.log(`\n${passed} checks passed`);

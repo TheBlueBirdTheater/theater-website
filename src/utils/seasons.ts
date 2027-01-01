@@ -10,7 +10,15 @@ export function getNextSeason(today: Date = new Date()): string {
   return String(Number(getCurrentSeason(today)) + 1);
 }
 
-/** Current season and next season (if announced) both get real pages; anything older archives. */
-export function isBuildableSeason(season: string, today: Date = new Date()): boolean {
+/** Entries that can be featured as "now" or "next": the current season and the one after it. */
+export function isActiveSeason(season: string, today: Date = new Date()): boolean {
   return season === getCurrentSeason(today) || season === getNextSeason(today);
+}
+
+/**
+ * Every season up to the next one gets real pages, permanently: links on posters, Facebook and
+ * search results keep working after a run ends. Only seasons further ahead wait their turn.
+ */
+export function hasPublicPage(season: string, today: Date = new Date()): boolean {
+  return Number(season) <= Number(getNextSeason(today));
 }

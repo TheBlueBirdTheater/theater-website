@@ -3,7 +3,8 @@
 // Reads /rebuild-schedule.json from the live site (written by src/pages/rebuild-schedule.json.ts
 // at build time) and triggers a Netlify build through the NETLIFY_BUILD_HOOK secret only when a
 // date that changes the site has passed since that build. Most days it does nothing, so it costs
-// no Netlify credits. Without the secret it only reports what it would have done.
+// no Netlify credits. Without the secret it fails when a rebuild is due, so the run shows red and
+// GitHub emails the person who owns the schedule: a silent pass once left a closed show on sale.
 //
 // Run locally: node --experimental-strip-types scripts/scheduled-rebuild.mjs
 import { isRebuildDue } from '../src/utils/schedule.ts';
@@ -31,8 +32,8 @@ console.log(`Live build from ${schedule.builtOn}; venue date ${today}; rebuild $
 if (!due) process.exit(0);
 
 if (!hook) {
-  console.log('::notice::A rebuild is due, but the NETLIFY_BUILD_HOOK secret is not set, so none was triggered.');
-  process.exit(0);
+  console.error('::error::A rebuild is due, but the NETLIFY_BUILD_HOOK secret is not set, so the live site is out of date. See docs/DEPLOYING.md, "Scheduled rebuilds".');
+  process.exit(1);
 }
 
 const trigger = await fetch(hook, { method: 'POST' });

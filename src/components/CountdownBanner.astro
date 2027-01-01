@@ -14,9 +14,11 @@ interface Props {
   /** Shows a "Get Tickets" button under the title. Pass it only while tickets are on sale. */
   ticketUrl?: string;
   ticketPrice?: string;
+  /** ISO instant the run ends; the browser hides the ticket button after it. */
+  ticketsExpire?: string;
 }
 
-const { next, isPast, title, kind, ticketUrl, ticketPrice } = Astro.props as Props;
+const { next, isPast, title, kind, ticketUrl, ticketPrice, ticketsExpire } = Astro.props as Props;
 const { data: copy } = (await getEntry('labels', 'labels'))!;
 const targetUtc =!isPast && next ? toUtcInstant(next) : null;
 
@@ -46,7 +48,7 @@ const hourLabel = (n: number) => (n === 1 ? 'Hr' : 'Hrs');
           </noscript>
         )}
         {ticketUrl && (
-          <Button href={ticketUrl} variant="inverse" size="sm" class="mt-2">Get Tickets</Button>
+          <Button href={ticketUrl} variant="inverse" size="sm" class="mt-2" data-expires={ticketsExpire}>Get Tickets</Button>
         )}
         {ticketPrice && <p class="font-body mt-1 text-xs opacity-80">{ticketPrice} ({copy.ticketFeeNote})</p>}
       </div>

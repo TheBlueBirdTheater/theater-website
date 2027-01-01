@@ -15,6 +15,7 @@
 //   7. The sitemap lists no page marked noindex (audit SEO-02).
 //   8. Indexable pages have a unique <title> and meta description.
 //   9. dist/rebuild-schedule.json (read by the scheduled rebuild) is well formed.
+//  10. No page ships a ticket button for a run that is already over (src/components/TicketButton.astro).
 //
 // These are regression aids, not proof of compliance — see docs/compliance/TEST_RESULTS.md.
 import { readdir, readFile, stat } from 'node:fs/promises';
@@ -190,6 +191,14 @@ for (const file of htmlFiles) {
     if (new URL(value, SITE_URL).host !== SITE_HOST) fail('site-url', `${page}: ${value} is not on ${SITE_HOST}`);
   }
 }
+// 10: a closed production must never ship with a live ticket button.
+for (const file of htmlFiles) {
+  const html = await readFile(file, 'utf8');
+  for (const [, ends] of html.matchAll(/\sdata-expires="([^"]+)"/g)) {
+    if (!(Date.parse(ends) > Date.now())) fail('tickets', `${rel(file)}: ticket button for a run that ended ${ends}`);
+  }
+}
+
 // 8: indexable pages have unique titles and meta descriptions (search results show both).
 const seen = { title: new Map(), description: new Map() };
 for (const file of htmlFiles) {

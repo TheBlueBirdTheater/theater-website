@@ -15,30 +15,27 @@ import CountdownBanner from '@components/CountdownBanner.astro';
 import AuditionNotice from '@components/AuditionNotice.astro';
 import { faShirt } from '@fortawesome/free-solid-svg-icons';
 import { buildEventSchema, buildBreadcrumbSchema, OPTP_NAME } from '@utils/schema';
-import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { getEntry, type CollectionEntry } from 'astro:content';
 import { getVenueContact, getTicketUrl } from '@data/venue';
-import { formatDate, formatTime } from '@utils/dates';
-import { getShowStatus, getTicketState } from '@utils/shows';
+import { DATES_UNANNOUNCED, formatDate, formatTime } from '@utils/dates';
+import { getOfferUrl, getShowStatus, getShowsWithPages, getTicketState, pageSlug, showShowings } from '@utils/shows';
+import Button from '@components/Button.astro';
 import TicketButton from '@components/TicketButton.astro';
-import { getNextShowing, toVenueIsoString, type Showing } from '@utils/showings';
+import { getNextShowing, runEndsAt, toVenueIsoString } from '@utils/showings';
 import { formatAccessibilitySummary } from '@utils/accessibility';
 import { isAuditionActive } from '@utils/auditions';
-import { isBuildableSeason } from '@utils/seasons';
 import { getPinnedFaq } from '@utils/faqs';
 import { truncate } from '@utils/text';
 
 export async function getStaticPaths() {
-  const shows = await getCollection('shows', ({ data }) => !data.draft);
-  return shows
-    .filter((show) => isBuildableSeason(show.data.season))
-    .map((show) => ({
-      params: { slug: show.id },
-      props: { show },
-    }));
+  return (await getShowsWithPages()).map((show) => ({
+    params: { slug: pageSlug(show) },
+    props: { show },
+  }));
 }
 
 interface Props {
-  show: CollectionEntry<'shows'>;
+  show: CollectionEntry<'shows'> | CollectionEntry<'archivedShows'>;
 }
 
 const { show } = Astro.props as Props;
@@ -52,14 +49,9 @@ const ticketUrl = getTicketUrl(data.ludusShowId);
 
 const venueAddress = `${data.venue}, ${contact.address.streetAddress}, ${contact.address.addressLocality}, ${contact.address.addressRegion} ${contact.address.postalCode}`;
 
-const showings: Showing[] = data.runDates.map((rd) => ({
-  date: rd.date,
-  time: rd.time,
-  label: rd.label,
-  accessibilityTag: rd.accessibilityTag,
-}));
+const showings = showShowings(show);
 const { next: nextShowing, isPast: allShowingsPast } = getNextShowing(showings);
-const ticketState = getTicketState({ onSaleDate: data.ticketsOnSaleDate, allShowingsPast });
+const ticketState = getTicketState({ hasDates: showings.length > 0, onSaleDate: data.ticketsOnSaleDate, allShowingsPast });
 const { data: labels } = (await getEntry('labels', 'labels'))!;
 
 const parkingFaq = await getPinnedFaq('venue-parking');
@@ -69,11 +61,11 @@ const eventSchemas = data.runDates.map((rd) =>
   buildEventSchema({
     name: data.title,
     startDate: toVenueIsoString(rd) ?? rd.date,
-    url: `/shows/${show.id}/`,
+    url: `/shows/${pageSlug(show)}/`,
     venueName: data.venue,
     venueAddress: contact.address,
     performerName: performingGroup,
-    offerUrl: ticketUrl,
+    offerUrl: getOfferUrl(ticketState, data.ludusShowId, rd.date),
     offerPrice: data.ticketPrice,
     description: data.synopsis,
     imageUrl: data.posterImage?.src,
@@ -83,7 +75,7 @@ const eventSchemas = data.runDates.map((rd) =>
 const breadcrumbItems = [
   { name: 'Home', url: '/' },
   { name: 'Shows', url: '/shows/' },
-  { name: data.title, url: `/shows/${show.id}/` },
+  { name: data.title, url: `/shows/${pageSlug(show)}/` },
 ];
 const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
 ---
@@ -99,7 +91,7 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
 
   {/* The page's own ticket button sits below the poster and dates (about 1,400 px down on a
      phone), so the banner offers one at the top while tickets are on sale. */}
-  <CountdownBanner next={nextShowing} isPast={allShowingsPast} ticketUrl={ticketState === 'onSale' ? ticketUrl : undefined} />
+  <CountdownBanner next={nextShowing} isPast={allShowingsPast} ticketUrl={ticketState === 'onSale' ? ticketUrl : undefined} ticketsExpire={runEndsAt(showings)} />
 
   <Breadcrumb items={breadcrumbItems} />
 
@@ -138,7 +130,7 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
       <div class="mt-7">
         <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Showtimes</h2>
         {data.runDates.length === 0 ? (
-          <p class="font-body text-base-content mt-2">TBA</p>
+          <p class="font-body text-base-content mt-2">{DATES_UNANNOUNCED}</p>
         ) : (
           <ul class="font-body text-base-content mt-2 space-y-1">
             {data.runDates.map((rd) => (
@@ -166,14 +158,15 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
         </p>
       )}
       <div class:list={['flex flex-wrap items-center gap-3', data.ticketPrice && ticketState !== 'past' ? 'mt-3' : 'mt-7']}>
-        <TicketButton state={ticketState} href={ticketUrl} onSaleDate={data.ticketsOnSaleDate} size="lg" />
-        <AddToCalendar
+        <TicketButton state={ticketState} href={ticketUrl} onSaleDate={data.ticketsOnSaleDate} expires={runEndsAt(showings)} size="lg" />
+        {ticketState === 'past' && <Button href="/shows/" size="lg">See What’s On</Button>}
+        {!allShowingsPast && <AddToCalendar
           title={data.title}
           address={venueAddress}
           showings={showings}
-          ticketUrl={ticketUrl}
+          ticketUrl={ticketState === 'onSale' ? ticketUrl : undefined}
           description={data.synopsis}
-        />
+        />}
         <ShareButton title={data.title} size="lg" />
       </div>
 
@@ -234,7 +227,7 @@ const breadcrumbSchema = buildBreadcrumbSchema(breadcrumbItems);
           <div class="mt-8">
             <AuditionNotice
               title={`Auditions for ${data.title}`}
-              readMoreHref={`/auditions/${show.id}/`}
+              readMoreHref={`/auditions/${pageSlug(show)}/`}
               auditions={data.auditions}
               fallbackContactEmail={contact.email}
             />

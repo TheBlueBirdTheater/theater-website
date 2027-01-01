@@ -3,7 +3,7 @@ import { getCurrentSeason, getNextSeason } from '@utils/seasons';
 import { getNextShowing, toUtcInstant, venueToday, type Showing } from '@utils/showings';
 import { getTicketUrl } from '@data/venue';
 import { getTicketState } from '@utils/shows';
-import { startsInSeason } from '@utils/schedule';
+import { isCarriedOver, startsInSeason } from '@utils/schedule';
 
 export type WhatsOnItem =
   | { kind: 'show'; entry: CollectionEntry<'shows'> }
@@ -34,9 +34,25 @@ async function getSeasonItems(season: string): Promise<WhatsOnItem[]> {
   ];
 }
 
+/** Announced in an earlier season but never dated: not performed, so still to come. */
+async function getCarriedOverItems(season: string): Promise<WhatsOnItem[]> {
+  const [shows, events] = await Promise.all([
+    getCollection('shows', ({ data }) => !data.draft && isCarriedOver(data.season, data.runDates.map((d) => d.date), season)),
+    getCollection('events', ({ data }) => !data.draft && isCarriedOver(data.season, data.showDates.map((d) => d.date), season)),
+  ]);
+  return [
+    ...shows.map((entry): WhatsOnItem => ({ kind: 'show', entry })),
+    ...events.map((entry): WhatsOnItem => ({ kind: 'event', entry })),
+  ];
+}
+
 async function getDisplaySeasonItems(season: string): Promise<WhatsOnItem[]> {
-  const [own, following] = await Promise.all([getSeasonItems(season), getSeasonItems(String(Number(season) + 1))]);
-  return [...own, ...following.filter((item) => startsInSeason(firstDate(item), season))];
+  const [own, following, carriedOver] = await Promise.all([
+    getSeasonItems(season),
+    getSeasonItems(String(Number(season) + 1)),
+    getCarriedOverItems(season),
+  ]);
+  return [...own, ...following.filter((item) => startsInSeason(firstDate(item), season)), ...carriedOver];
 }
 
 export interface WhatsOnGroups {
@@ -124,7 +140,7 @@ export async function getNextShowingSiteWide(season: string = getCurrentSeason()
       showHref: `/shows/${show.id}/`,
       kind: 'show',
       // No button before the on-sale date (the banner has no room for an "on sale" label).
-      ticketUrl: getTicketState({ onSaleDate: show.data.ticketsOnSaleDate, allShowingsPast: false }) === 'onSale'
+      ticketUrl: getTicketState({ hasDates: true, onSaleDate: show.data.ticketsOnSaleDate, allShowingsPast: false }) === 'onSale'
         ? getTicketUrl(show.data.ludusShowId)
         : undefined,
       ticketPrice: show.data.ticketPrice,
@@ -149,7 +165,7 @@ export async function getNextShowingSiteWide(season: string = getCurrentSeason()
       showTitle: event.data.title,
       showHref: `/events/${event.id}/`,
       kind: 'event',
-      ticketUrl: getTicketState({ onSaleDate: event.data.ticketsOnSaleDate, allShowingsPast: false }) === 'onSale'
+      ticketUrl: getTicketState({ hasDates: true, onSaleDate: event.data.ticketsOnSaleDate, allShowingsPast: false }) === 'onSale'
         ? getTicketUrl(event.data.ludusShowId)
         : undefined,
       ticketPrice: event.data.ticketPrice,

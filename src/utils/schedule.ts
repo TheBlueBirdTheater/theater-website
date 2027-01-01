@@ -53,6 +53,30 @@ export function seasonMatchesDates(season: string, dates: string[]): boolean {
   return latest.slice(0, 4) === season;
 }
 
+export type TicketState = 'onSale' | 'upcoming' | 'past' | 'unannounced';
+
+/**
+ * The one place that decides what a ticket button may do. 'unannounced' (no dates yet) and 'past'
+ * never show a button; 'upcoming' shows "on sale {date}"; only 'onSale' links out.
+ */
+export function getTicketState(
+  opts: { hasDates: boolean; onSaleDate?: string; allShowingsPast: boolean },
+  today: Date = new Date()
+): TicketState {
+  if (!opts.hasDates) return 'unannounced';
+  if (opts.allShowingsPast) return 'past';
+  if (opts.onSaleDate && venueToday(today) < opts.onSaleDate) return 'upcoming';
+  return 'onSale';
+}
+
+/**
+ * True for an entry announced in an earlier season that never got dates. It has not been
+ * performed, so it stays with what is coming up and is never listed in the archive.
+ */
+export function isCarriedOver(season: string, dates: string[], currentSeason: string): boolean {
+  return dates.length === 0 && Number(season) < Number(currentSeason);
+}
+
 /** Dates that change what a production's pages and listings show. */
 export interface ScheduleEntry {
   /** Performance (or event) dates, "YYYY-MM-DD". */

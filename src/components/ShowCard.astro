@@ -7,14 +7,15 @@ import Icon from '@components/Icon.astro';
 import ImagePlaceholder from '@components/ImagePlaceholder.astro';
 import { JR_OPTP_NAME, getTicketUrl } from '@data/venue';
 import { formatDateRange } from '@utils/dates';
-import { getShowStatus, getTicketState } from '@utils/shows';
+import { getShowStatus, getTicketState, pageSlug, showShowings } from '@utils/shows';
+import { runEndsAt } from '@utils/showings';
 import TicketButton from '@components/TicketButton.astro';
 
 interface Props {
   /** Heading level for the card title — h2 when the card list sits directly under the page h1. */
   headingLevel?: 'h2' | 'h3';
   show: CollectionEntry<'shows'> | CollectionEntry<'archivedShows'>;
-  /** Renders as a plain, non-linking card — used on the season archive page where no detail page exists. */
+  /** Season archive page: no status badge or ticket link, since the page itself says these are past. */
   archived?: boolean;
   /** Renders with reduced opacity/grayscale, but still links through — used for past shows on /shows/. */
   muted?: boolean;
@@ -27,24 +28,21 @@ interface Props {
 const { show, archived = false, muted = false, expandable = false, hideUpcomingBadge = false, headingLevel = 'h3' } = Astro.props as Props;
 const TitleTag = headingLevel;
 const { data } = show;
-const Tag = archived ? 'div' : 'a';
 const isOptp = !data.performingGroup || data.performingGroup === 'Orangeburg Part-Time Players';
 const isJunior = data.performingGroup === JR_OPTP_NAME;
 const presenterLabel = isOptp ? 'OPTP Production' : isJunior ? 'JR Production' : 'Guest Production';
 const expandId = `show-expand-${show.collection}-${show.id}`;
-const status = getShowStatus(show as CollectionEntry<'shows'>);
+const status = getShowStatus(show);
 const showBadge = !(status === 'upcoming' && hideUpcomingBadge);
 const ticketUrl = getTicketUrl(data.ludusShowId);
-// Archived shows have no ticketsOnSaleDate field.
-const onSaleDate = 'ticketsOnSaleDate' in data ? data.ticketsOnSaleDate : undefined;
-const ticketPrice = 'ticketPrice' in data ? data.ticketPrice : undefined;
-const ticketState = getTicketState({ onSaleDate, allShowingsPast: status === 'past' });
+const { ticketsOnSaleDate: onSaleDate, ticketPrice } = data;
+const ticketState = getTicketState({ hasDates: data.runDates.length > 0, onSaleDate, allShowingsPast: status === 'past' });
 const { data: copy } = (await getEntry('labels', 'labels'))!;
 
 const cardClasses = [
   'bg-base-100 flex flex-col overflow-hidden rounded-lg border shadow-card',
   isOptp ? 'border-primary/30' : isJunior ? 'border-secondary/30' : 'border-line',
-  !archived && 'hover-lift',
+  'hover-lift',
   muted && 'card-muted',
 ];
 
@@ -56,7 +54,7 @@ const badgeClasses = [
 
 {expandable ? (
   <div class:list={cardClasses}>
-    <Tag href={archived ? undefined : `/shows/${show.id}/`} class="flex flex-col no-underline">
+    <a href={`/shows/${pageSlug(show)}/`} class="flex flex-col no-underline">
       <div class="border-line relative aspect-4/3 overflow-hidden border-b">
         {data.posterImage ? (
           <Image src={data.posterImage} alt={data.posterAlt ?? data.title} format="webp" class="h-full w-full object-cover object-top" loading="lazy" />
@@ -83,7 +81,7 @@ const badgeClasses = [
           {' · '}{data.venue}
         </p>
       </div>
-    </Tag>
+    </a>
     <div class="px-5.5 pb-2.5">
       <button
         type="button"
@@ -106,14 +104,14 @@ const badgeClasses = [
             </p>
           )}
           {!archived && (
-            <TicketButton state={ticketState} href={ticketUrl} onSaleDate={onSaleDate} variant="secondary" size="sm" class="mt-4" />
+            <TicketButton state={ticketState} href={ticketUrl} onSaleDate={onSaleDate} expires={runEndsAt(showShowings(show))} variant="secondary" size="sm" class="mt-4" />
           )}
         </div>
       </div>
     </div>
   </div>
 ) : (
-  <Tag href={archived ? undefined : `/shows/${show.id}/`} class:list={[...cardClasses, 'no-underline']}>
+  <a href={`/shows/${pageSlug(show)}/`} class:list={[...cardClasses, 'no-underline']}>
     <div class="border-line relative aspect-4/3 overflow-hidden border-b">
       {data.posterImage ? (
         <Image src={data.posterImage} alt={data.posterAlt ?? data.title} format="webp" class="h-full w-full object-cover object-top" loading="lazy" />
@@ -140,7 +138,7 @@ const badgeClasses = [
         {' · '}{data.venue}
       </p>
     </div>
-  </Tag>
+  </a>
 )}
 
 <script>

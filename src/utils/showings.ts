@@ -104,6 +104,15 @@ function toDateTime(showing: Showing, endOfDay = false): Date {
 }
 
 /**
+ * ISO instant after which a run is over, for hiding ticket buttons in the browser if the site has
+ * not been rebuilt since. Undated entries have none.
+ */
+export function runEndsAt(showings: Showing[]): string | undefined {
+  if (showings.length === 0) return undefined;
+  return new Date(Math.max(...showings.map((showing) => toDateTime(showing, true).getTime()))).toISOString();
+}
+
+/**
  * Finds the next upcoming showing to count down to, and whether the whole run has ended.
  * TBA showings (no time) are never a countdown target — there's no specific instant to
  * count down to — but they still count toward `isPast` via that date's end-of-day cutoff.

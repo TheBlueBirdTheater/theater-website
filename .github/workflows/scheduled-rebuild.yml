@@ -4,7 +4,7 @@ name: Scheduled rebuild
 # live site which dates change its output, and trigger a Netlify build only when one has passed.
 # See scripts/scheduled-rebuild.mjs and docs/DEPLOYING.md ("Scheduled rebuilds").
 #
-# Inert until a NETLIFY_BUILD_HOOK repository secret exists. GitHub runs scheduled workflows from
+# Needs a NETLIFY_BUILD_HOOK repository secret: without it, the run fails whenever a rebuild is due. GitHub runs scheduled workflows from
 # the default branch only, and pauses them after 60 days without repository activity.
 
 on:
