@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import { venueToday } from '@utils/showings';
 import { rebuildDates, type ScheduleEntry } from '@utils/schedule';
 
@@ -35,6 +35,10 @@ export const GET: APIRoute = async () => {
       auditionDates: auditionDates(data.auditions),
     })),
   ];
+
+  // Regular dates on the homepage list drop off after their "hide after" day, like auditions.
+  const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
+  entries.push({ dates: [], auditionDates: homepage.comingUp.flatMap((d) => d.hideAfter ?? []) });
 
   const builtOn = venueToday();
   const body = { builtOn, rebuildOn: rebuildDates(entries, builtOn) };

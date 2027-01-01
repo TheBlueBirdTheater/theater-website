@@ -228,6 +228,8 @@ const seasonField = z.string().regex(/^\d{4}$/, 'Format: 4-digit year, e.g. 2026
 const showSchema = ({ image }: SchemaContext) =>
   rejectPlaceholders(z.object({
     title: z.string(),
+    /** Shorter wording for the homepage sign when the full title is long. The page text always uses the full title. */
+    marqueeTitle: z.string().max(40).optional(),
     subtitle: z.string().optional(),
     synopsis: z.string(),
     /** Short (~155-char) search/social description. Falls back to a truncated synopsis when omitted. */
@@ -526,6 +528,8 @@ const getInvolved = defineCollection({
 const eventSchema = ({ image }: SchemaContext) =>
   rejectPlaceholders(z.object({
     title: z.string(),
+    /** Shorter wording for the homepage sign when the full title is long. The page text always uses the full title. */
+    marqueeTitle: z.string().max(40).optional(),
     description: z.string(),
     /** Short (~155-char) search/social description. Falls back to a truncated description when omitted. */
     metaDescription: z.string().max(160).optional(),
@@ -754,16 +758,31 @@ const siteSettings = defineCollection({
 const singleFile = (file: string) =>
   glob({ pattern: file, base: './src/content/siteCopy', generateId: literalFilenameId });
 
-/** Homepage hero, history banner and "know before you go" strip. */
+/** Homepage hero, welcome section, history banner and "know before you go" strip. */
 const homepage = defineCollection({
   loader: singleFile('homepage.yaml'),
   schema: rejectPlaceholders(z.object({
     heroEyebrow: z.string(),
     heroTitle: z.string(),
     heroDescription: z.string(),
-    /** Hero buttons. The primary one is gold; keep labels short so both fit side by side. */
-    heroPrimaryCta: z.object({ label: z.string(), href: linkString }),
-    heroSecondaryCta: z.object({ label: z.string(), href: linkString }),
+    /** Hero (MarqueeHero.astro). The title, dates and price come from the next show or event. */
+    heroSignNext: z.string().max(16),
+    heroSignPlaying: z.string().max(16),
+    heroTicketLabel: z.string(),
+    heroDetailsLabel: z.string(),
+    heroNewsLabel: z.string(),
+    heroPriceTba: z.string(),
+    /** Hero wording while nothing is dated. */
+    heroQuietSign: z.string().max(40),
+    heroQuietSignRight: z.string().max(40),
+    heroQuietTitle: z.string(),
+    heroQuietText: z.string(),
+    heroArchiveLabel: z.string(),
+    /** List under the hero. `{year}` is replaced with the current year. */
+    comingUpTitle: z.string(),
+    comingUp: z
+      .array(z.object({ when: z.string(), what: z.string(), href: linkString.optional(), hideAfter: dateString.optional() }))
+      .default([]),
     historyBannerEyebrow: z.string(),
     historyBannerTitle: z.string(),
     venueInfoStripTitle: z.string(),

@@ -201,7 +201,8 @@ Once a season is two or more years old, an administrator moves its shows and eve
 | Add a show | Shows → New Show | Poster needs a description. Pick dates with the calendar. Season = the year of the last performance (the later year if a run crosses New Year) |
 | Add a concert or event | Events → New Event | One "Dates & Times" row per day. Season = the year of the last date (the later year if the dates cross New Year) |
 | Post auditions | Open the show → Auditions for This Show | No separate auditions section |
-| Change homepage text or the two big buttons | Pages → Homepage (Opening Section) | No square brackets. Button links start with `/` (e.g. `/tickets/`) |
+| Change what the homepage sign says | Nothing to do: it shows the next show or event | The title, date and time come from Shows and Events. If a title is long, fill in “Short Title for the Homepage Sign” on that show |
+| Change the sign's wording between shows, the homepage buttons or the “Coming up” list | Pages → Homepage | No square brackets. Links start with `/` (e.g. `/contact/`) |
 | Change the footer | Settings → Footer | Appears on every page |
 | Change the phone, email or address | Settings → Contact Details & Social Links | Social links must start `https://` |
 | Add an FAQ | FAQs → New FAQ | Category = which page it's on |

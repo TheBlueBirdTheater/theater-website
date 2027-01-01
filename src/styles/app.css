@@ -26,6 +26,8 @@
 
 @theme {
   --font-heading: 'Fraunces', ui-serif, Georgia, serif;
+  /* Lettering on the homepage sign only (MarqueeHero.astro). */
+  --font-marquee: 'Oswald', 'Arial Narrow', ui-sans-serif, sans-serif;
   --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
 
   /* Derived colors not covered by the DaisyUI theme block above — named to auto-generate
@@ -60,6 +62,8 @@
   --color-hero-night: #021A39;
   --color-marquee-gold: #F2B930;
   --color-marquee-gold-hover: #FFCB4F;
+  /* Sign lettering: 5.8:1 or better on the lit cream panels. */
+  --color-marquee-red: #A80F17;
 
   /* Radius scale — overrides Tailwind's default rounded-md/rounded-lg values.
      rounded-sm (4px) already matches the design system's default, left as-is. */
@@ -101,6 +105,14 @@
   font-family: 'Inter';
   src: url('/fonts/body.woff2') format('woff2');
   font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Oswald';
+  src: url('/fonts/marquee.woff2') format('woff2');
+  font-weight: 200 700;
   font-style: normal;
   font-display: swap;
 }
@@ -273,6 +285,11 @@
 .nav-link:focus-visible::after,
 .nav-link[aria-current='page']::after {
   transform: scaleX(1);
+}
+
+/* On the night-sky navbar the underline is the marquee's gold (navy would vanish). */
+header[data-navbar] .nav-link::after {
+  background: var(--color-marquee-gold);
 }
 
 /* Navbar scroll state */

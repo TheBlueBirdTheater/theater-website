@@ -25,6 +25,8 @@ jobs:
             TZ=$tz node --experimental-strip-types --no-warnings scripts/test-venue-time.mjs
             TZ=$tz node --experimental-strip-types --no-warnings scripts/test-show-dates.mjs
           done
+      - name: Homepage sign lettering checks
+        run: node --experimental-strip-types --no-warnings scripts/test-marquee.mjs
       - run: npx astro check
       - run: npm run build
       - run: node scripts/check-dist.mjs

@@ -96,6 +96,13 @@ export async function getUpcomingWhatsOn(count: number): Promise<WhatsOnItem[]> 
     .slice(0, count);
 }
 
+/** Announced shows and events with no dates yet, from any season up to the next one. */
+export async function getUndatedWhatsOn(): Promise<WhatsOnItem[]> {
+  const season = getCurrentSeason();
+  const items = await Promise.all([getSeasonItems(season), getSeasonItems(getNextSeason()), getCarriedOverItems(season)]);
+  return items.flat().filter((item) => firstDate(item) === undefined);
+}
+
 export interface SiteWideNextShowing {
   next: Showing;
   showTitle: string;

@@ -33,13 +33,13 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
 
 <header
   data-navbar
-  class="bg-base-100 border-base-300 sticky top-0 z-20 border-b"
+  class="bg-hero-night text-base-100 sticky top-0 z-20"
 >
   <div class="navbar mx-auto max-w-(--container-max) px-4">
-    <div class="navbar-start">
+    <div class="navbar-start w-auto shrink-0">
       <a
         href="/"
-        class="flex items-center gap-2"
+        class="flex min-h-11 items-center gap-2"
         aria-label="Blue Bird Theatre home"
       >
         <Image
@@ -47,16 +47,17 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
           alt="Blue Bird Theatre logo"
           width={40}
           height={40}
+          class="brightness-0 invert max-[359px]:hidden"
         />
         <span
-          class="font-heading text-base-content text-xl font-bold tracking-[-0.01em]"
+          class="font-heading text-base-100 text-lg font-semibold whitespace-nowrap sm:text-xl"
         >
           Blue Bird Theatre
         </span>
       </a>
     </div>
     <nav
-      class="navbar-end hidden items-center gap-7 lg:flex"
+      class="navbar-end ml-auto hidden w-auto items-center gap-7 lg:flex"
       aria-label="Primary"
     >
       <ul class="flex items-center gap-7">
@@ -68,7 +69,7 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
                 aria-current={isActive(link.href) ? "page" : undefined}
                 class:list={[
                   "nav-link font-body text-sm font-medium",
-                  isActive(link.href) ? "text-primary" : "text-base-content",
+                  isActive(link.href) ? "text-marquee-gold" : "text-base-100",
                 ]}
               >
                 {link.label}
@@ -83,7 +84,7 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
             aria-controls="auditions-menu"
             class:list={[
               "nav-link font-body text-sm font-medium whitespace-nowrap",
-              isAuditionsActive ? "text-primary" : "text-base-content",
+              isAuditionsActive ? "text-marquee-gold" : "text-base-100",
             ]}
           >
             Auditions
@@ -91,7 +92,7 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
           <div
             class="invisible absolute top-full left-0 z-10 w-48 pt-2 opacity-0 transition-opacity duration-150 [.is-open>&]:visible [.is-open>&]:opacity-100 [html:not(.js)_.group:is(:hover,:focus-within)>&]:visible [html:not(.js)_.group:is(:hover,:focus-within)>&]:opacity-100"
           >
-            <ul id="auditions-menu" class="menu bg-base-100 rounded-box p-2 shadow">
+            <ul id="auditions-menu" class="menu bg-hero-night border-base-100/25 rounded-box border p-2 shadow-raised">
               {
                 auditionsLinks.map((link) => (
                   <li>
@@ -99,10 +100,10 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
                       href={link.href}
                       aria-current={isActive(link.href) ? "page" : undefined}
                       class:list={[
-                        "font-body text-sm font-medium",
+                        "font-body hover:bg-base-100/10 min-h-11 items-center text-sm font-medium",
                         isActive(link.href)
-                          ? "text-primary"
-                          : "text-base-content",
+                          ? "text-marquee-gold"
+                          : "text-base-100",
                       ]}
                     >
                       {link.label}
@@ -120,7 +121,7 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
             aria-controls="venue-info-menu"
             class:list={[
               "nav-link font-body text-sm font-medium whitespace-nowrap",
-              isVenueInfoActive ? "text-primary" : "text-base-content",
+              isVenueInfoActive ? "text-marquee-gold" : "text-base-100",
             ]}
           >
             Venue Info
@@ -128,7 +129,7 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
           <div
             class="invisible absolute top-full left-0 z-10 w-44 pt-2 opacity-0 transition-opacity duration-150 [.is-open>&]:visible [.is-open>&]:opacity-100 [html:not(.js)_.group:is(:hover,:focus-within)>&]:visible [html:not(.js)_.group:is(:hover,:focus-within)>&]:opacity-100"
           >
-            <ul id="venue-info-menu" class="menu bg-base-100 rounded-box p-2 shadow">
+            <ul id="venue-info-menu" class="menu bg-hero-night border-base-100/25 rounded-box border p-2 shadow-raised">
               {
                 venueInfoLinks.map((link) => (
                   <li>
@@ -136,10 +137,10 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
                       href={link.href}
                       aria-current={isActive(link.href) ? "page" : undefined}
                       class:list={[
-                        "font-body text-sm font-medium",
+                        "font-body hover:bg-base-100/10 min-h-11 items-center text-sm font-medium",
                         isActive(link.href)
-                          ? "text-primary"
-                          : "text-base-content",
+                          ? "text-marquee-gold"
+                          : "text-base-100",
                       ]}
                     >
                       {link.label}
@@ -158,7 +159,7 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
                 aria-current={isActive(link.href) ? "page" : undefined}
                 class:list={[
                   "nav-link font-body text-sm font-medium",
-                  isActive(link.href) ? "text-primary" : "text-base-content",
+                  isActive(link.href) ? "text-marquee-gold" : "text-base-100",
                 ]}
               >
                 {link.label}
@@ -167,14 +168,14 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
           ))
         }
       </ul>
-      <Button href="/donate/" variant="secondary" size="sm">Donate</Button>
-      <Button href="/tickets/" variant="primary" size="sm">Get Tickets</Button>
+      <Button href="/donate/" variant="outline-inverse" size="sm" class="min-h-11">Donate</Button>
+      <Button href="/tickets/" variant="marquee" size="sm" class="min-h-11">Get Tickets</Button>
     </nav>
-    <div class="navbar-end gap-2 lg:hidden">
-      <Button href="/tickets/" variant="primary" size="sm">Tickets</Button>
+    <div class="navbar-end ml-auto w-auto gap-2 lg:hidden">
+      <Button href="/tickets/" variant="marquee" size="sm" class="min-h-11">Tickets</Button>
       <details class="dropdown dropdown-end group" data-mobile-menu>
         <summary
-          class="btn btn-ghost btn-square relative z-30 h-11 w-11 min-h-0 list-none [&::-webkit-details-marker]:hidden"
+          class="btn btn-ghost btn-square hover:bg-base-100/10 hover:border-transparent relative z-30 h-11 w-11 min-h-0 list-none [&::-webkit-details-marker]:hidden"
           aria-label="Toggle menu"
         >
           <Icon icon={faBars} class="h-5 w-5 group-open:hidden" />
@@ -182,7 +183,7 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
         </summary>
         <nav aria-label="Primary">
         <ul
-          class="menu bg-base-100 fixed inset-0 z-20 mt-0 w-screen max-w-none flex-col flex-nowrap items-stretch gap-1 overflow-y-auto rounded-none p-6 pt-24 shadow-none"
+          class="menu bg-hero-night fixed inset-0 z-20 mt-0 w-screen max-w-none flex-col flex-nowrap items-stretch gap-1 overflow-y-auto rounded-none p-6 pt-24 shadow-none"
         >
           {
             primaryLinks.map((link) => (
@@ -191,8 +192,8 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
                   href={link.href}
                   aria-current={isActive(link.href) ? "page" : undefined}
                   class:list={[
-                    "font-body text-lg font-medium",
-                    isActive(link.href) && "text-primary",
+                    "font-body hover:bg-base-100/10 text-lg font-medium",
+                    isActive(link.href) && "text-marquee-gold",
                   ]}
                 >
                   {link.label}
@@ -200,7 +201,7 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
               </li>
             ))
           }
-          <li class="menu-title">Auditions</li>
+          <li class="menu-title text-light-blue-tint">Auditions</li>
           {
             auditionsLinks.map((link) => (
               <li>
@@ -208,8 +209,8 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
                   href={link.href}
                   aria-current={isActive(link.href) ? "page" : undefined}
                   class:list={[
-                    "font-body text-lg font-medium",
-                    isActive(link.href) && "text-primary",
+                    "font-body hover:bg-base-100/10 text-lg font-medium",
+                    isActive(link.href) && "text-marquee-gold",
                   ]}
                 >
                   {link.label}
@@ -217,7 +218,7 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
               </li>
             ))
           }
-          <li class="menu-title">Venue Info</li>
+          <li class="menu-title text-light-blue-tint">Venue Info</li>
           {
             venueInfoLinks.map((link) => (
               <li>
@@ -225,8 +226,8 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
                   href={link.href}
                   aria-current={isActive(link.href) ? "page" : undefined}
                   class:list={[
-                    "font-body text-lg font-medium",
-                    isActive(link.href) && "text-primary",
+                    "font-body hover:bg-base-100/10 text-lg font-medium",
+                    isActive(link.href) && "text-marquee-gold",
                   ]}
                 >
                   {link.label}
@@ -241,8 +242,8 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
                   href={link.href}
                   aria-current={isActive(link.href) ? "page" : undefined}
                   class:list={[
-                    "font-body text-lg font-medium",
-                    isActive(link.href) && "text-primary",
+                    "font-body hover:bg-base-100/10 text-lg font-medium",
+                    isActive(link.href) && "text-marquee-gold",
                   ]}
                 >
                   {link.label}
@@ -250,8 +251,8 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
               </li>
             ))
           }
-          <li class="border-line mt-4 border-t pt-4">
-            <a href="/donate/" class="font-body text-lg font-medium">Donate</a>
+          <li class="border-base-100/25 mt-4 border-t pt-4">
+            <a href="/donate/" class="font-body hover:bg-base-100/10 text-lg font-medium">Donate</a>
           </li>
         </ul>
         </nav>
@@ -298,10 +299,12 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
         if (!pinned) close();
       });
 
-      wrapper.addEventListener('keydown', (event) => {
+      // On document: a menu opened by hovering has no focus inside it to hear the key.
+      document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && wrapper.classList.contains('is-open')) {
+          const hadFocus = wrapper.contains(document.activeElement);
           close();
-          trigger.focus();
+          if (hadFocus) trigger.focus();
         }
       });
 
@@ -348,11 +351,17 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
       }
     });
 
-    details.addEventListener('keydown', (event) => {
+    // On document: tapping a blank part of the menu moves focus to <body>, outside <details>.
+    document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && details.open) {
         details.open = false;
         summary.focus();
       }
+    });
+
+    // Turning a tablet sideways hides this menu; close it, or the page stays locked behind it.
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (event) => {
+      if (event.matches) details.open = false;
     });
 
     details.querySelectorAll('a').forEach((link) => {
