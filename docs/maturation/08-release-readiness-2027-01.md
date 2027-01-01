@@ -13,7 +13,7 @@ The site no longer sells a show that has closed. On a phone, the next event's ti
 
 **Must happen before release**
 
-1. Hide or replace *Bluebird Sings! Praise*. It is mock-up content and currently leads the homepage. With it hidden, the homepage shows its "between shows" wording.
+1. Done after this report was first written: *Bluebird Sings! Praise*, which was mock-up content, is hidden as a draft. The homepage now shows its "between shows" wording. The scores and screenshots here were taken with it visible.
 2. A person completes the Ludus check and the form check under "Not checked".
 
 **No P0 was found.** Both P1 findings from the independent review are fixed.
@@ -109,7 +109,7 @@ Known limit: the site is rebuilt once a day at most, so "next show" text can be 
 
 ## Release steps, once approved
 
-1. Hide *Bluebird Sings! Praise*.
+1. Hide *Bluebird Sings! Praise*. Done.
 2. Push the branch, open a pull request and let the checks run.
 3. Do the Ludus, form and phone checks on the deploy preview. Ludus must allow the preview's address for its box to load there.
 4. Merge. Netlify publishes.
