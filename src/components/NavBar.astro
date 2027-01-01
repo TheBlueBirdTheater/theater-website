@@ -31,7 +31,8 @@ const isActive = (href: string) =>
 const isAuditionsActive = auditionsLinks.some((link) => isActive(link.href));
 const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
 
-const onSale = await hasTicketsOnSale();
+/** Gold only when there is something to buy, so it does not compete with the page's own button. */
+const ticketsVariant = (await hasTicketsOnSale()) ? 'marquee' : 'outline-inverse';
 ---
 
 <header
@@ -172,11 +173,10 @@ const onSale = await hasTicketsOnSale();
         }
       </ul>
       <Button href="/donate/" variant="outline-inverse" size="sm" class="min-h-11">Donate</Button>
-      <Button href="/tickets/" variant="marquee" size="sm" class="min-h-11">Get Tickets</Button>
+      <Button href="/tickets/" variant={ticketsVariant} size="sm" class="min-h-11">Get Tickets</Button>
     </nav>
     <div class="navbar-end ml-auto w-auto gap-[min(0.5rem,2vw)] lg:hidden">
-      {/* Gold only when there is something to buy, so it does not compete with the page's own button. */}
-      <Button href="/tickets/" variant={onSale ? 'marquee' : 'outline-inverse'} size="sm" class="min-h-11 max-sm:px-[min(0.75rem,3vw)] max-sm:text-[min(0.75rem,4vw)]">Tickets</Button>
+      <Button href="/tickets/" variant={ticketsVariant} size="sm" class="min-h-11 max-sm:px-[min(0.75rem,3vw)] max-sm:text-[min(0.75rem,4vw)]">Tickets</Button>
       <details class="dropdown dropdown-end group" data-mobile-menu>
         <summary
           class="btn btn-ghost btn-square text-base-100 hover:bg-base-100/10 hover:border-transparent focus-visible:bg-base-100/10 relative z-30 h-11 w-[min(2.75rem,14vw)] min-h-0 list-none flex-col gap-0.5 [&::-webkit-details-marker]:hidden"
