@@ -24,6 +24,17 @@ Netlify's normal preview-deploy behavior applies here too: pushes to branches ot
 production branch get their own preview URL, separate from the live site, so a change can be
 reviewed before it reaches visitors.
 
+## When a publish fails
+
+If content breaks a rule, the build stops and the live site keeps its previous version. CI then lists
+the problem in an editor's words on the run page and opens one GitHub issue, "The website did not
+publish", which it closes by itself after the next good build.
+
+**Name the person who should hear about it:** GitHub repository Settings, Secrets and variables,
+Actions, Variables, add `PUBLISH_ALERT_USER` with their GitHub username. They are assigned to the issue
+and GitHub emails them. This covers problems CI can see. For failures on Netlify's side, also add a
+"Deploy failed" email under the Netlify project's notification settings.
+
 ## Scheduled rebuilds
 
 Because the site is built ahead of time, anything that depends on today's date is fixed at the last
@@ -54,7 +65,7 @@ morning until a build succeeds; watch the Netlify deploy list if builds start fa
 4. Test it from the Actions tab: Scheduled rebuild, Run workflow. The log says whether a rebuild was
    due and whether one was triggered.
 
-Until the secret exists, the workflow only logs what it would have done. GitHub pauses scheduled
+Until the secret exists, the workflow fails on any day a rebuild is due, so the gap is visible. GitHub pauses scheduled
 workflows after 60 days without repository activity; re-enable it from the Actions tab if that
 happens.
 

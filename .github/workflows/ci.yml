@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  issues: write # only for the "did not publish" issue below
 
 jobs:
   build:
@@ -27,6 +28,42 @@ jobs:
           done
       - name: Homepage sign lettering checks
         run: node --experimental-strip-types --no-warnings scripts/test-marquee.mjs
-      - run: npx astro check
-      - run: npm run build
+      - name: Publish failure message checks
+        run: node scripts/test-explain-failure.mjs
+      - name: Check types and content
+        shell: bash # turns on pipefail, so tee does not hide a failure
+        run: npx astro check 2>&1 | tee check.log
+      - name: Build
+        shell: bash
+        run: npm run build 2>&1 | tee build.log
       - run: node scripts/check-dist.mjs
+
+      # A failed publish used to be silent: the live site just kept its previous version. Say what
+      # went wrong in an editor's words, here and, for main, in one GitHub issue. Set the repository
+      # variable PUBLISH_ALERT_USER to a GitHub username to have that person assigned and emailed.
+      - name: Explain the failure
+        if: failure()
+        run: |
+          node scripts/explain-failure.mjs check.log build.log > message.md
+          cat message.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Open or update the "did not publish" issue
+        if: failure() && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALERT_USER: ${{ vars.PUBLISH_ALERT_USER }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          printf '\n\nDetails for the administrator: %s\n' "$RUN_URL" >> message.md
+          open=$(gh issue list --state open --json number,title --jq '[.[] | select(.title == "The website did not publish")][0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body-file message.md
+          else
+            gh issue create --title "The website did not publish" --body-file message.md ${ALERT_USER:+--assignee "$ALERT_USER"}
+          fi
+      - name: Close the issue once publishing works again
+        if: success() && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue list --state open --json number,title --jq '.[] | select(.title == "The website did not publish") | .number' |
+            while read -r number; do gh issue close "$number" --comment "Publishing works again."; done
