@@ -13,6 +13,10 @@ function check(name, fn) {
 check('title: three short words get a line each', () => {
   assert.deepEqual(breakTitle('Bluebird Sings! Praise', WIDE_LEFT), ['BLUEBIRD', 'SINGS!', 'PRAISE']);
 });
+check('title: equal-size breaks pick the balanced one', () => {
+  assert.deepEqual(breakTitle('See You Next Season', WIDE_LEFT), ['SEE YOU', 'NEXT', 'SEASON']);
+  assert.deepEqual(breakTitle('See You Next Season', PHONE), ['SEE YOU', 'NEXT SEASON']);
+});
 check('dates: one performance shows weekday, date and time', () => {
   assert.deepEqual(signDates(['2027-08-03'], '7:00 PM'), { short: 'August 3', lines: ['Tuesday', 'August 3', '7:00 PM'] });
   assert.deepEqual(signDates(['2027-08-03']).lines, ['Tuesday', 'August 3']);

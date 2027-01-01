@@ -58,14 +58,16 @@ const sizeFor = (panel: Panel, lines: number): number =>
 /** Breaks a title into the 1 to 4 lines that give the largest lettering on the panel. */
 export function breakTitle(title: string, panel: Panel): string[] {
   const words = title.toUpperCase().replace(/[“”]/g, '"').trim().split(/\s+/);
-  let best: { lines: string[]; score: number } = { lines: [words.join(' ')], score: -1 };
+  let best = { lines: [words.join(' ')], score: -1, widest: Infinity };
   for (let n = 1; n <= Math.min(4, words.length); n += 1) {
     const size = sizeFor(panel, n);
     for (const lines of splits(words, n)) {
       const widest = Math.max(...lines.map((line) => naturalWidth(line, size)));
       // Squeezed letters read worse than smaller ones, so narrowing costs more than it saves.
       const score = size * Math.min(1, panel.width / widest) ** 1.5;
-      if (score > best.score + 0.01) best = { lines, score };
+      // Equal size: the narrower block is the better balanced one (SEE YOU / NEXT / SEASON).
+      const tie = Math.abs(score - best.score) <= 0.01;
+      if (tie ? widest < best.widest : score > best.score) best = { lines, score, widest };
     }
   }
   return best.lines;
