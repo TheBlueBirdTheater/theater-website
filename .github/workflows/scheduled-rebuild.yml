@@ -1,15 +1,15 @@
 name: Scheduled rebuild
 
-# Keeps date-driven content current (audit OPS-02) without a deploy every day: once a day, ask the
+# Keeps date-driven content current (audit OPS-02) without needless deploys: every Monday, ask the
 # live site which dates change its output, and trigger a Netlify build only when one has passed.
 # See scripts/scheduled-rebuild.mjs and docs/DEPLOYING.md ("Scheduled rebuilds").
 #
-# Needs a NETLIFY_BUILD_HOOK repository secret: without it, the run fails whenever a rebuild is due. GitHub runs scheduled workflows from
-# the default branch only, and pauses them after 60 days without repository activity.
+# Needs a NETLIFY_REBUILD_HOOK repository secret: without it, the run fails whenever a rebuild is due.
+# GitHub runs scheduled workflows from the default branch only, and pauses them after 60 days without repository activity.
 
 on:
   schedule:
-    - cron: '5 10 * * *' # 10:05 UTC: 5:05 AM Eastern in winter, 6:05 AM in summer
+    - cron: '5 10 * * 1' # Mondays, 10:05 UTC: 5:05 AM Eastern in winter, 6:05 AM in summer. GitHub often starts late.
   workflow_dispatch:
 
 permissions:
@@ -30,5 +30,5 @@ jobs:
           node-version: 22
       - run: node --experimental-strip-types --no-warnings scripts/scheduled-rebuild.mjs
         env:
-          NETLIFY_BUILD_HOOK: ${{ secrets.NETLIFY_BUILD_HOOK }}
+          NETLIFY_REBUILD_HOOK: ${{ secrets.NETLIFY_REBUILD_HOOK }}
           SITE_URL: ${{ vars.SITE_URL }}

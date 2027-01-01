@@ -22,7 +22,7 @@ The site no longer sells a show that has closed. On a phone, the next event's ti
 
 | ID | Baseline finding | Now |
 |---|---|---|
-| F1 | Closed show sold as current; rebuild job reported false success | Fixed in the build. The rebuild still needs its secret, and now fails visibly without it |
+| F1 | Closed show sold as current; rebuild job reported false success | Fixed in the build. The weekly rebuild starts once this is merged, and fails visibly if it cannot run |
 | F2 | Next event has no price and its button loses the event | Fixed in the site. The event still has no price or Ludus number, so it says "Ticket details coming soon" |
 | F3 | A rebuild would contradict itself and drop 2026 pages | Fixed. All seven show and event pages build |
 | F4 | No hero button visible on short landscape phones | Fixed at 568x320, 667x375 and 844x390 |
@@ -81,7 +81,7 @@ Same pages and sizes, in `/home/wesdevpro/Sources/BlueBird/concepts-2027-01/`: `
 
 Findings 1, 2, 5, 6, 7 and 10 were retested in builds with faked dates and test shows. One of two correction rounds was used.
 
-Known limit: the site is rebuilt once a day at most, so "next show" text can be out of date for the rest of a performance day. Ticket buttons hide themselves when a run ends.
+Known limit: the site checks itself every Monday, so between publishes "next show" and on-sale text can be up to a week out of date. Ticket buttons hide themselves when a run ends.
 
 ## Not checked
 
@@ -113,7 +113,7 @@ Known limit: the site is rebuilt once a day at most, so "next show" text can be 
 2. Push the branch, open a pull request and let the checks run.
 3. Do the Ludus, form and phone checks on the deploy preview. Ludus must allow the preview's address for its box to load there.
 4. Merge. Netlify publishes.
-5. Add the `NETLIFY_BUILD_HOOK` secret, and the `PUBLISH_ALERT_USER` variable. Run the scheduled rebuild once by hand.
+5. Add the `PUBLISH_ALERT_USER` variable. The rebuild hook and its `NETLIFY_REBUILD_HOOK` secret are in place. Run the scheduled rebuild once by hand.
 6. Look at home, Tickets and one show page on the live site.
 
 **To undo a release:** in Netlify, open Deploys, choose the previous one and select "Publish deploy".

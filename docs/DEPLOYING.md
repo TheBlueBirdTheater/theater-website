@@ -43,31 +43,35 @@ build: which production is "Now Playing", which performances are past, whether t
 sale, the season, and the footer's copyright year. A CMS publish rebuilds the site, but a quiet week
 does not.
 
-`.github/workflows/scheduled-rebuild.yml` fixes this cheaply. Every morning it reads
+`.github/workflows/scheduled-rebuild.yml` fixes this cheaply. Every Monday morning it reads
 `/rebuild-schedule.json` from the live site. That file is written at build time and lists the build
 date and every date on which a new build would change the site: the start of each 14-day "Now
 Playing" window, on-sale days, the day after each performance or audition, and January 1. Only when
 one of those dates has passed since the last build does the workflow call a Netlify build hook. A
-missed day is caught up the next morning.
+missed week is caught up the next Monday.
 
-That is about 6 to 8 builds per production plus one for New Year, instead of 30 a month. Under
-Netlify's credit-based plans each production deploy uses 15 credits (300 a month on the Free plan),
-so a season of 6 productions uses roughly 750 credits a year, about 60 a month. A plain daily
-rebuild would use about 450 a month. A failed build also leaves the date due, so it is retried each
-morning until a build succeeds; watch the Netlify deploy list if builds start failing.
+**Weekly means up to seven days behind.** During a run, "Next" can name a performance that has already
+happened, and tickets can show as on sale up to a week after their on-sale date. Publishing anything in
+the CMS, or running the workflow by hand, updates the site at once. Ticket buttons still hide
+themselves when a run ends.
 
-**To turn it on** (after the PR that adds it is merged):
+That is at most one build a week, and none in a week when nothing changed. Under Netlify's credit-based
+plans each production deploy uses 15 credits (300 a month on the Free plan), so this uses at most 75 in
+a month. A failed build leaves the date due, so it is retried the next Monday; watch the Netlify deploy
+list if builds start failing.
 
-1. Netlify: Site configuration, Build & deploy, Build hooks, Add build hook. Name it "Scheduled
-   rebuild", branch `main`. Copy the URL. Treat it as a secret: anyone with it can start builds.
-2. GitHub: the repository's Settings, Secrets and variables, Actions, New repository secret, named
-   `NETLIFY_BUILD_HOOK`, with that URL as the value.
+**How it is set up:**
+
+1. Netlify build hook "Scheduled rebuild (weekly)", branch `main` (Project configuration, Build &
+   deploy, Build hooks). Treat its URL as a secret: anyone with it can start builds.
+2. GitHub Actions secret `NETLIFY_REBUILD_HOOK` holds that URL. To replace it, delete the hook, add a
+   new one and update the secret.
 3. Optional: at the optp.org cutover, add a repository **variable** `SITE_URL` with the new address.
 4. Test it from the Actions tab: Scheduled rebuild, Run workflow. The log says whether a rebuild was
    due and whether one was triggered.
 
-Until the secret exists, the workflow fails on any day a rebuild is due, so the gap is visible. GitHub pauses scheduled
-workflows after 60 days without repository activity; re-enable it from the Actions tab if that
+Without the secret, the workflow fails whenever a rebuild is due, so the gap is visible. GitHub pauses
+scheduled workflows after 60 days without repository activity; re-enable it from the Actions tab if that
 happens.
 
 ## Decap CMS's login (Netlify Functions)

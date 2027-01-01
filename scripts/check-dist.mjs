@@ -216,7 +216,7 @@ for (const file of htmlFiles) {
   }
 }
 
-// 9: the scheduled rebuild's input exists and is well formed (audit OPS-02). If it broke, the daily
+// 9: the scheduled rebuild's input exists and is well formed (audit OPS-02). If it broke, the weekly
 // workflow would quietly stop rebuilding.
 try {
   const schedule = JSON.parse(await readFile(path.join(DIST, 'rebuild-schedule.json'), 'utf8'));

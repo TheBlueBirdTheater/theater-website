@@ -5,7 +5,7 @@ import { rebuildDates, type ScheduleEntry } from '@utils/schedule';
 
 /**
  * When this build was made, and the venue dates on which a new build would change the site
- * (audit OPS-02). Read once a day by .github/workflows/scheduled-rebuild.yml, which triggers a
+ * (audit OPS-02). Read once a week by .github/workflows/scheduled-rebuild.yml, which triggers a
  * Netlify build only when one of these dates has passed since `builtOn`, so date-driven content
  * ("Now Playing", past performances, on-sale buttons, the season and copyright year) stays
  * current without a deploy every day. Contains only dates already published on the site.

@@ -124,7 +124,7 @@ collections:
         date_format: "YYYY-MM-DD"
         time_format: false
         required: false
-        hint: "Leave empty if tickets are already on sale. Before this date the Get Tickets button is replaced by 'Tickets on sale …'."
+        hint: "Leave empty if tickets are already on sale. Before this date the Get Tickets button is replaced by 'Tickets on sale …'. The site updates itself on Mondays, so publish any small change on the day to switch the button on at once."
       - { label: Ticket Price, name: ticketPrice, widget: string, required: false, hint: "Optional, e.g. '$20 adults, $15 students'. Type Free if there is no charge. Leave empty only if the price is not set yet; the site then says it is to be announced. The fee note (plus Ludus service fees) is added automatically." }
       - label: Ludus Show Number
         name: ludusShowId
@@ -280,7 +280,7 @@ collections:
         date_format: "YYYY-MM-DD"
         time_format: false
         required: false
-        hint: "Leave empty if tickets are already on sale."
+        hint: "Leave empty if tickets are already on sale. The site updates itself on Mondays, so publish any small change on the day to switch the button on at once."
       - { label: Ticket Price, name: ticketPrice, widget: string, required: false, hint: "Optional, e.g. '$15'. Type Free if there is no charge. Leave empty only if the price is not set yet; the site then says it is to be announced." }
       - label: Ludus Show Number
         name: ludusShowId
