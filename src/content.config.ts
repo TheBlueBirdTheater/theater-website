@@ -170,6 +170,36 @@ const timeString = z
 /** Date + optional time, for sorting entries chronologically regardless of the order an editor typed them. */
 const chronoKey = (d: { date: string; time?: string }) => `${d.date}T${d.time ?? '99:99'}`;
 
+/** Optional: blank means it is going ahead and the dates decide everything. */
+const saleStatus = z.enum(['soldOut', 'postponed', 'cancelled'], {
+  error: 'Status must be Sold out, Postponed or Cancelled, or left empty.',
+});
+
+const saleStatusFields = {
+  saleStatus: saleStatus.optional(),
+  /** One or two sentences for ticket holders, shown with the status on the production's page. */
+  statusNote: z.string().optional(),
+};
+
+interface SaleInput<D> {
+  datesToBeAnnounced?: boolean;
+  saleStatus?: z.infer<typeof saleStatus>;
+  dates: D[];
+}
+
+/**
+ * The dates visitors may see. Hidden while "Dates to be announced" is on. A postponed production is
+ * undated until it gets new ones, so it is never counted down to, sold or filed as performed; its
+ * old dates move to postponedFrom, for the notice on its page and for search engines.
+ */
+function publicDates<D>({ datesToBeAnnounced, saleStatus, dates }: SaleInput<D>): { dates: D[]; postponedFrom: D[] } {
+  const postponed = saleStatus === 'postponed';
+  return {
+    dates: datesToBeAnnounced || postponed ? [] : dates,
+    postponedFrom: postponed && !datesToBeAnnounced ? dates : [],
+  };
+}
+
 /** Optional venue-logistics fields shared by shows and events — surfaced via InfoRow/KnowBeforeYouGo. */
 const visitInfoFields = {
   dressCode: z.string().optional(),
@@ -191,6 +221,8 @@ const visitInfoFields = {
 const auditionInfoFields = {
   auditions: z
     .object({
+      /** Closes auditions straight away, whatever the dates say. */
+      closed: z.boolean().optional(),
       /** Omitted or empty when audition dates haven't been announced yet (TBA). */
       auditionDates: z
         .array(
@@ -223,6 +255,9 @@ const auditionInfoFields = {
 
 /** Which season (calendar year) an entry belongs to. Editor-set, but must be the year of its last date (seasonMatchesDates). */
 const seasonField = z.string().regex(/^\d{4}$/, 'Format: 4-digit year, e.g. 2026');
+
+/** The CMS "Performed By" choice for a visiting group, whose name is in guestGroup. */
+const GUEST_GROUP = 'Guest Group';
 
 /** Shared by the live `shows` collection and the `archivedShows` collection it eventually feeds. */
 const showSchema = ({ image }: SchemaContext) =>
@@ -261,6 +296,7 @@ const showSchema = ({ image }: SchemaContext) =>
         time: timeString.optional(),
         label: z.string().optional(),
         accessibilityTag: z.string().optional(),
+        status: saleStatus.optional(),
       })
     )
       /** Empty (TBA) when no dates are announced — the CMS list is optional, so a cleared list may be omitted entirely. */
@@ -273,6 +309,7 @@ const showSchema = ({ image }: SchemaContext) =>
     ticketsOnSaleDate: dateString.optional(),
     /** Ludus show/event ID — scopes an inline LudusWidget to just this production instead of the whole account. */
     ludusShowId: z.string().regex(/^\d+$/, 'Ludus show ID must be digits only').optional(),
+    ...saleStatusFields,
     ...visitInfoFields,
     ...auditionInfoFields,
     /**
@@ -281,6 +318,8 @@ const showSchema = ({ image }: SchemaContext) =>
      * the show "JR Production" instead of "Guest Production" on ShowCard.
      */
     performingGroup: z.string().optional(),
+    /** Name of a visiting group; used when performingGroup is the CMS choice "Guest Group". */
+    guestGroup: z.string().optional(),
     /** Director credit, surfaced editorially near the title on the show's own page. Not auto-derived from `crew`. */
     director: z.string().optional(),
     cast: z.array(z.string()).optional(),
@@ -302,6 +341,13 @@ const showSchema = ({ image }: SchemaContext) =>
         message: 'This show has a poster but no poster description. Describe the poster for screen-reader users (CMS: "Poster Description").',
       });
     }
+    if (show.performingGroup === GUEST_GROUP && !show.guestGroup) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['guestGroup'],
+        message: 'Performed By is set to a visiting group, but the group is not named. Fill in the name (CMS: "Visiting Group Name").',
+      });
+    }
     const seen = new Set<string>();
     for (const d of show.runDates) {
       const key = chronoKey(d);
@@ -318,7 +364,11 @@ const showSchema = ({ image }: SchemaContext) =>
         message: `Tickets go on sale (${show.ticketsOnSaleDate}) after the last performance (${last}).`,
       });
     }
-  }).transform((entry) => (entry.datesToBeAnnounced ? { ...entry, runDates: [] as typeof entry.runDates } : entry)));
+  }).transform((entry) => {
+    const { dates, postponedFrom } = publicDates({ ...entry, dates: entry.runDates });
+    const performingGroup = entry.performingGroup === GUEST_GROUP ? entry.guestGroup : entry.performingGroup;
+    return { ...entry, performingGroup, runDates: dates, postponedFrom };
+  }));
 
 const shows = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/shows' }),
@@ -348,7 +398,7 @@ const faqs = defineCollection({
   schema: rejectPlaceholders(z.object({
     question: z.string(),
     answer: z.string(),
-    /** Must match the CMS dropdown. Venue -> /visit/; everything else -> /contact/; Auditions also -> /auditions/. */
+    /** Must match the CMS dropdown. Venue -> /visit/; everything else -> /contact/; Auditions also -> /auditions/, Tickets also -> /tickets/. */
     category: z.enum(['Auditions', 'Get Involved', 'Tickets', 'Venue'], {
       error: 'FAQ category must be one of: Auditions, Get Involved, Tickets, Venue.',
     }),
@@ -490,6 +540,8 @@ const stats = defineCollection({
 const getInvolved = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/getInvolved', generateId: literalFilenameId }),
   schema: rejectPlaceholders(z.object({
+    /** Words on the volunteer button. They should say where signUpUrl goes. */
+    signUpLabel: z.string(),
     signUpUrl: linkString,
     /** Heading for the standalone Get Involved / Volunteer page. */
     pageTitle: z.string(),
@@ -557,6 +609,7 @@ const eventSchema = ({ image }: SchemaContext) =>
                 time: timeString,
                 label: z.string().optional(),
                 accessibilityTag: z.string().optional(),
+                status: saleStatus.optional(),
               })
             )
             .transform((times) => [...times].sort((a, b) => a.time.localeCompare(b.time)))
@@ -586,6 +639,7 @@ const eventSchema = ({ image }: SchemaContext) =>
     ticketsOnSaleDate: dateString.optional(),
     /** Ludus show/event ID — scopes an inline LudusWidget to just this production instead of the whole account. */
     ludusShowId: z.string().regex(/^\d+$/, 'Ludus show ID must be digits only').optional(),
+    ...saleStatusFields,
     ...visitInfoFields,
     ...auditionInfoFields,
     /** Hides this entry from the site (sitemap, listings, and its own page) without deleting it. */
@@ -618,7 +672,10 @@ const eventSchema = ({ image }: SchemaContext) =>
         message: `Tickets go on sale (${event.ticketsOnSaleDate}) after the last date (${last}).`,
       });
     }
-  }).transform((entry) => (entry.datesToBeAnnounced ? { ...entry, showDates: [] as typeof entry.showDates } : entry)));
+  }).transform((entry) => {
+    const { dates, postponedFrom } = publicDates({ ...entry, dates: entry.showDates });
+    return { ...entry, showDates: dates, postponedFrom };
+  }));
 
 const events = defineCollection({
   loader: optionalGlob({ pattern: '*.yaml', base: './src/content/events' }),
@@ -843,6 +900,12 @@ const labels = defineCollection({
     newTabLabel: z.string(),
     /** Screen-reader name for the embedded Ludus ticketing frame on /tickets (WCAG 4.1.2). */
     ludusWidgetTitle: z.string(),
+    /** The same for the Ludus email sign-up frame on /newsletter/. */
+    ludusSubscribeTitle: z.string(),
+    /** Above the Ludus ticket box on /tickets/: how buying works and how tickets arrive. */
+    buyOnlineNote: z.string().optional(),
+    /** Under a postponed or cancelled notice. {phone} and {email} become links. */
+    ticketHolderNote: z.string().optional(),
     /** Legal pages: prefix before the effective date, e.g. "Effective". */
     legalEffectiveLabel: z.string(),
     /** Legal pages: prefix before the document version, e.g. "Version". */

@@ -5,7 +5,9 @@
  * auditions come from the homepage entry (CMS: Pages → Homepage → Regular Dates).
  */
 import { getEntry } from 'astro:content';
-import { formatDateRange, formatEventDates, DATES_UNANNOUNCED } from '@utils/dates';
+import { listedDates } from '@utils/run';
+import { SALE_STATUS_LABEL } from '@utils/schedule';
+import { entryHref, getSale } from '@utils/shows';
 import { getCurrentSeason } from '@utils/seasons';
 import { venueToday } from '@utils/showings';
 import { getUndatedWhatsOn, getUpcomingWhatsOn } from '@utils/whatsOn';
@@ -15,14 +17,14 @@ const today = venueToday();
 
 const regular = copy.comingUp
   .filter((entry) => !entry.hideAfter || entry.hideAfter >= today)
-  .map(({ when, what, href }) => ({ when, what, href }));
-const productions = [...(await getUpcomingWhatsOn(8)), ...(await getUndatedWhatsOn())].map((item) => {
-  const dates =
-    item.kind === 'show' ? formatDateRange(item.entry.data.runDates) : formatEventDates(item.entry.data.showDates);
+  .map(({ when, what, href }) => ({ when, what, href, status: undefined as string | undefined }));
+const productions = [...(await getUpcomingWhatsOn(8)), ...(await getUndatedWhatsOn())].map(({ entry }) => {
+  const { status } = getSale(entry);
   return {
-    when: dates || DATES_UNANNOUNCED,
-    what: item.entry.data.title,
-    href: item.kind === 'show' ? `/shows/${item.entry.id}/` : `/events/${item.entry.id}/`,
+    when: listedDates(entry),
+    what: entry.data.title,
+    href: entryHref(entry),
+    status: status && SALE_STATUS_LABEL[status],
   };
 });
 const rows = [...regular, ...productions];
@@ -37,11 +39,14 @@ const rows = [...regular, ...productions];
       {rows.map((row) => (
         <li class="border-line grid gap-x-6 border-t py-3.5 md:grid-cols-[290px_1fr] md:items-baseline">
           <span class="font-heading text-primary text-xl font-semibold">{row.when}</span>
+          <span>
           {row.href ? (
             <a href={row.href} class="text-base-content py-0.5 text-[1.0625rem] underline decoration-1 underline-offset-4 hover:decoration-2">{row.what}</a>
           ) : (
             <span class="text-[1.0625rem]">{row.what}</span>
           )}
+          {row.status && <strong class="ml-2 font-semibold">{row.status}</strong>}
+          </span>
         </li>
       ))}
     </ul>

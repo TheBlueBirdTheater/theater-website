@@ -1,16 +1,17 @@
 ---
-import type { CollectionEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import Badge from '@components/Badge.astro';
 import ImagePlaceholder from '@components/ImagePlaceholder.astro';
-import { formatEventDates, formatTime } from '@utils/dates';
-import { getEventStatus, pageSlug } from '@utils/shows';
+import { formatTime } from '@utils/dates';
+import { CARD_IMAGE } from '@utils/images';
+import { listedDates } from '@utils/run';
+import { entryHref, getSale, type EventEntry } from '@utils/shows';
 
 interface Props {
   /** Heading level for the card title — h2 when the card list sits directly under the page h1. */
   headingLevel?: 'h2' | 'h3';
-  event: CollectionEntry<'events'> | CollectionEntry<'archivedEvents'>;
-  /** Season archive page: no status badge, since the page itself says these are past. */
+  event: EventEntry;
+  /** Season archive page: a badge only if the event was cancelled, since the page itself says these are past. */
   archived?: boolean;
   /** Renders with reduced opacity/grayscale, but still links through — used for past events on /shows/. */
   muted?: boolean;
@@ -23,12 +24,13 @@ const TitleTag = headingLevel;
 const { data } = event;
 
 const singleDateTimes = data.showDates.length === 1 ? data.showDates[0].times : undefined;
-const status = getEventStatus(event);
-const showBadge = !archived && !(status === 'upcoming' && hideUpcomingBadge);
+const sale = getSale(event);
+const status = sale.status ?? sale.dateStatus;
+const showBadge = archived ? status === 'cancelled' : !(status === 'upcoming' && hideUpcomingBadge);
 ---
 
 <a
-  href={`/events/${pageSlug(event)}/`}
+  href={entryHref(event)}
   class:list={[
     'border-line bg-base-100 flex flex-col overflow-hidden rounded-lg border no-underline shadow-card',
     'hover-lift',
@@ -40,12 +42,11 @@ const showBadge = !archived && !(status === 'upcoming' && hideUpcomingBadge);
       <Image
         src={data.image}
         alt={data.imageAlt ?? data.title}
-        format="webp"
+        {...CARD_IMAGE}
         class="h-full w-full object-cover object-top"
-        loading="lazy"
       />
     ) : (
-      <ImagePlaceholder label={formatEventDates(data.showDates)} class="h-full w-full" />
+      <ImagePlaceholder label="Poster coming soon" class="h-full w-full" />
     )}
     {showBadge && (
       <div class="absolute top-3.5 left-3.5">
@@ -53,7 +54,7 @@ const showBadge = !archived && !(status === 'upcoming' && hideUpcomingBadge);
       </div>
     )}
     <div class="absolute top-3.5 right-3.5">
-      <span class="bg-base-100/90 border-line text-base-content/70 font-body text-fineprint inline-flex items-center rounded-full border px-2.5 py-1 font-semibold tracking-[0.09em] uppercase">
+      <span class="bg-base-100/90 border-line text-base-content/70 font-body text-tag inline-flex items-center rounded-full border px-2.5 py-1 font-semibold tracking-[0.09em] uppercase">
         Hosted Event
       </span>
     </div>
@@ -62,7 +63,7 @@ const showBadge = !archived && !(status === 'upcoming' && hideUpcomingBadge);
     <TitleTag class="font-heading text-base-content text-card-title font-semibold tracking-[-0.01em]">{data.title}</TitleTag>
     {data.host && <p class="font-body text-base-content/70 text-sm italic">Presented by {data.host}</p>}
     <p class="font-body text-base-content mt-1 text-sm font-medium">
-      {formatEventDates(data.showDates)}
+      {listedDates(event)}
       {singleDateTimes && singleDateTimes.length > 0 && ` · ${singleDateTimes.map((t) => formatTime(t.time)).join(' & ')}`}
     </p>
   </div>

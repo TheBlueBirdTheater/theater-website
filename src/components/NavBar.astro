@@ -13,7 +13,7 @@ const primaryLinks = [
 const trailingLinks = [{ href: "/volunteer/", label: "Volunteer" }];
 
 const auditionsLinks = [
-  { href: "/auditions/", label: "Details" },
+  { href: "/auditions/", label: "Audition Info" },
   { href: "/junior-optp/", label: "Junior OPTP" },
 ];
 
@@ -35,7 +35,7 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
   data-navbar
   class="bg-hero-night text-base-100 sticky top-0 z-20"
 >
-  <div class="navbar mx-auto max-w-(--container-max) px-4">
+  <div class="navbar mx-auto max-w-(--container-max) px-[min(1rem,4vw)]">
     <div class="navbar-start w-auto shrink-0">
       <a
         href="/"
@@ -47,10 +47,10 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
           alt="Blue Bird Theatre logo"
           width={40}
           height={40}
-          class="brightness-0 invert max-[359px]:hidden"
+          class="brightness-0 invert max-[22.4rem]:hidden"
         />
         <span
-          class="font-heading text-base-100 text-lg font-semibold whitespace-nowrap sm:text-xl"
+          class="font-heading text-base-100 text-[min(1.125rem,5vw)] font-semibold whitespace-nowrap sm:text-[min(1.25rem,5vw)]"
         >
           Blue Bird Theatre
         </span>
@@ -171,11 +171,11 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
       <Button href="/donate/" variant="outline-inverse" size="sm" class="min-h-11">Donate</Button>
       <Button href="/tickets/" variant="marquee" size="sm" class="min-h-11">Get Tickets</Button>
     </nav>
-    <div class="navbar-end ml-auto w-auto gap-2 lg:hidden">
-      <Button href="/tickets/" variant="marquee" size="sm" class="min-h-11">Tickets</Button>
+    <div class="navbar-end ml-auto w-auto gap-[min(0.5rem,2vw)] lg:hidden">
+      <Button href="/tickets/" variant="marquee" size="sm" class="min-h-11 max-sm:px-[min(0.75rem,3vw)] max-sm:text-[min(0.75rem,4vw)]">Tickets</Button>
       <details class="dropdown dropdown-end group" data-mobile-menu>
         <summary
-          class="btn btn-ghost btn-square text-base-100 hover:bg-base-100/10 hover:border-transparent relative z-30 h-11 w-11 min-h-0 list-none [&::-webkit-details-marker]:hidden"
+          class="btn btn-ghost btn-square text-base-100 hover:bg-base-100/10 hover:border-transparent relative z-30 h-11 w-[min(2.75rem,14vw)] min-h-0 list-none [&::-webkit-details-marker]:hidden"
           aria-label="Toggle menu"
         >
           <Icon icon={faBars} class="h-5 w-5 group-open:hidden" />
@@ -253,6 +253,9 @@ const isVenueInfoActive = venueInfoLinks.some((link) => isActive(link.href));
           }
           <li class="border-base-100/25 mt-4 border-t pt-4">
             <a href="/donate/" class="font-body hover:bg-base-100/10 text-lg font-medium">Donate</a>
+          </li>
+          <li>
+            <a href="/tickets/" class="font-body bg-marquee-gold text-base-content hover:bg-marquee-gold-hover mt-2 justify-center py-3 text-lg font-semibold">Get Tickets</a>
           </li>
         </ul>
         </nav>

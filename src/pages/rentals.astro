@@ -18,7 +18,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 ---
 
 <DefaultLayout
-  title="Rentals"
+  title="Theater Rental in Orangeburg, SC"
   description="Rent the Blue Bird Theatre for your concert, recital, pageant, or community event in downtown Orangeburg, SC."
   image={rentals.ogImage}
   imageAlt="Blue Bird Theatre, home of the Orangeburg Part-Time Players in Orangeburg, SC"
@@ -28,6 +28,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
   <div class="mx-auto max-w-(--container-narrow) px-4 py-16">
     <SectionHeading title="Rent the Blue Bird Theatre" level="h1" />
     <p class="font-body text-base-content mt-4 text-lead">{rentals.intro}</p>
+    <Button href="#request" variant="primary" class="mt-6">Request a Rental</Button>
 
     {/* Flex, not a 3-column grid: the values are editable text, and a word like "Downtown"
        is wider than a third of a phone screen. Items share the row but never shrink below
@@ -90,7 +91,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       )}
     </div>
 
-    <div class="border-line bg-base-200 mt-10 rounded-lg border p-6">
+    <div id="request" class="border-line bg-base-200 mt-10 rounded-lg border p-6">
       <h2 class="font-heading text-base-content text-lg font-semibold">Request a Rental</h2>
       <p class="font-body text-base-content/70 mt-2 text-sm">
         {rentals.formIntro} You can also reach us directly
@@ -160,6 +161,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
             name="event-type"
             class="select border-line-input text-base-content rounded-md"
           >
+            <option value="" selected>Choose one</option>
             <option value="Concert">Concert</option>
             <option value="Dance recital">Dance recital</option>
             <option value="Pageant">Pageant</option>
@@ -210,6 +212,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
               name="duration"
               class="select border-line-input text-base-content rounded-md"
             >
+              <option value="" selected>Choose one</option>
               <option value="Half day (up to 4 hours)">Half day (up to 4 hours)</option>
               <option value="Full day (up to 8 hours)">Full day (up to 8 hours)</option>
               <option value="Multi-day">Multi-day</option>
@@ -217,19 +220,19 @@ const breadcrumbSchema = buildBreadcrumbSchema([
             </select>
           </div>
         </div>
-        <fieldset class="flex flex-col gap-2">
+        <fieldset class="flex flex-col">
           <legend class="font-body text-base-content text-sm font-medium">What will you need?</legend>
-          <label class="font-body text-base-content flex items-center gap-2 text-sm">
-            <input type="checkbox" name="needs" value="Sound" class="checkbox checkbox-sm" /> Sound
+          <label class="font-body text-base-content flex min-h-11 items-center gap-3 text-base">
+            <input type="checkbox" name="needs" value="Sound" class="checkbox" /> Sound
           </label>
-          <label class="font-body text-base-content flex items-center gap-2 text-sm">
-            <input type="checkbox" name="needs" value="Microphones" class="checkbox checkbox-sm" /> Microphones
+          <label class="font-body text-base-content flex min-h-11 items-center gap-3 text-base">
+            <input type="checkbox" name="needs" value="Microphones" class="checkbox" /> Microphones
           </label>
-          <label class="font-body text-base-content flex items-center gap-2 text-sm">
-            <input type="checkbox" name="needs" value="Lighting" class="checkbox checkbox-sm" /> Lighting
+          <label class="font-body text-base-content flex min-h-11 items-center gap-3 text-base">
+            <input type="checkbox" name="needs" value="Lighting" class="checkbox" /> Lighting
           </label>
-          <label class="font-body text-base-content flex items-center gap-2 text-sm">
-            <input type="checkbox" name="needs" value="Backstage space" class="checkbox checkbox-sm" /> Backstage space
+          <label class="font-body text-base-content flex min-h-11 items-center gap-3 text-base">
+            <input type="checkbox" name="needs" value="Backstage space" class="checkbox" /> Backstage space
           </label>
         </fieldset>
         <div class="flex flex-col gap-1.5">

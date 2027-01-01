@@ -4,32 +4,25 @@ import Schema from '@components/Schema.astro';
 import AuditionNotice from '@components/AuditionNotice.astro';
 import Button from '@components/Button.astro';
 import { buildBreadcrumbSchema } from '@utils/schema';
-import type { CollectionEntry } from 'astro:content';
 import { getVenueContact } from '@data/venue';
 import { isAuditionActive } from '@utils/auditions';
-import { getEventsWithPages, getShowsWithPages, pageSlug } from '@utils/shows';
+import { entryHref, getEventsWithPages, getShowsWithPages, pageSlug, type EventEntry, type ShowEntry } from '@utils/shows';
 
 export async function getStaticPaths() {
   const [shows, events] = await Promise.all([getShowsWithPages(), getEventsWithPages()]);
-  const showPaths = shows
-    .filter((show) => show.data.auditions)
-    .map((show) => ({ params: { slug: pageSlug(show) }, props: { entry: show, kind: 'shows' as const } }));
-  const eventPaths = events
-    .filter((event) => event.data.auditions)
-    .map((event) => ({ params: { slug: pageSlug(event) }, props: { entry: event, kind: 'events' as const } }));
-  return [...showPaths, ...eventPaths];
+  return [...shows, ...events]
+    .filter((entry) => entry.data.auditions)
+    .map((entry) => ({ params: { slug: pageSlug(entry) }, props: { entry } }));
 }
 
 interface Props {
-  entry: CollectionEntry<'shows' | 'events' | 'archivedShows' | 'archivedEvents'>;
-  kind: 'shows' | 'events';
+  entry: ShowEntry | EventEntry;
 }
 
-const { entry, kind } = Astro.props as Props;
+const { entry } = Astro.props as Props;
 const { data } = entry;
 const auditions = data.auditions!;
-const active = isAuditionActive(auditions);
-const entryHref = `/${kind}/${pageSlug(entry)}/`;
+const active = isAuditionActive(entry);
 const contact = await getVenueContact();
 
 const breadcrumbSchema = buildBreadcrumbSchema([
@@ -63,7 +56,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     )}
 
     <div class="mt-8 flex justify-center">
-      <Button href={entryHref} variant="ghost">More About {data.title}</Button>
+      <Button href={entryHref(entry)} variant="ghost">More About {data.title}</Button>
     </div>
   </div>
 </DefaultLayout>

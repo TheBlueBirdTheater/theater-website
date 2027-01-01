@@ -1,0 +1,25 @@
+---
+/**
+ * Ludus's widget scripts create an <iframe> without a title, so screen readers announce an unnamed
+ * frame (WCAG 4.1.2). Names it, and any frame it is replaced with, as it appears.
+ */
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props as Props;
+---
+
+<script is:inline define:vars={{ frameTitle: title }}>
+  (() => {
+    const name = () => {
+      document
+        .querySelectorAll('#ludusWidget, iframe[src*="ludus.com"]')
+        .forEach((frame) => frame.title || (frame.title = frameTitle));
+    };
+    name();
+    const observer = new MutationObserver(name);
+    observer.observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => observer.disconnect(), 20000);
+  })();
+</script>

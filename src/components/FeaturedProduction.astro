@@ -1,68 +1,52 @@
 ---
-import type { WhatsOnItem } from '@utils/whatsOn';
 import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
 import Badge from '@components/Badge.astro';
 import Button from '@components/Button.astro';
 import ImagePlaceholder from '@components/ImagePlaceholder.astro';
-import { getTicketUrl } from '@data/venue';
-import { formatDateRange, formatEventDates } from '@utils/dates';
-import { eventShowings, getShowStatus, getEventStatus, getTicketState, showShowings } from '@utils/shows';
-import { runEndsAt } from '@utils/showings';
 import TicketButton from '@components/TicketButton.astro';
-import { getEntry } from 'astro:content';
+import { OPTP_NAME } from '@data/venue';
+import { formatPrice } from '@utils/price';
+import { listedDates } from '@utils/run';
+import { entryHref, getSale, isShow } from '@utils/shows';
+import type { WhatsOnItem } from '@utils/whatsOn';
 
 interface Props {
   item: WhatsOnItem;
 }
 
-const { item } = Astro.props as Props;
-
-const view =
-  item.kind === 'show'
-    ? {
-        title: item.entry.data.title,
-        subtitle: item.entry.data.subtitle as string | undefined,
-        synopsis: item.entry.data.synopsis,
-        posterImage: item.entry.data.posterImage,
-        posterAlt: item.entry.data.posterAlt ?? item.entry.data.title,
-        href: `/shows/${item.entry.id}/`,
-        status: getShowStatus(item.entry),
-        dateLabel: formatDateRange(item.entry.data.runDates),
-        presenter: item.entry.data.performingGroup ?? 'Orangeburg Part-Time Players',
-        ticketUrl: getTicketUrl(item.entry.data.ludusShowId),
-        ticketPrice: item.entry.data.ticketPrice,
-        onSaleDate: item.entry.data.ticketsOnSaleDate,
-      }
-    : {
-        title: item.entry.data.title,
-        subtitle: undefined as string | undefined,
-        synopsis: item.entry.data.description,
-        posterImage: item.entry.data.image,
-        posterAlt: item.entry.data.imageAlt ?? item.entry.data.title,
-        href: `/events/${item.entry.id}/`,
-        status: getEventStatus(item.entry),
-        dateLabel: formatEventDates(item.entry.data.showDates),
-        presenter: item.entry.data.host,
-        ticketUrl: getTicketUrl(item.entry.data.ludusShowId),
-        ticketPrice: item.entry.data.ticketPrice,
-        onSaleDate: item.entry.data.ticketsOnSaleDate,
-      };
-
-// Featured items are never past (getUpcomingWhatsOn filters them out).
-const showings = item.kind === 'show' ? showShowings(item.entry) : eventShowings(item.entry);
-const ticketState = getTicketState({ hasDates: showings.length > 0, onSaleDate: view.onSaleDate, allShowingsPast: view.status === 'past' });
+const { entry } = (Astro.props as Props).item;
+const sale = getSale(entry);
+const { title, ticketPrice, ticketsOnSaleDate } = entry.data;
+const view = isShow(entry)
+  ? {
+      subtitle: entry.data.subtitle,
+      synopsis: entry.data.synopsis,
+      poster: entry.data.posterImage,
+      posterAlt: entry.data.posterAlt ?? title,
+      presenter: entry.data.performingGroup ?? OPTP_NAME,
+    }
+  : {
+      subtitle: undefined,
+      synopsis: entry.data.description,
+      poster: entry.data.image,
+      posterAlt: entry.data.imageAlt ?? title,
+      presenter: entry.data.host,
+    };
 const { data: copy } = (await getEntry('labels', 'labels'))!;
 ---
 
 <section class="mx-auto max-w-(--container-max) px-4 py-14 md:py-16" data-reveal>
   <p class="font-body text-primary mb-4 text-eyebrow font-semibold tracking-[0.09em] uppercase">Next on Stage</p>
   <div class="grid gap-10 md:grid-cols-[0.85fr_1.15fr] md:items-center">
-    <div class="border-line relative aspect-[3/4] overflow-hidden rounded-lg border shadow-card">
-      {view.posterImage ? (
+    <div class="border-line relative aspect-[3/4] w-full overflow-hidden rounded-lg border shadow-card max-md:mx-auto max-md:max-w-sm">
+      {view.poster ? (
         <Image
-          src={view.posterImage}
+          src={view.poster}
           alt={view.posterAlt}
           format="webp"
+          widths={[320, 480, 640, 960]}
+          sizes="(min-width: 1200px) 480px, (min-width: 768px) 40vw, min(384px, calc(100vw - 32px))"
           class="h-full w-full object-cover"
           loading="lazy"
         />
@@ -71,24 +55,22 @@ const { data: copy } = (await getEntry('labels', 'labels'))!;
       )}
     </div>
     <div>
-      <Badge status={view.status} />
+      <Badge status={sale.status ?? sale.dateStatus} />
       <h2 class="font-heading text-base-content mt-4 text-display leading-[1.05] font-semibold tracking-[-0.01em] sm:text-display-lg">
-        {view.title}
+        {title}
       </h2>
       {view.subtitle && <p class="font-body text-base-content/70 mt-2 text-lead italic">{view.subtitle}</p>}
       <p class="font-body text-base-content mt-5 max-w-130 text-lead">{view.synopsis}</p>
       <p class="font-body text-base-content mt-5 text-sm font-medium">
-        {view.dateLabel}
+        {listedDates(entry)}
         {view.presenter && ` · Presented by ${view.presenter}`}
       </p>
-      {view.ticketPrice && (
-        <p class="font-body text-base-content/70 mt-1 text-sm">{view.ticketPrice} ({copy.ticketFeeNote})</p>
+      {ticketPrice && (
+        <p class="font-body text-base-content/70 mt-1 text-sm">{formatPrice(ticketPrice, copy.ticketFeeNote)}</p>
       )}
       <div class="mt-7 flex flex-wrap gap-3">
-        {view.ticketUrl && (
-          <TicketButton state={ticketState} href={view.ticketUrl} onSaleDate={view.onSaleDate} expires={runEndsAt(showings)} variant="primary" size="lg" />
-        )}
-        <Button href={view.href} variant={view.ticketUrl ? 'secondary' : 'primary'} size="lg">Learn More<span class="sr-only"> about {view.title}</span></Button>
+        <TicketButton state={sale.state} href={sale.ticketUrl} onSaleDate={ticketsOnSaleDate} expires={sale.expires} size="lg" />
+        <Button href={entryHref(entry)} variant="secondary" size="lg">Learn More<span class="sr-only"> about {title}</span></Button>
       </div>
     </div>
   </div>

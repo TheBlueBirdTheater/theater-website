@@ -1,5 +1,8 @@
 import type { APIRoute } from 'astro';
 import { getEntry } from 'astro:content';
+import { listedDates } from '@utils/run';
+import { SALE_STATUS_LABEL } from '@utils/schedule';
+import { entryHref, getSale } from '@utils/shows';
 import { getWhatsOnGroups } from '@utils/whatsOn';
 import { SITE_URL, OPTP_NAME, THEATRE_NAME, getVenueContact } from '@data/venue';
 
@@ -18,15 +21,16 @@ export const GET: APIRoute = async () => {
   const link = (label: string, href: string, description: string) => `- [${label}](${url(href)}): ${description}`;
 
   const showLines = upcoming.map((item) => {
-    const kindPath = item.kind === 'show' ? 'shows' : 'events';
     const description =
       item.entry.data.metaDescription ??
       (item.kind === 'show' ? item.entry.data.synopsis : item.entry.data.description);
-    return link(item.entry.data.title, `/${kindPath}/${item.entry.id}/`, description);
+    const { status } = getSale(item.entry);
+    const when = [listedDates(item.entry), status && SALE_STATUS_LABEL[status]].filter(Boolean).join(', ');
+    return link(item.entry.data.title, entryHref(item.entry), `${when}. ${description}`);
   });
 
   const pageLines = [
-    link('Home', '/', 'Hero, current production, and quick links to tickets and donations.'),
+    link('Home', '/', 'The next show or event, what is coming up this year, and ways to get involved.'),
     link('Current Season', '/shows/', 'Every show in the current season, with dates and ticket links.'),
     link('Tickets', '/tickets/', 'How to buy tickets for any show or event at the Blue Bird.'),
     link('Visit', '/visit/', 'Venue address, parking, accessibility, and what to expect.'),

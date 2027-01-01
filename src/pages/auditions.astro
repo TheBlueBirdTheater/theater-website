@@ -23,7 +23,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 ]);
 ---
 
-<DefaultLayout title="Auditions" description="Audition dates, requirements, and sign-up info for OPTP productions." image={ogImage} imageAlt="Blue Bird Theatre, home of the Orangeburg Part-Time Players in Orangeburg, SC">
+<DefaultLayout title="Auditions in Orangeburg, SC" description="Audition dates, requirements, and sign-up info for OPTP productions." image={ogImage} imageAlt="Blue Bird Theatre, home of the Orangeburg Part-Time Players in Orangeburg, SC">
   <Schema schema={breadcrumbSchema} />
 
   <div class="mx-auto max-w-(--container-narrow) px-4 py-16 text-center">
@@ -66,7 +66,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
         signUpUrl={auditionInterestFormUrl}
       />
     </div>
-    <div data-reveal data-reveal-delay="80">
+    <div id="junior-optp" data-reveal data-reveal-delay="80">
       <DivisionAuditionPanel
         eyebrow="Junior OPTP"
         heading={juniorOptp.ageRange}

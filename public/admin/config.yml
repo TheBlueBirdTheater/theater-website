@@ -79,9 +79,14 @@ collections:
         hint: "The year of the last performance (seasons are calendar years). For a run that crosses New Year, that is the later year, so its page stays up in January. The site will not publish if this does not match. A show dated next year appears under “Coming Next Season”."
       - label: Performed By
         name: performingGroup
-        widget: string
+        widget: select
         required: false
-        hint: "Leave empty for an Orangeburg Part-Time Players production. For the youth program, enter exactly: Junior Orangeburg Part-Time Players. For a visiting group, enter their name (the show is then labelled a guest production)."
+        options:
+          - { label: "Orangeburg Part-Time Players", value: "Orangeburg Part-Time Players" }
+          - { label: "Junior Orangeburg Part-Time Players", value: "Junior Orangeburg Part-Time Players" }
+          - { label: "A visiting group (name it below)", value: "Guest Group" }
+        hint: "Leave empty for an Orangeburg Part-Time Players production. A visiting group's show is labelled a guest production."
+      - { label: Visiting Group Name, name: guestGroup, widget: string, required: false, hint: "Only for a visiting group. The site will not publish a visiting group's show without it." }
       - { label: Synopsis, name: synopsis, widget: text, hint: "What the show is about. Shown on the show's page." }
       - { label: Director, name: director, widget: string, required: false, hint: "Optional. Shown near the title. Leave empty until confirmed." }
       # --- Poster ---
@@ -98,6 +103,8 @@ collections:
       - { label: Artwork Credit, name: artworkCredit, widget: string, required: false, hint: "Optional. Shown under the poster. Use the exact credit line the licensing company (e.g. MTI) requires." }
       # --- Dates & tickets ---
       - { label: "Dates To Be Announced", name: datesToBeAnnounced, widget: boolean, required: false, default: false, hint: "Turn on to show 'Dates to be announced' with no ticket button. Any dates you enter below stay hidden from visitors until you turn this off." }
+      - { label: "Sold Out, Postponed or Cancelled", name: saleStatus, widget: select, required: false, options: [{ label: "Sold out", value: soldOut }, { label: "Postponed", value: postponed }, { label: "Cancelled", value: cancelled }], hint: "Leave empty when the show is going ahead. This covers the whole show; for one performance, use the Status inside Performances. Postponed hides the old dates and the ticket button until you enter new dates and clear this. It does not change anything in Ludus, so update Ludus too." }
+      - { label: "Note for Ticket Holders", name: statusNote, widget: text, required: false, hint: "Optional. Shown with the status on the show's page, e.g. what happens to tickets already bought." }
       - label: Performances
         name: runDates
         widget: list
@@ -109,6 +116,7 @@ collections:
           - { label: Start Time, name: time, widget: datetime, date_format: false, time_format: "HH:mm", required: false, hint: "Click the box to pick a time. Leave empty if not set yet." }
           - { label: Performance Label, name: label, widget: string, required: false, hint: "Optional, e.g. 'Opening Night' or 'Matinee'." }
           - { label: Accessibility Note for This Performance, name: accessibilityTag, widget: string, required: false, hint: "Optional, e.g. 'ASL-Interpreted' or 'Sensory-Friendly'. Only for this one performance." }
+          - { label: Status of This Performance, name: status, widget: select, required: false, options: [{ label: "Sold out", value: soldOut }, { label: "Postponed", value: postponed }, { label: "Cancelled", value: cancelled }], hint: "Leave empty when it is going ahead." }
       - { label: Venue, name: venue, widget: string, default: "Blue Bird Theatre", hint: "Where the show is performed." }
       - label: Tickets Go On Sale
         name: ticketsOnSaleDate
@@ -117,7 +125,7 @@ collections:
         time_format: false
         required: false
         hint: "Leave empty if tickets are already on sale. Before this date the Get Tickets button is replaced by 'Tickets on sale …'."
-      - { label: Ticket Price, name: ticketPrice, widget: string, required: false, hint: "Optional, e.g. '$20 adults, $15 students'. Leave empty if free or not set. The fee note (plus Ludus service fees) is added automatically." }
+      - { label: Ticket Price, name: ticketPrice, widget: string, required: false, hint: "Optional, e.g. '$20 adults, $15 students'. Type Free if there is no charge. Leave empty only if the price is not set yet; the site then says it is to be announced. The fee note (plus Ludus service fees) is added automatically." }
       - label: Ludus Show Number
         name: ludusShowId
         widget: string
@@ -162,6 +170,7 @@ collections:
         collapsed: true
         hint: "Only if this show has its own auditions. General audition information is edited under Pages → Auditions & Junior OPTP."
         fields:
+          - { label: Close Auditions Now, name: closed, widget: boolean, default: false, required: false, hint: "Turn on once the show is cast. Otherwise auditions close by themselves after the last date below, or when the production ends." }
           - label: Audition Sessions
             name: auditionDates
             widget: list
@@ -244,6 +253,8 @@ collections:
       - { label: Image Description (for screen readers), name: imageAlt, widget: string, required: false, hint: "Required when there is an image. Describe what the image shows, e.g. 'Flyer for the sing-along with a blue bird and music notes'." }
       - { label: Artwork Credit, name: artworkCredit, widget: string, required: false, hint: "Optional. Artist, licensor or source credit shown under the image." }
       - { label: "Dates To Be Announced", name: datesToBeAnnounced, widget: boolean, required: false, default: false, hint: "Turn on to show 'Dates to be announced' with no ticket button. Any dates you enter below stay hidden from visitors until you turn this off." }
+      - { label: "Sold Out, Postponed or Cancelled", name: saleStatus, widget: select, required: false, options: [{ label: "Sold out", value: soldOut }, { label: "Postponed", value: postponed }, { label: "Cancelled", value: cancelled }], hint: "Leave empty when the event is going ahead. This covers the whole event; for one performance, use the Status inside Dates & Times. Postponed hides the old dates and the ticket button until you enter new dates and clear this. It does not change anything in Ludus, so update Ludus too." }
+      - { label: "Note for Ticket Holders", name: statusNote, widget: text, required: false, hint: "Optional. Shown with the status on the event's page, e.g. what happens to tickets already bought." }
       - label: Dates & Times
         name: showDates
         widget: list
@@ -262,6 +273,7 @@ collections:
               - { label: Start Time, name: time, widget: datetime, date_format: false, time_format: "HH:mm", hint: "Click the box to pick a time." }
               - { label: Label, name: label, widget: string, required: false, hint: "Optional, e.g. 'Matinee'." }
               - { label: Accessibility Note for This Time, name: accessibilityTag, widget: string, required: false, hint: "Optional, e.g. 'ASL-Interpreted'." }
+              - { label: Status of This Performance, name: status, widget: select, required: false, options: [{ label: "Sold out", value: soldOut }, { label: "Postponed", value: postponed }, { label: "Cancelled", value: cancelled }], hint: "Leave empty when it is going ahead." }
       - label: Tickets Go On Sale
         name: ticketsOnSaleDate
         widget: datetime
@@ -269,7 +281,7 @@ collections:
         time_format: false
         required: false
         hint: "Leave empty if tickets are already on sale."
-      - { label: Ticket Price, name: ticketPrice, widget: string, required: false, hint: "Optional, e.g. '$15'. Leave empty if free or not set." }
+      - { label: Ticket Price, name: ticketPrice, widget: string, required: false, hint: "Optional, e.g. '$15'. Type Free if there is no charge. Leave empty only if the price is not set yet; the site then says it is to be announced." }
       - label: Ludus Show Number
         name: ludusShowId
         widget: string
@@ -299,6 +311,7 @@ collections:
         collapsed: true
         hint: "Only if this event has its own auditions."
         fields:
+          - { label: Close Auditions Now, name: closed, widget: boolean, default: false, required: false, hint: "Turn on once the show is cast. Otherwise auditions close by themselves after the last date below, or when the production ends." }
           - label: Audition Sessions
             name: auditionDates
             widget: list
@@ -416,7 +429,7 @@ collections:
 
       - name: stats
         label: "Stats Band (Home & About)"
-        description: "The row of counting-up numbers shown on the homepage and the About page."
+        description: "The row of numbers shown on the homepage and the About page."
         file: src/content/stats/stats.yaml
         fields:
           - label: Numbers
@@ -473,7 +486,8 @@ collections:
         fields:
           - { label: Page Heading, name: pageTitle, widget: string }
           - { label: Opening Text, name: intro, widget: text, required: false }
-          - { label: Volunteer Sign-Up Link, name: signUpUrl, widget: string, pattern: ["^(https://|mailto:|/)", "Use a full https:// link, a mailto: link, or a site page like /contact/"], hint: "Where the 'Sign Up to Volunteer' button goes." }
+          - { label: Volunteer Sign-Up Link, name: signUpUrl, widget: string, pattern: ["^(https://|mailto:|/)", "Use a full https:// link, a mailto: link, or a site page like /contact/"], hint: "Where the main button on the page goes." }
+          - { label: Volunteer Button Text, name: signUpLabel, widget: string, hint: "Say where the link goes, e.g. Find Us on Facebook." }
           - label: Volunteer Roles
             name: roles
             widget: list
@@ -840,6 +854,9 @@ collections:
           - { label: "“Tickets on Sale” Button Text", name: ticketsOnSaleLabel, widget: string, pattern: ["[{]date[}]", "Include {date} where the date should appear"], hint: "Shown instead of Get Tickets before the on-sale date. Keep {date} — it's replaced with the date." }
           - { label: "Screen Readers: New Tab Warning", name: newTabLabel, widget: string, hint: "Read aloud after links that open in a new tab, e.g. (opens in new tab). Not visible on screen." }
           - { label: "Screen Readers: Ticketing Frame Name", name: ludusWidgetTitle, widget: string, hint: "Read aloud for the Ludus ticket box on the Tickets page, e.g. Buy tickets through Ludus. Not visible on screen." }
+          - { label: "Screen Readers: Email Sign-Up Frame Name", name: ludusSubscribeTitle, widget: string, hint: "Read aloud for the Ludus form on the Newsletter page. Not visible on screen." }
+          - { label: "Tickets Page: How Buying Works", name: buyOnlineNote, widget: text, required: false, hint: "Above the Ludus ticket box. Say what to do and how tickets arrive." }
+          - { label: "Postponed or Cancelled: Ticket Holder Note", name: ticketHolderNote, widget: string, required: false, hint: "Shown on the page of a postponed or cancelled show. {phone} and {email} are replaced with the box office details." }
           - { label: "Privacy & Terms Pages: “Effective” Label", name: legalEffectiveLabel, widget: string }
           - { label: "Privacy & Terms Pages: “Version” Label", name: legalVersionLabel, widget: string }
           - { label: "When Nothing Is Coming Up", name: noShowsMessage, widget: text, hint: "Shown on the homepage, Shows page and Tickets page when no show or event is on the calendar, such as between seasons. One or two short sentences." }

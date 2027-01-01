@@ -1,6 +1,6 @@
 // Pure scheduling rules (no astro:content), so scripts/test-show-dates.mjs can test them with
 // plain Node. shows.ts and whatsOn.ts wrap these with the content collections.
-import { addDays, venueToday } from './showings.ts';
+import { addDays, isOff, venueToday, type SaleStatus } from './showings.ts';
 
 export type DateStatus = 'upcoming' | 'current' | 'past';
 
@@ -53,18 +53,45 @@ export function seasonMatchesDates(season: string, dates: string[]): boolean {
   return latest.slice(0, 4) === season;
 }
 
-export type TicketState = 'onSale' | 'upcoming' | 'past' | 'unannounced';
+export type TicketState = 'onSale' | 'upcoming' | 'past' | 'unannounced' | SaleStatus;
+
+/** Words for an editor-set status, on badges, in date lists and in place of the ticket button. */
+export const SALE_STATUS_LABEL: Record<SaleStatus, string> = {
+  soldOut: 'Sold Out',
+  postponed: 'Postponed',
+  cancelled: 'Cancelled',
+};
+
+/**
+ * The status of a whole production: what the editor set for it, or what its remaining
+ * performances add up to (every one sold out, or none going ahead). Otherwise undefined.
+ */
+export function effectiveStatus(
+  status: SaleStatus | undefined,
+  showings: { date: string; status?: SaleStatus }[],
+  today: Date = new Date()
+): SaleStatus | undefined {
+  if (status) return status;
+  const ahead = showings.filter((s) => s.date >= venueToday(today));
+  if (ahead.length === 0) return undefined;
+  const playing = ahead.filter((s) => !isOff(s));
+  if (playing.length === 0) return ahead.some((s) => s.status === 'postponed') ? 'postponed' : 'cancelled';
+  return playing.every((s) => s.status === 'soldOut') ? 'soldOut' : undefined;
+}
 
 /**
  * The one place that decides what a ticket button may do. 'unannounced' (no dates yet) and 'past'
- * never show a button; 'upcoming' shows "on sale {date}"; only 'onSale' links out.
+ * never show a button; 'upcoming' shows "on sale {date}"; a status an editor set replaces the
+ * button with that word; only 'onSale' links out.
  */
 export function getTicketState(
-  opts: { hasDates: boolean; onSaleDate?: string; allShowingsPast: boolean },
+  opts: { hasDates: boolean; onSaleDate?: string; allShowingsPast: boolean; status?: SaleStatus },
   today: Date = new Date()
 ): TicketState {
+  if (opts.status === 'cancelled' || opts.status === 'postponed') return opts.status;
   if (!opts.hasDates) return 'unannounced';
   if (opts.allShowingsPast) return 'past';
+  if (opts.status) return opts.status;
   if (opts.onSaleDate && venueToday(today) < opts.onSaleDate) return 'upcoming';
   return 'onSale';
 }

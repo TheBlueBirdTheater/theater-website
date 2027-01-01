@@ -26,15 +26,16 @@ import Button from '@components/Button.astro';
 import photo from '@assets/images/hero/hero-bg-desktop.png';
 import signPhone from '@assets/images/hero/hero-sign-phone.png';
 import signWide from '@assets/images/hero/hero-sign-wide.png';
-import { getTicketUrl } from '@data/venue';
-import { formatDate, formatDateRange, formatEventDates, formatTime } from '@utils/dates';
+import { formatDate } from '@utils/dates';
 import { PHONE, WIDE_LEFT, WIDE_RIGHT, breakTitle, layoutSign, signDates, type SignLine } from '@utils/marquee';
-import { eventShowings, getTicketState, showShowings } from '@utils/shows';
-import { getNextShowing, runEndsAt, venueToday } from '@utils/showings';
+import { formatPrice } from '@utils/price';
+import { summarizeRun } from '@utils/run';
+import { SALE_STATUS_LABEL } from '@utils/schedule';
+import { entryHref, getSale } from '@utils/shows';
 import type { WhatsOnItem } from '@utils/whatsOn';
 
 interface Props {
-  /** The soonest dated show or event, or undefined between seasons. */
+  /** The soonest dated show or event that is going ahead, or undefined between seasons. */
   item?: WhatsOnItem;
 }
 
@@ -42,42 +43,32 @@ const { item } = Astro.props as Props;
 const { data: copy } = (await getEntry('homepage', 'homepage'))!;
 const { data: labels } = (await getEntry('labels', 'labels'))!;
 
-const weekday = (date: string) =>
-  new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
-
 const next = (() => {
   if (!item) return null;
-  const today = venueToday();
-  const showings = item.kind === 'show' ? showShowings(item.entry) : eventShowings(item.entry);
-  const ahead = showings.filter((s) => s.date >= today);
-  if (ahead.length === 0) return null;
+  const { entry } = item;
+  const run = summarizeRun(entry);
+  if (!run) return null;
 
-  const { title, marqueeTitle, ticketPrice, ticketsOnSaleDate, ludusShowId } = item.entry.data;
-  const upcoming = getNextShowing(ahead).next ?? ahead[0];
-  const days = new Set(ahead.map((s) => s.date));
-  // The range above it already gives the year.
-  const day = formatDate(upcoming.date);
-  const full = `${weekday(upcoming.date)}, ${days.size > 1 ? day.replace(/, \d{4}$/, '') : day}`;
-  const at = upcoming.time ? `at ${formatTime(upcoming.time)}` : '';
-  const dates = signDates([...days], upcoming.time ? formatTime(upcoming.time) : undefined);
+  const sale = getSale(entry);
+  const { title, marqueeTitle, ticketPrice, ticketsOnSaleDate } = entry.data;
+  const dates = signDates(run.days, run.time);
 
   return {
     title,
-    href: item.kind === 'show' ? `/shows/${item.entry.id}/` : `/events/${item.entry.id}/`,
-    // One performance left: its full date. A run: the range, then the next performance.
-    range:
-      days.size > 1
-        ? item.kind === 'show' ? formatDateRange(item.entry.data.runDates) : formatEventDates(item.entry.data.showDates)
-        : null,
-    full,
-    at,
-    price: ticketPrice ? `${ticketPrice} (${labels.ticketFeeNote})` : copy.heroPriceTba,
-    state: getTicketState({ hasDates: true, onSaleDate: ticketsOnSaleDate, allShowingsPast: false }),
-    onSaleText: ticketsOnSaleDate ? labels.ticketsOnSaleLabel.replace('{date}', formatDate(ticketsOnSaleDate)) : '',
-    ticketUrl: getTicketUrl(ludusShowId),
-    expires: runEndsAt(showings),
+    href: entryHref(entry),
+    run,
+    price: ticketPrice ? formatPrice(ticketPrice, labels.ticketFeeNote) : sale.state === 'soldOut' ? '' : copy.heroPriceTba,
+    state: sale.state,
+    note:
+      sale.state === 'upcoming' && ticketsOnSaleDate
+        ? labels.ticketsOnSaleLabel.replace('{date}', formatDate(ticketsOnSaleDate))
+        : sale.state === 'soldOut'
+          ? SALE_STATUS_LABEL.soldOut
+          : '',
+    ticketUrl: sale.ticketUrl,
+    expires: sale.expires,
     sign: {
-      phone: [showings[0].date <= today ? copy.heroSignPlaying : copy.heroSignNext, dates.short],
+      phone: [run.started ? copy.heroSignPlaying : copy.heroSignNext, dates.short],
       left: breakTitle(marqueeTitle ?? title, WIDE_LEFT),
       right: dates.lines,
     },
@@ -166,13 +157,13 @@ const phoneSizes = '64vw';
     </h1>
     {next ? (
       <p class="marquee-hero__when">
-        {next.range ? (
-          <>{next.range}<br />Next: {next.full} <span class="whitespace-nowrap">{next.at}</span></>
+        {next.run.range ? (
+          <>{next.run.range}<br />Next: {next.run.day} <span class="inline-block">{next.run.at}</span></>
         ) : (
-          <><span class="whitespace-nowrap">{next.full}</span> <span class="whitespace-nowrap">{next.at}</span></>
+          <><span class="inline-block">{next.run.day}</span> <span class="inline-block">{next.run.at}</span></>
         )}
-        <br />{next.price}
-        {next.state === 'upcoming' && <><br />{next.onSaleText}</>}
+        {next.price && <><br />{next.price}</>}
+        {next.note && <><br />{next.note}</>}
       </p>
     ) : (
       <p class="marquee-hero__when">{copy.heroQuietText}</p>
@@ -273,6 +264,7 @@ const phoneSizes = '64vw';
   .marquee-hero__facts {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     width: 100%;
     max-width: 520px;
@@ -282,7 +274,8 @@ const phoneSizes = '64vw';
   }
 
   .marquee-hero__title {
-    font-size: clamp(1.9rem, 10.2vw, 2.875rem);
+    /* The vw cap only matters when a visitor has enlarged their browser's text. */
+    font-size: min(clamp(1.9rem, 10.2vw, 2.875rem), 13vw);
     line-height: 1.05;
     text-wrap: balance;
   }

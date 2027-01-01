@@ -3,7 +3,8 @@
 //   TZ=UTC node --experimental-strip-types scripts/test-show-dates.mjs
 // (CI also runs it with TZ=Pacific/Auckland to prove the machine zone doesn't matter).
 import assert from 'node:assert/strict';
-import { getStatusFromDates, getTicketState, isCarriedOver, isRebuildDue, pickCurrent, rebuildDates, seasonMatchesDates, startsInSeason } from '../src/utils/schedule.ts';
+import { effectiveStatus, getStatusFromDates, getTicketState, isCarriedOver, isRebuildDue, pickCurrent, rebuildDates, seasonMatchesDates, startsInSeason } from '../src/utils/schedule.ts';
+import { getNextShowing } from '../src/utils/showings.ts';
 
 let passed = 0;
 function check(name, fn) {
@@ -115,6 +116,33 @@ check('carried over: undated from an earlier season is still to come; dated or c
   assert.equal(isCarriedOver('2026', [], '2027'), true);
   assert.equal(isCarriedOver('2026', carol, '2027'), false);
   assert.equal(isCarriedOver('2027', [], '2027'), false);
+});
+
+const run = (...statuses) => statuses.map((status, i) => ({ date: `2027-08-0${i + 3}`, time: '19:00', status }));
+const aug1 = noonOf('2027-08-01');
+check('status: postponed and cancelled win over dates; sold out never outlives the run', () => {
+  assert.equal(tickets({ status: 'cancelled' }, '2027-08-01'), 'cancelled');
+  assert.equal(tickets({ status: 'cancelled', allShowingsPast: true }, '2027-09-01'), 'cancelled');
+  assert.equal(tickets({ status: 'postponed', hasDates: false }, '2027-08-01'), 'postponed');
+  assert.equal(tickets({ status: 'soldOut' }, '2027-08-01'), 'soldOut');
+  assert.equal(tickets({ status: 'soldOut', allShowingsPast: true }, '2027-09-01'), 'past');
+  assert.equal(tickets({ status: 'soldOut', hasDates: false }, '2027-08-01'), 'unannounced');
+});
+check('status: performances add up to the production, counting only those still to come', () => {
+  assert.equal(effectiveStatus(undefined, run('soldOut', undefined), aug1), undefined);
+  assert.equal(effectiveStatus(undefined, run('soldOut', 'soldOut'), aug1), 'soldOut');
+  assert.equal(effectiveStatus(undefined, run('soldOut', 'cancelled'), aug1), 'soldOut');
+  assert.equal(effectiveStatus(undefined, run('cancelled', 'cancelled'), aug1), 'cancelled');
+  assert.equal(effectiveStatus(undefined, run(undefined, 'soldOut'), noonOf('2027-08-04')), 'soldOut');
+  assert.equal(effectiveStatus(undefined, run('cancelled', undefined), noonOf('2027-09-01')), undefined);
+  assert.equal(effectiveStatus('postponed', [], aug1), 'postponed');
+});
+check('next showing: skips cancelled and postponed, and prefers one with seats', () => {
+  const nextDate = (...s) => getNextShowing(run(...s), aug1).next?.date;
+  assert.equal(nextDate('cancelled', undefined), '2027-08-04');
+  assert.equal(nextDate('soldOut', undefined), '2027-08-04');
+  assert.equal(nextDate('soldOut', 'soldOut'), '2027-08-03');
+  assert.equal(nextDate('postponed', 'cancelled'), undefined);
 });
 
 console.log(`\n${passed} checks passed`);

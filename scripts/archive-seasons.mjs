@@ -47,8 +47,8 @@ async function archiveTarget({ srcDir, archiveBase, imageField }) {
     if (Number(season) > CUTOFF_YEAR) continue;
 
     // Never dated means never performed: it stays live (see isCarriedOver) until someone dates or removes it.
-    if (!/^\s*-?\s*date:/m.test(text) || /^datesToBeAnnounced:\s*true/m.test(text)) {
-      console.warn(`Skipping ${srcPath}: its dates were never announced, so it was not performed.`);
+    if (!/^\s*-?\s*date:/m.test(text) || /^(datesToBeAnnounced:\s*true|saleStatus:\s*["']?postponed)/m.test(text)) {
+      console.warn(`Skipping ${srcPath}: its dates were never announced, or it was postponed, so it was not performed.`);
       continue;
     }
 

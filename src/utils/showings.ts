@@ -1,3 +1,6 @@
+/** Set by an editor on a whole production or on one performance. Blank means it is going ahead and the dates decide. */
+export type SaleStatus = 'soldOut' | 'postponed' | 'cancelled';
+
 export interface Showing {
   date: string;
   /** HH:MM 24-hour. Undefined means the time for this date is still TBA. */
@@ -5,7 +8,12 @@ export interface Showing {
   label?: string;
   /** e.g. "ASL-Interpreted", "Sensory-Friendly" — an accommodation specific to this performance. */
   accessibilityTag?: string;
+  status?: SaleStatus;
 }
+
+/** True when a performance will not happen on its listed date. */
+export const isOff = (showing: { status?: SaleStatus }): boolean =>
+  showing.status === 'cancelled' || showing.status === 'postponed';
 
 export interface NextShowingResult {
   next: Showing | null;
@@ -113,7 +121,8 @@ export function runEndsAt(showings: Showing[]): string | undefined {
 }
 
 /**
- * Finds the next upcoming showing to count down to, and whether the whole run has ended.
+ * Finds the next upcoming showing to count down to, and whether the whole run has ended. Cancelled
+ * and postponed performances are never "next"; a sold-out one is only when no other has seats.
  * TBA showings (no time) are never a countdown target — there's no specific instant to
  * count down to — but they still count toward `isPast` via that date's end-of-day cutoff.
  */
@@ -121,15 +130,16 @@ export function getNextShowing(showings: Showing[], now: Date = new Date()): Nex
   if (showings.length === 0) return { next: null, isPast: false };
 
   const upcomingTimed = showings
-    .filter((showing) => showing.time)
+    .filter((showing) => showing.time && !isOff(showing))
     .map((showing) => ({ showing, at: toDateTime(showing) }))
     .sort((a, b) => a.at.getTime() - b.at.getTime())
-    .find(({ at }) => at.getTime() >= now.getTime());
+    .filter(({ at }) => at.getTime() >= now.getTime());
+  const nextUp = upcomingTimed.find(({ showing }) => showing.status !== 'soldOut') ?? upcomingTimed[0];
 
   const lastCutoff = Math.max(...showings.map((showing) => toDateTime(showing, true).getTime()));
 
   return {
-    next: upcomingTimed?.showing ?? null,
+    next: nextUp?.showing ?? null,
     isPast: now.getTime() > lastCutoff,
   };
 }

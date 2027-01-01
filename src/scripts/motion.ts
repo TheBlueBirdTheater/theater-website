@@ -1,55 +1,5 @@
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function animateCountUp(el: HTMLElement) {
-  const target = Number(el.dataset.countTo ?? '0');
-  const suffix = el.dataset.countSuffix ?? '';
-
-  if (prefersReducedMotion()) {
-    el.textContent = `${target}${suffix}`;
-    return;
-  }
-
-  const duration = 6000;
-  const start = performance.now();
-
-  // Ease-in (not ease-out) so the count visibly winds up to speed rather
-  // than jumping most of the way there in the first instant.
-  const step = (now: number) => {
-    const progress = Math.min((now - start) / duration, 1);
-    const eased = Math.pow(progress, 3);
-    el.textContent = `${Math.round(target * eased)}${suffix}`;
-    if (progress < 1) requestAnimationFrame(step);
-  };
-
-  requestAnimationFrame(step);
-}
-
-/** Counts up each stat independently of the fade-reveal below — it needs
- * to actually be in view (not just peeking past the fade threshold) before
- * the numbers start climbing. */
-function initCountUps() {
-  const counters = document.querySelectorAll<HTMLElement>('[data-count-to]');
-  if (counters.length === 0) return;
-
-  if (prefersReducedMotion()) {
-    counters.forEach(animateCountUp);
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    (entries, obs) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        animateCountUp(entry.target as HTMLElement);
-        obs.unobserve(entry.target);
-      }
-    },
-    { threshold: 0.6 },
-  );
-
-  counters.forEach((el) => observer.observe(el));
-}
-
 function initReveal() {
   const items = document.querySelectorAll<HTMLElement>('[data-reveal]');
   if (items.length === 0) return;
@@ -118,6 +68,5 @@ function initLightbox() {
 }
 
 initReveal();
-initCountUps();
 initNavbarScroll();
 initLightbox();

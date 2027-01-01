@@ -56,7 +56,7 @@ Shows and Events can be **sorted** (title, season) and **grouped by season** usi
 2. Fill in, top to bottom:
    - **Show Title**: as it appears on the poster. The page's web address is made from this the first time you save, and it doesn't change later, even if you edit the title.
    - **Season**: the 4-digit year, e.g. `2027`.
-   - **Performed By**: leave empty for an OPTP production.
+   - **Performed By**: leave empty for an OPTP production. For a visiting group, choose that and fill in **Visiting Group Name**.
    - **Synopsis.**
    - **Poster** and **Poster Description**. See "Add or change a poster" below.
    - **Performances**: click **Add** once per performance, and pick the date and start time. You can add them in any order; the site sorts them by date.
@@ -81,6 +81,20 @@ The same as a show, under **Events**. Each **Dates & Times** row is one day, and
    - Don't start with "image of".
 4. If the licensing company requires one, fill in **Artwork Credit**, word for word.
 
+### Mark something sold out, postponed or cancelled
+
+Open the show or event and set **Sold Out, Postponed or Cancelled**. To mark only one performance, open that performance and set its **Status** instead.
+
+| Choice | What visitors see |
+|---|---|
+| **Sold out** | "Sold Out" in place of the ticket button |
+| **Postponed** | "Postponed", with the old dates shown only as "Originally planned for". No ticket button. The show stays under what's coming up |
+| **Cancelled** | "Cancelled". No ticket button, and it leaves the homepage opening section |
+
+- Use **Note for Ticket Holders** to say what happens to tickets already bought. The box office phone and email are added for you.
+- **This does not change Ludus.** Stop or change sales there as well.
+- When a postponed show gets new dates, enter them **and** clear the status. If the new dates are in another year, change the **Season** too.
+
 ### Post auditions
 
 Audition details belong **on the show or event itself**. There's no separate auditions section.
@@ -89,6 +103,7 @@ Audition details belong **on the show or event itself**. There's no separate aud
 2. Add each **Audition Session** (date, start time, location) and fill in **What to Prepare**, sign-up link, contact email and callback date.
    - The callback date can't be before the first audition.
 3. Publish. The show appears on the **Auditions** page automatically.
+4. Auditions close by themselves after the last date, or when the show is over. To close them sooner, turn on **Close Auditions Now**.
 
 The general text on the Auditions page lives in **Pages → Auditions & Junior OPTP**.
 
@@ -111,7 +126,7 @@ The general text on the Auditions page lives in **Pages → Auditions & Junior O
 |---|---|
 | Auditions | Auditions page and Contact page |
 | Get Involved | Contact page |
-| Tickets | Contact page |
+| Tickets | Tickets page and Contact page |
 | Venue | Visit page |
 
 Four FAQs are also shown in fixed spots: **"Where do I park?"**, **"Where is the Blue Bird Theatre located?"**, **"What time do performances start?"** and **"How much do tickets cost?"** (on the homepage, the Visit page and/or every show and event page). You can edit their wording, but **don't delete them**. If one is deleted, the website stops updating (it keeps showing the previous version) until an administrator restores it.
@@ -156,7 +171,8 @@ If something you published breaks a rule (a missing poster description, a date i
 
 1. Wait 10 minutes and refresh with **Ctrl+F5** (Windows) or **Cmd+Shift+R** (Mac).
 2. Still not there? Check what you changed against the rules in the help text, fix it, and publish again.
-3. Still stuck? Contact the website administrator with **what you changed and when**. They can read the exact error message.
+3. On GitHub, look under the repository's **Issues** for "The website did not publish". It names the entry and the field to fix, and closes by itself once publishing works.
+4. Still stuck? Contact the website administrator with **what you changed and when**. They can read the exact error message.
 
 ## 5. Deleting, mistakes and recovery
 
@@ -209,6 +225,7 @@ Once a season is two or more years old, an administrator moves its shows and eve
 | Add an FAQ | FAQs → New FAQ | Category = which page it's on |
 | Add a gallery photo | Photo Gallery → New Photo | Describe the photo |
 | Add a board member | Board & Staff → New Person | Choose Board of Directors or Staff |
+| Mark a show sold out, postponed or cancelled | Open the show → Sold Out, Postponed or Cancelled | Update Ludus too. Clear it when new dates are set |
 | Hide a show | Turn on Hide From Website, then publish | Doesn't delete it |
 | Publish | Set status to Ready → Publish → Publish now | Live in a few minutes |
 | Undo a mistake | Edit and republish, or ask the administrator | Every version is kept |
