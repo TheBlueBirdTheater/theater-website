@@ -288,7 +288,13 @@
 }
 
 /* On the night-sky navbar the underline is the marquee's gold (navy would vanish). */
+header[data-navbar] .nav-link {
+  display: inline-block;
+  padding-block: 0.75rem; /* 44px tall target */
+}
+
 header[data-navbar] .nav-link::after {
+  bottom: 0.5rem;
   background: var(--color-marquee-gold);
 }
 

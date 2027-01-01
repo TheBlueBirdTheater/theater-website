@@ -6,7 +6,7 @@
  * the CMS or the calendar does. With nothing dated, it shows the "between shows" wording instead.
  *
  * How the picture is built
- * - .hero__photo is the storefront. It is sized and placed from the sign (--s, --w, --canopy), so
+ * - .marquee-hero__photo is the storefront. It is sized and placed from the sign (--s, --w, --canopy), so
  *   the sign always hangs on the canopy above the doors. The doors' center is at 68.9% of the
  *   photo's width, the canopy about 30% of that width down.
  * - Phones get the front-facing sign, which says only "Next show" and the date; the text below
@@ -14,6 +14,8 @@
  * - Phones turned sideways put the sign beside the text, so the button stays on screen.
  *
  * Replacing the artwork: keep the sign files' size, or re-measure the panels in src/utils/marquee.ts.
+ *
+ * Class names start with marquee-hero, not hero: DaisyUI has its own .hero component.
  *
  * Accessibility: the picture and sign are decorative (aria-hidden); the heading and text repeat
  * everything the sign says.
@@ -107,12 +109,12 @@ const wideSizes = 'min(94vw, 1080px)';
 const phoneSizes = '64vw';
 ---
 
-<section class:list={['hero bg-hero-night text-base-100', !next && 'hero--quiet']} aria-labelledby="hero-title">
-  <div class="hero__street" aria-hidden="true">
+<section class:list={['marquee-hero bg-hero-night text-base-100', !next && 'marquee-hero--quiet']} aria-labelledby="hero-title">
+  <div class="marquee-hero__street" aria-hidden="true">
     <picture>
       <source type="image/avif" srcset={photoAvif.srcSet.attribute} sizes={photoSizes} />
       <img
-        class="hero__photo"
+        class="marquee-hero__photo"
         src={photoWebp.src}
         srcset={photoWebp.srcSet.attribute}
         sizes={photoSizes}
@@ -124,7 +126,7 @@ const phoneSizes = '64vw';
     </picture>
   </div>
 
-  <div class="hero__sign" aria-hidden="true">
+  <div class="marquee-hero__sign" aria-hidden="true">
     <picture>
       <source media={WIDE_MEDIA} type="image/avif" srcset={wideAvif.srcSet.attribute} sizes={wideSizes} width={signWide.width} height={signWide.height} />
       <source media={WIDE_MEDIA} type="image/webp" srcset={wideWebp.srcSet.attribute} sizes={wideSizes} width={signWide.width} height={signWide.height} />
@@ -143,7 +145,7 @@ const phoneSizes = '64vw';
       { name: 'phone', box: `0 0 ${signPhone.width} ${signPhone.height}`, lines: phoneLines },
       { name: 'wide', box: `0 0 ${signWide.width} ${signWide.height}`, lines: wideLines },
     ].map(({ name, box, lines }) => (
-      <svg class={`hero__letters hero__letters--${name}`} viewBox={box} focusable="false">
+      <svg class={`marquee-hero__letters marquee-hero__letters--${name}`} viewBox={box} focusable="false">
         {lines.map((line) => (
           <text
             transform={line.transform}
@@ -158,28 +160,28 @@ const phoneSizes = '64vw';
     ))}
   </div>
 
-  <div class="hero__facts">
-    <h1 id="hero-title" class="hero__title font-heading font-semibold">
+  <div class="marquee-hero__facts">
+    <h1 id="hero-title" class="marquee-hero__title font-heading font-semibold">
       {next ? <a href={next.href}>{next.title}</a> : copy.heroQuietTitle}
     </h1>
     {next ? (
-      <p class="hero__when">
+      <p class="marquee-hero__when">
         {next.range ? (
           <>{next.range}<br />Next: {next.full} <span class="whitespace-nowrap">{next.at}</span></>
         ) : (
-          <>{next.full} <span class="whitespace-nowrap">{next.at}</span></>
+          <><span class="whitespace-nowrap">{next.full}</span> <span class="whitespace-nowrap">{next.at}</span></>
         )}
         <br />{next.price}
         {next.state === 'upcoming' && <><br />{next.onSaleText}</>}
       </p>
     ) : (
-      <p class="hero__when">{copy.heroQuietText}</p>
+      <p class="marquee-hero__when">{copy.heroQuietText}</p>
     )}
-    <div class="hero__actions">
+    <div class="marquee-hero__actions">
       {!next ? (
         <>
           <Button href="/newsletter/" variant="marquee" size="lg">{copy.heroNewsLabel}</Button>
-          <a href="/shows/archive/" class="hero__more">{copy.heroArchiveLabel}</a>
+          <a href="/shows/archive/" class="marquee-hero__more">{copy.heroArchiveLabel}</a>
         </>
       ) : (
         <>
@@ -188,7 +190,7 @@ const phoneSizes = '64vw';
           ) : (
             <Button href={next.href} variant="marquee" size="lg">{copy.heroDetailsLabel}</Button>
           )}
-          <a href="/newsletter/" class="hero__more">{copy.heroNewsLabel}</a>
+          <a href="/newsletter/" class="marquee-hero__more">{copy.heroNewsLabel}</a>
         </>
       )}
     </div>
@@ -201,7 +203,7 @@ const phoneSizes = '64vw';
      --cx      where the doors (and the sign's center) sit across the hero
      --pad     space above the sign
      --canopy  how far down the canopy's top edge sits: just inside the sign's bottom edge */
-  .hero {
+  .marquee-hero {
     --s: min(64vw, 34svh, 340px);
     --w: calc(var(--s) * 3.64);
     --cx: 50%;
@@ -215,13 +217,13 @@ const phoneSizes = '64vw';
     padding-top: var(--pad);
   }
 
-  .hero__street {
+  .marquee-hero__street {
     position: absolute;
     inset: 0;
     overflow: hidden;
   }
 
-  .hero__photo {
+  .marquee-hero__photo {
     position: absolute;
     top: calc(var(--canopy) - var(--w) * 0.3);
     left: calc(var(--cx) - var(--w) * 0.689);
@@ -232,7 +234,7 @@ const phoneSizes = '64vw';
   }
 
   /* Night sky closes in under the navbar and again before the text starts. */
-  .hero__street::after {
+  .marquee-hero__street::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -241,20 +243,20 @@ const phoneSizes = '64vw';
       linear-gradient(rgb(2 26 57 / 0) var(--fade-from), var(--color-hero-night) var(--fade-to));
   }
 
-  .hero__sign {
+  .marquee-hero__sign {
     position: relative;
     width: var(--s);
     margin-inline: auto;
     filter: drop-shadow(0 12px 16px rgb(0 10 28 / 0.8));
   }
 
-  .hero__sign img {
+  .marquee-hero__sign img {
     display: block;
     width: 100%;
     height: auto;
   }
 
-  .hero__letters {
+  .marquee-hero__letters {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -264,11 +266,11 @@ const phoneSizes = '64vw';
     font-weight: 600;
   }
 
-  .hero__letters--wide {
+  .marquee-hero__letters--wide {
     display: none;
   }
 
-  .hero__facts {
+  .marquee-hero__facts {
     position: relative;
     display: grid;
     gap: 8px;
@@ -279,41 +281,41 @@ const phoneSizes = '64vw';
     text-align: center;
   }
 
-  .hero__title {
+  .marquee-hero__title {
     font-size: clamp(1.9rem, 10.2vw, 2.875rem);
     line-height: 1.05;
     text-wrap: balance;
   }
 
-  .hero__title a {
+  .marquee-hero__title a {
     text-decoration: none;
   }
 
-  .hero__title a:hover {
+  .marquee-hero__title a:hover {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 6px;
   }
 
-  .hero__when {
+  .marquee-hero__when {
     font-size: 1.1875rem;
     font-weight: 500;
     line-height: 1.45;
     text-wrap: balance;
   }
 
-  .hero__actions {
+  .marquee-hero__actions {
     display: grid;
     gap: 4px;
     margin-top: 8px;
   }
 
-  .hero__actions :global(.btn) {
+  .marquee-hero__actions :global(.btn) {
     min-height: 54px;
     font-size: 1.125rem;
   }
 
-  .hero__more {
+  .marquee-hero__more {
     justify-self: center;
     padding-block: 11px;
     font-weight: 500;
@@ -322,22 +324,22 @@ const phoneSizes = '64vw';
   }
 
   @media (max-width: 359.98px) {
-    .hero {
+    .marquee-hero {
       --s: min(60vw, 29svh);
     }
 
-    .hero__facts {
+    .marquee-hero__facts {
       gap: 6px;
     }
 
-    .hero__when {
+    .marquee-hero__when {
       font-size: 1.0625rem;
     }
   }
 
   /* Tablets and desktops: the two-sided sign. Must match WIDE_MEDIA in the frontmatter. */
   @media (min-width: 1000px), (min-width: 700px) and (min-height: 501px) {
-    .hero {
+    .marquee-hero {
       --s: min(94vw, 98svh, 1080px);
       --w: 165vw;
       --canopy: calc(var(--pad) + var(--s) * 0.468);
@@ -345,15 +347,15 @@ const phoneSizes = '64vw';
       --fade-to: calc(var(--canopy) + var(--s) * 0.24);
     }
 
-    .hero__letters--phone {
+    .marquee-hero__letters--phone {
       display: none;
     }
 
-    .hero__letters--wide {
+    .marquee-hero__letters--wide {
       display: block;
     }
 
-    .hero__facts {
+    .marquee-hero__facts {
       grid-template-columns: 1fr auto;
       gap: 12px 32px;
       align-items: center;
@@ -362,51 +364,51 @@ const phoneSizes = '64vw';
       text-align: left;
     }
 
-    .hero__title {
+    .marquee-hero__title {
       font-size: 2.625rem;
     }
 
-    .hero__when {
+    .marquee-hero__when {
       grid-row: 2;
     }
 
-    .hero__actions {
+    .marquee-hero__actions {
       grid-row: 1 / 3;
       grid-column: 2;
       margin: 0;
     }
 
-    .hero__actions :global(.btn) {
+    .marquee-hero__actions :global(.btn) {
       padding-inline: 32px;
     }
   }
 
   @media (min-width: 1100px) {
-    .hero__title {
+    .marquee-hero__title {
       font-size: 2.875rem;
     }
 
-    .hero__when {
+    .marquee-hero__when {
       font-size: 1.25rem;
     }
   }
 
   /* Very wide screens: the photo stops growing, so its right edge fades into the night. */
   @media (min-width: 1440px) {
-    .hero {
+    .marquee-hero {
       --w: 2376px;
     }
   }
 
   @media (min-width: 1480px) {
-    .hero__photo {
+    .marquee-hero__photo {
       mask-image: linear-gradient(to right, transparent 0, #000 12%, #000 90%, transparent 100%);
     }
   }
 
   /* Phones turned sideways: sign beside the text. */
   @media (max-width: 999.98px) and (orientation: landscape) and (max-height: 500px) {
-    .hero {
+    .marquee-hero {
       --s: min(36vw, 66svh);
       --pad: 4px;
       --cx: calc(20px + var(--s) / 2);
@@ -419,18 +421,18 @@ const phoneSizes = '64vw';
       padding: var(--pad) 20px 16px;
     }
 
-    .hero__street::after {
+    .marquee-hero__street::after {
       background:
         linear-gradient(var(--color-hero-night) 0, rgb(2 26 57 / 0) 40px),
         linear-gradient(90deg, rgb(2 26 57 / 0) calc(20px + var(--s) * 0.9), var(--color-hero-night) calc(20px + var(--s) * 1.16));
     }
 
-    .hero__sign {
+    .marquee-hero__sign {
       align-self: start;
       margin: 0;
     }
 
-    .hero__facts {
+    .marquee-hero__facts {
       gap: 6px;
       max-width: none;
       margin: 0;
@@ -438,41 +440,41 @@ const phoneSizes = '64vw';
       text-align: left;
     }
 
-    .hero__title {
+    .marquee-hero__title {
       font-size: clamp(1.625rem, 4.6vw, 2.375rem);
     }
 
-    .hero__when {
+    .marquee-hero__when {
       font-size: 1.0625rem;
     }
 
-    .hero__actions {
+    .marquee-hero__actions {
       gap: 0;
       max-width: 360px;
       margin-top: 4px;
     }
 
-    .hero__more {
+    .marquee-hero__more {
       justify-self: start;
     }
   }
 
   /* The shortest phones sideways: tighter text keeps the button on screen for a long title and run. */
   @media (max-width: 999.98px) and (orientation: landscape) and (max-height: 340px) {
-    .hero__facts {
+    .marquee-hero__facts {
       gap: 4px;
     }
 
-    .hero__title {
+    .marquee-hero__title {
       font-size: 1.5rem;
     }
 
-    .hero__when {
+    .marquee-hero__when {
       font-size: 1rem;
       line-height: 1.35;
     }
 
-    .hero__actions :global(.btn) {
+    .marquee-hero__actions :global(.btn) {
       min-height: 44px;
       height: 44px;
     }
