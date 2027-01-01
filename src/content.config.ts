@@ -248,6 +248,12 @@ const showSchema = ({ image }: SchemaContext) =>
      */
     ogImage: z.string().optional(),
     season: seasonField,
+    /**
+     * Shows "Dates to be announced" and no ticket button, even when dates are filled in below, so
+     * editors can save planned dates before they are public. The dates are dropped at the end of this
+     * schema, so no page, calendar link or search data can show them.
+     */
+    datesToBeAnnounced: z.boolean().optional(),
     runDates: z.array(
       z.object({
         date: dateString,
@@ -312,7 +318,7 @@ const showSchema = ({ image }: SchemaContext) =>
         message: `Tickets go on sale (${show.ticketsOnSaleDate}) after the last performance (${last}).`,
       });
     }
-  }));
+  }).transform((entry) => (entry.datesToBeAnnounced ? { ...entry, runDates: [] as typeof entry.runDates } : entry)));
 
 const shows = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/shows' }),
@@ -534,6 +540,12 @@ const eventSchema = ({ image }: SchemaContext) =>
     /** Short (~155-char) search/social description. Falls back to a truncated description when omitted. */
     metaDescription: z.string().max(160).optional(),
     season: seasonField,
+    /**
+     * Shows "Dates to be announced" and no ticket button, even when dates are filled in below, so
+     * editors can save planned dates before they are public. The dates are dropped at the end of this
+     * schema, so no page, calendar link or search data can show them.
+     */
+    datesToBeAnnounced: z.boolean().optional(),
     showDates: z
       .array(
         z.object({
@@ -606,7 +618,7 @@ const eventSchema = ({ image }: SchemaContext) =>
         message: `Tickets go on sale (${event.ticketsOnSaleDate}) after the last date (${last}).`,
       });
     }
-  }));
+  }).transform((entry) => (entry.datesToBeAnnounced ? { ...entry, showDates: [] as typeof entry.showDates } : entry)));
 
 const events = defineCollection({
   loader: optionalGlob({ pattern: '*.yaml', base: './src/content/events' }),
