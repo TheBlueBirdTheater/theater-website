@@ -26,6 +26,8 @@
 
 @theme {
   --font-heading: 'Fraunces', ui-serif, Georgia, serif;
+  /* Lettering on the homepage sign only (MarqueeHero.astro). */
+  --font-marquee: 'Oswald', 'Arial Narrow', ui-sans-serif, sans-serif;
   --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
 
   /* Derived colors not covered by the DaisyUI theme block above — named to auto-generate
@@ -60,6 +62,8 @@
   --color-hero-night: #021A39;
   --color-marquee-gold: #F2B930;
   --color-marquee-gold-hover: #FFCB4F;
+  /* Sign lettering: 5.8:1 or better on the lit cream panels. */
+  --color-marquee-red: #A80F17;
 
   /* Radius scale — overrides Tailwind's default rounded-md/rounded-lg values.
      rounded-sm (4px) already matches the design system's default, left as-is. */
@@ -105,6 +109,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Oswald';
+  src: url('/fonts/marquee.woff2') format('woff2');
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* Layout — deliberately outside @theme: "max" would collide with Tailwind's
      built-in max-w-max (max-content) utility if promoted to the --container-* namespace. */
@@ -130,12 +142,58 @@
     border-radius: 2px;
   }
 
-  /* Without this, activating "Skip to content" scrolls #main-content's top edge flush with the
-     viewport top, but header[data-navbar] is sticky and renders over that same region — the
-     first focused/visible content inside <main> ends up hidden behind the nav bar. */
-  #main-content {
-    scroll-margin-top: var(--nav-height);
+  /* Email addresses and headings are the only text long enough to push a phone screen sideways when
+     a visitor doubles the text size. They may break, but only when a word cannot fit on a line. */
+  :is(h1, h2, h3, a[href^='mailto:']) {
+    overflow-wrap: anywhere;
   }
+
+  /* header[data-navbar] is sticky, so anything scrolled to the top of the screen would end up
+     behind it: #links, "Skip to content", and controls reached by tabbing backwards (WCAG 2.4.11).
+     This one rule covers all of them; sections need no scroll margin of their own. */
+  html {
+    scroll-padding-top: calc(var(--nav-height) + 8px);
+  }
+}
+
+/* On a phone turned sideways the bar would cover a quarter of the screen, so it scrolls away.
+   Unlayered: it has to beat the header's own "sticky" utility class. */
+@media (max-height: 500px) {
+  header[data-navbar] {
+    position: relative;
+  }
+
+  html {
+    scroll-padding-top: 8px;
+  }
+}
+
+/* DaisyUI fixes button height; let it be a minimum instead. Square icon buttons keep theirs.
+   In the utilities layer at zero specificity: above DaisyUI's own rule, below classes like min-h-11. */
+@layer utilities {
+  :where(.btn:not(.btn-square)) {
+    height: auto;
+    min-height: var(--size);
+    max-width: 100%;
+    padding-block: 0.25rem;
+  }
+}
+
+/* Small buttons are 32px tall: comfortable for a mouse, not for a thumb. */
+@media (pointer: coarse) {
+  .btn-sm:not(.btn-square) {
+    min-height: 2.75rem;
+  }
+}
+
+form :is(fieldset, .grid > *, .input, .select, .textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* DaisyUI's checkbox border is 1.5:1; empty boxes need 3:1 (WCAG 1.4.11). */
+.checkbox:not(:checked) {
+  border-color: var(--color-line-input);
 }
 
 /* Focus ring on dark sections (WCAG 2.4.7): the default primary-navy outline is invisible
@@ -235,7 +293,7 @@
   box-shadow: var(--shadow-raised);
 }
 
-/* Buttons */
+/* Buttons. They grow instead of spilling when a label wraps (long text, or text enlarged to 200%). */
 .btn {
   transition:
     transform 150ms ease,
@@ -275,6 +333,17 @@
   transform: scaleX(1);
 }
 
+/* On the night-sky navbar the underline is the marquee's gold (navy would vanish). */
+header[data-navbar] .nav-link {
+  display: inline-block;
+  padding-block: 0.75rem; /* 44px tall target */
+}
+
+header[data-navbar] .nav-link::after {
+  bottom: 0.5rem;
+  background: var(--color-marquee-gold);
+}
+
 /* Navbar scroll state */
 header[data-navbar] {
   transition: box-shadow 200ms ease;
@@ -308,6 +377,21 @@ body:has(header[data-navbar] details[open]) {
 
 .show-expand > div {
   overflow: hidden;
+  /* Keeps links in a closed panel out of the tab order and away from screen readers. */
+  visibility: hidden;
+  transition: visibility 300ms;
+}
+
+.show-expand.is-expanded > div {
+  visibility: visible;
+}
+
+html:not(.js) .show-expand {
+  grid-template-rows: 1fr;
+}
+
+html:not(.js) .show-expand > div {
+  visibility: visible;
 }
 
 /* Poster / photo lightbox

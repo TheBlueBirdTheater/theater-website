@@ -4,41 +4,31 @@ import Schema from '@components/Schema.astro';
 import AuditionNotice from '@components/AuditionNotice.astro';
 import Button from '@components/Button.astro';
 import { buildBreadcrumbSchema } from '@utils/schema';
-import { getCollection, type CollectionEntry } from 'astro:content';
 import { getVenueContact } from '@data/venue';
 import { isAuditionActive } from '@utils/auditions';
-import { isBuildableSeason } from '@utils/seasons';
+import { entryHref, getEventsWithPages, getShowsWithPages, pageSlug, type EventEntry, type ShowEntry } from '@utils/shows';
 
 export async function getStaticPaths() {
-  const [shows, events] = await Promise.all([
-    getCollection('shows', ({ data }) => !data.draft),
-    getCollection('events', ({ data }) => !data.draft),
-  ]);
-  const showPaths = shows
-    .filter((show) => show.data.auditions && isBuildableSeason(show.data.season))
-    .map((show) => ({ params: { slug: show.id }, props: { entry: show, kind: 'shows' as const } }));
-  const eventPaths = events
-    .filter((event) => event.data.auditions && isBuildableSeason(event.data.season))
-    .map((event) => ({ params: { slug: event.id }, props: { entry: event, kind: 'events' as const } }));
-  return [...showPaths, ...eventPaths];
+  const [shows, events] = await Promise.all([getShowsWithPages(), getEventsWithPages()]);
+  return [...shows, ...events]
+    .filter((entry) => entry.data.auditions)
+    .map((entry) => ({ params: { slug: pageSlug(entry) }, props: { entry } }));
 }
 
 interface Props {
-  entry: CollectionEntry<'shows'> | CollectionEntry<'events'>;
-  kind: 'shows' | 'events';
+  entry: ShowEntry | EventEntry;
 }
 
-const { entry, kind } = Astro.props as Props;
+const { entry } = Astro.props as Props;
 const { data } = entry;
 const auditions = data.auditions!;
-const active = isAuditionActive(auditions);
-const entryHref = `/${kind}/${entry.id}/`;
+const active = isAuditionActive(entry);
 const contact = await getVenueContact();
 
 const breadcrumbSchema = buildBreadcrumbSchema([
   { name: 'Home', url: '/' },
   { name: 'Auditions', url: '/auditions/' },
-  { name: data.title, url: `/auditions/${entry.id}/` },
+  { name: data.title, url: `/auditions/${pageSlug(entry)}/` },
 ]);
 ---
 
@@ -66,7 +56,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     )}
 
     <div class="mt-8 flex justify-center">
-      <Button href={entryHref} variant="ghost">More About {data.title}</Button>
+      <Button href={entryHref(entry)} variant="ghost">More About {data.title}</Button>
     </div>
   </div>
 </DefaultLayout>

@@ -2,34 +2,48 @@
 import { getEntry } from 'astro:content';
 import Button from '@components/Button.astro';
 import { formatDate } from '@utils/dates';
+import { SALE_STATUS_LABEL } from '@utils/schedule';
 import type { TicketState } from '@utils/shows';
 
 interface Props {
   state: TicketState;
   href: string;
   onSaleDate?: string;
+  /** ISO instant the run ends; the browser hides the button after it (src/scripts/expire.ts). */
+  expires?: string;
   variant?: 'primary' | 'secondary' | 'ghost' | 'inverse';
   size?: 'sm' | 'md' | 'lg';
   class?: string;
   label?: string;
 }
 
-const { state, href, onSaleDate, variant = 'primary', size = 'md', class: className, label = 'Get Tickets' } =
+const { state, href, onSaleDate, expires, variant = 'primary', size = 'md', class: className, label = 'Get Tickets' } =
   Astro.props as Props;
 
 const { data: copy } = (await getEntry('labels', 'labels'))!;
-const onSaleText =
-  state === 'upcoming' && onSaleDate ? copy.ticketsOnSaleLabel.replace('{date}', formatDate(onSaleDate)) : '';
+/** Words in place of the button while tickets cannot be bought. None for past or undated runs. */
+const insteadText =
+  state === 'upcoming' && onSaleDate
+    ? copy.ticketsOnSaleLabel.replace('{date}', formatDate(onSaleDate))
+    : state === 'unconfirmed'
+      ? copy.ticketsTbaLabel
+    : state === 'soldOut' || state === 'postponed' || state === 'cancelled'
+      ? SALE_STATUS_LABEL[state]
+      : '';
 ---
 
 {state === 'onSale' && (
-  <Button href={href} variant={variant} size={size} class={className}>{label}</Button>
+  <Button href={href} variant={variant} size={size} class={className} data-expires={expires}>{label}</Button>
 )}
-{state === 'upcoming' && (
-  <span
-    class:list={['btn btn-disabled', size === 'lg' && 'btn-lg', size === 'sm' && 'btn-sm', className]}
-    aria-disabled="true"
+{/* Plain text in the button's place, not a greyed-out button: it is information worth reading. */}
+{insteadText && (
+  <p
+    class:list={[
+      'border-line-input font-body text-base-content inline-flex items-center justify-center rounded-sm border px-5 font-semibold',
+      size === 'lg' ? 'min-h-12 text-lg' : 'min-h-10 text-sm',
+      className,
+    ]}
   >
-    {onSaleText}
-  </span>
+    {insteadText}
+  </p>
 )}

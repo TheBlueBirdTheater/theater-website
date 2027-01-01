@@ -1,11 +1,11 @@
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import { venueToday } from '@utils/showings';
 import { rebuildDates, type ScheduleEntry } from '@utils/schedule';
 
 /**
  * When this build was made, and the venue dates on which a new build would change the site
- * (audit OPS-02). Read once a day by .github/workflows/scheduled-rebuild.yml, which triggers a
+ * (audit OPS-02). Read once a week by .github/workflows/scheduled-rebuild.yml, which triggers a
  * Netlify build only when one of these dates has passed since `builtOn`, so date-driven content
  * ("Now Playing", past performances, on-sale buttons, the season and copyright year) stays
  * current without a deploy every day. Contains only dates already published on the site.
@@ -35,6 +35,10 @@ export const GET: APIRoute = async () => {
       auditionDates: auditionDates(data.auditions),
     })),
   ];
+
+  // Regular dates on the homepage list drop off after their "hide after" day, like auditions.
+  const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
+  entries.push({ dates: [], auditionDates: homepage.comingUp.flatMap((d) => d.hideAfter ?? []) });
 
   const builtOn = venueToday();
   const body = { builtOn, rebuildOn: rebuildDates(entries, builtOn) };

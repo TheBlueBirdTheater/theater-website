@@ -3,7 +3,8 @@ import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
 import NewsletterSignup from '@components/NewsletterSignup.astro';
 import MarqueeHero from '@components/MarqueeHero.astro';
-import UpcomingWhatsOn from '@components/UpcomingWhatsOn.astro';
+import ComingUp from '@components/ComingUp.astro';
+import SectionHeading from '@components/SectionHeading.astro';
 import FeaturedProduction from '@components/FeaturedProduction.astro';
 import GetInvolvedGrid from '@components/GetInvolvedGrid.astro';
 import VenueInfoStrip from '@components/VenueInfoStrip.astro';
@@ -11,10 +12,10 @@ import JuniorOptpBanner from '@components/JuniorOptpBanner.astro';
 import HistoryBanner from '@components/HistoryBanner.astro';
 import RentalsTeaser from '@components/RentalsTeaser.astro';
 import StatsBand from '@components/StatsBand.astro';
-import { buildPerformingGroupSchema, buildTheaterVenueSchema, buildEventSchema, OPTP_NAME, THEATRE_NAME } from '@utils/schema';
-import { getUpcomingWhatsOn } from '@utils/whatsOn';
-import { toVenueIsoString } from '@utils/showings';
-import { getVenueContact, getTicketUrl } from '@data/venue';
+import { buildProductionSchemas } from '@utils/productionSchema';
+import { buildPerformingGroupSchema, buildTheaterVenueSchema, OPTP_NAME, THEATRE_NAME } from '@utils/schema';
+import { getFeaturedWhatsOn } from '@utils/whatsOn';
+import { getVenueContact } from '@data/venue';
 import { getEntry } from 'astro:content';
 
 const contact = await getVenueContact();
@@ -33,43 +34,8 @@ const performingGroupSchema = buildPerformingGroupSchema({
   locationName: THEATRE_NAME,
 });
 
-const [featured] = await getUpcomingWhatsOn(1);
-const featuredEventSchema = (() => {
-  if (!featured) return null;
-  if (featured.kind === 'show') {
-    const { entry } = featured;
-    const firstRunDate = entry.data.runDates[0];
-    if (!firstRunDate) return null;
-    return buildEventSchema({
-      name: entry.data.title,
-      startDate: toVenueIsoString(firstRunDate) ?? firstRunDate.date,
-      url: `/shows/${entry.id}/`,
-      venueName: entry.data.venue,
-      venueAddress: contact.address,
-      performerName: entry.data.performingGroup ?? OPTP_NAME,
-      offerUrl: getTicketUrl(entry.data.ludusShowId),
-      offerPrice: entry.data.ticketPrice,
-      description: entry.data.synopsis,
-      imageUrl: entry.data.posterImage?.src,
-    });
-  }
-  const { entry } = featured;
-  const firstShowDate = entry.data.showDates[0];
-  const firstTime = firstShowDate?.times?.[0];
-  if (!firstShowDate) return null;
-  return buildEventSchema({
-    name: entry.data.title,
-    startDate: (firstTime ? toVenueIsoString({ date: firstShowDate.date, time: firstTime.time }) : null) ?? firstShowDate.date,
-    url: `/events/${entry.id}/`,
-    venueName: THEATRE_NAME,
-    venueAddress: contact.address,
-    performerName: entry.data.host,
-    offerUrl: getTicketUrl(entry.data.ludusShowId),
-    offerPrice: entry.data.ticketPrice,
-    description: entry.data.description,
-    imageUrl: entry.data.image?.src,
-  });
-})();
+const featured = await getFeaturedWhatsOn();
+const featuredSchemas = featured ? await buildProductionSchemas(featured.entry, contact.address, { nextOnly: true }) : [];
 ---
 
 <DefaultLayout
@@ -78,19 +44,22 @@ const featuredEventSchema = (() => {
   image={homepage.ogImage}
   imageAlt="Blue Bird Theatre, home of the Orangeburg Part-Time Players in Orangeburg, SC"
 >
-  <Schema
-    schema={featuredEventSchema ? [theaterSchema, performingGroupSchema, featuredEventSchema] : [theaterSchema, performingGroupSchema]}
-  />
+  <Schema schema={[theaterSchema, performingGroupSchema, ...featuredSchemas]} />
 
-  <MarqueeHero />
-  <StatsBand />
+  <MarqueeHero item={featured} />
+  <ComingUp />
+  {/* Between shows, the email list is the one useful next step, so it moves up. */}
+  {!featured && <NewsletterSignup />}
   {featured && <FeaturedProduction item={featured} />}
-  <UpcomingWhatsOn skip={featured ? 1 : 0} />
-  <GetInvolvedGrid />
   <VenueInfoStrip />
+  <GetInvolvedGrid />
   <JuniorOptpBanner />
+  <section class="mx-auto max-w-(--container-max) px-4 py-16" data-reveal>
+    <SectionHeading eyebrow={homepage.heroEyebrow} title={homepage.heroTitle} />
+    <p class="font-body text-base-content mt-4 max-w-170 text-lead">{homepage.heroDescription}</p>
+  </section>
   <HistoryBanner />
+  <StatsBand />
   <RentalsTeaser />
-
-  <NewsletterSignup />
+  {featured && <NewsletterSignup />}
 </DefaultLayout>

@@ -3,6 +3,7 @@ import { faCalendarPlus } from '@fortawesome/free-solid-svg-icons';
 import Icon from '@components/Icon.astro';
 import Button from '@components/Button.astro';
 import { toUtcInstant, type Showing } from '@utils/showings';
+import { SALE_STATUS_LABEL } from '@utils/schedule';
 import { formatTime } from '@utils/dates';
 import { serializeJsonForScript } from '@utils/json';
 import { SITE_URL } from '@data/site-url';
@@ -11,11 +12,13 @@ interface Props {
   title: string;
   address: string;
   showings: Showing[];
+  /** The one chosen to begin with; the first when omitted. */
+  selected?: Showing | null;
   ticketUrl?: string;
   description?: string;
 }
 
-const { title, address, showings, ticketUrl, description } = Astro.props as Props;
+const { title, address, showings, selected, ticketUrl, description } = Astro.props as Props;
 
 const CALENDAR_DURATION_HOURS = 2.5;
 
@@ -26,6 +29,7 @@ function formatShowingOption(showing: Showing): string {
   const parts = [dateLabel, showing.time ? formatTime(showing.time) : 'Time TBA'];
   if (showing.label) parts.push(showing.label);
   if (showing.accessibilityTag) parts.push(showing.accessibilityTag);
+  if (showing.status) parts.push(SALE_STATUS_LABEL[showing.status]);
   return parts.join(' · ');
 }
 
@@ -61,7 +65,7 @@ const payload = {
           <label class="mb-3 block">
             <span class="text-base-content/70 mb-1 block text-eyebrow font-medium">Choose a showing</span>
             <select class="select select-bordered border-line-input select-sm w-full" data-atc-select>
-              {showings.map((showing, i) => <option value={i}>{formatShowingOption(showing)}</option>)}
+              {showings.map((showing, i) => <option value={i} selected={showing === selected}>{formatShowingOption(showing)}</option>)}
             </select>
           </label>
         )}

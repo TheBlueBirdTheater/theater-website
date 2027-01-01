@@ -1,6 +1,8 @@
 ---
+import LudusFrameTitle from '@components/LudusFrameTitle.astro';
 import { LUDUS_SUBDOMAIN } from '@data/venue';
 import { serializeJsonForScript } from '@utils/json';
+import { getEntry } from 'astro:content';
 
 interface Props {
   hideNav?: boolean;
@@ -9,6 +11,7 @@ interface Props {
 }
 
 const { hideNav = true, width = '100%' } = Astro.props as Props;
+const { data: labels } = (await getEntry('labels', 'labels'))!;
 
 /**
  * Same document.write + config-globals pattern as LudusWidget.astro, but Ludus's
@@ -35,3 +38,4 @@ const configScript = `
   });
 </script>
 <script type="text/javascript" src={`https://${LUDUS_SUBDOMAIN}.ludus.com/widget_subscribe.js`} is:inline />
+<LudusFrameTitle title={labels.ludusSubscribeTitle} />

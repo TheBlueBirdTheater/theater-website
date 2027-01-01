@@ -5,68 +5,41 @@ import SectionHeading from '@components/SectionHeading.astro';
 import Button from '@components/Button.astro';
 import InfoRow from '@components/InfoRow.astro';
 import LudusWidget from '@components/LudusWidget.astro';
-import { buildEventSchema, buildBreadcrumbSchema, OPTP_NAME } from '@utils/schema';
-import { getCurrentShow } from '@utils/shows';
-import { getUpcomingWhatsOn } from '@utils/whatsOn';
-import { getVenueContact, getTicketUrl, SITE_TICKETS_URL, THEATRE_NAME } from '@data/venue';
-import { getTicketState } from '@utils/shows';
+import { formatPrice } from '@utils/price';
+import { buildProductionSchemas } from '@utils/productionSchema';
+import { listedDates } from '@utils/run';
+import { buildBreadcrumbSchema } from '@utils/schema';
+import { entryHref, getSale, isShow } from '@utils/shows';
+import { getFeaturedWhatsOn, getUpcomingWhatsOn, hasTicketsOnSale } from '@utils/whatsOn';
+import { getVenueContact, SITE_TICKETS_URL } from '@data/venue';
+import StatusNotice from '@components/StatusNotice.astro';
 import TicketButton from '@components/TicketButton.astro';
-import { formatDateRange, formatEventDates } from '@utils/dates';
-import { toVenueIsoString } from '@utils/showings';
-import { getEntry } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 
-const currentShow = await getCurrentShow();
+const featured = (await getFeaturedWhatsOn())?.entry;
 const contact = await getVenueContact();
 const { data: siteSettings } = (await getEntry('siteSettings', 'siteSettings'))!;
+const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
 const { data: labels } = (await getEntry('labels', 'labels'))!;
-const currentShowTicketUrl = currentShow ? getTicketUrl(currentShow.data.ludusShowId) : undefined;
+const featuredSale = featured && getSale(featured);
+const ticketFaqs = await getCollection('faqs', ({ data }) => data.category === 'Tickets');
 
 // Every upcoming show/event, so this page never shows just one production while others are
 // actively promoted elsewhere on the site (Home, Shows). A small season (currently under a
 // dozen entries total) makes a generous count effectively "all of them."
 const upcoming = await getUpcomingWhatsOn(20);
-const restOfUpcoming = upcoming.filter((item) => item.entry.id !== currentShow?.id);
+const restOfUpcoming = upcoming.filter(({ entry }) => !featured || entryHref(entry) !== entryHref(featured));
 
-// One Event per upcoming show/event (first showing), same shape as the homepage's featured Event.
-const upcomingEventSchemas = upcoming.flatMap((item) => {
-  if (item.kind === 'show') {
-    const { data } = item.entry;
-    const first = data.runDates[0];
-    if (!first) return [];
-    return [
-      buildEventSchema({
-        name: data.title,
-        startDate: toVenueIsoString(first) ?? first.date,
-        url: `/shows/${item.entry.id}/`,
-        venueName: data.venue,
-        venueAddress: contact.address,
-        performerName: data.performingGroup ?? OPTP_NAME,
-        offerUrl: getTicketUrl(data.ludusShowId),
-        offerPrice: data.ticketPrice,
-        description: data.synopsis,
-        imageUrl: data.posterImage?.src,
-      }),
-    ];
-  }
-  const { data } = item.entry;
-  const first = data.showDates[0];
-  if (!first) return [];
-  const firstTime = first.times?.[0];
-  return [
-    buildEventSchema({
-      name: data.title,
-      startDate: (firstTime ? toVenueIsoString({ date: first.date, time: firstTime.time }) : null) ?? first.date,
-      url: `/events/${item.entry.id}/`,
-      venueName: THEATRE_NAME,
-      venueAddress: contact.address,
-      performerName: data.host,
-      offerUrl: getTicketUrl(data.ludusShowId),
-      offerPrice: data.ticketPrice,
-      description: data.description,
-      imageUrl: data.image?.src,
-    }),
-  ];
-});
+/** With nothing to pick, the page offers email news instead of telling people to pick a show. */
+const anyOnSale = await hasTicketsOnSale();
+
+// The next performance of each, same shape as the homepage's featured one.
+const upcomingEventSchemas = (
+  await Promise.all(upcoming.map(({ entry }) => buildProductionSchemas(entry, contact.address, { nextOnly: true })))
+).flat();
+
+/** Without a Ludus number, tickets are sold in the ticket box further down this page. */
+const onThisPage = (url: string) => (url === SITE_TICKETS_URL ? '#buy-online' : url);
 
 const breadcrumbSchema = buildBreadcrumbSchema([
   { name: 'Home', url: '/' },
@@ -74,7 +47,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 ]);
 ---
 
-<DefaultLayout title="Tickets" description="Buy tickets to upcoming OPTP productions and events at the Blue Bird Theatre in Orangeburg, SC.">
+<DefaultLayout title="Tickets to Shows in Orangeburg, SC" description="Buy tickets to upcoming OPTP productions and events at the Blue Bird Theatre in Orangeburg, SC.">
   {upcomingEventSchemas.length > 0 && <Schema schema={upcomingEventSchemas} />}
   <Schema schema={breadcrumbSchema} />
 
@@ -83,65 +56,52 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 
     {/* Same message (Labels in the CMS) as the home page and /shows when nothing is listed. Not "nothing on sale":
        the Ludus portal below can still sell classes or passes. */}
-    {!currentShow && restOfUpcoming.length === 0 && (
+    {!featured && restOfUpcoming.length === 0 && (
       <p class="font-body text-base-content mt-6">{labels.noShowsMessage}</p>
     )}
 
-    {currentShow && (
+    {featured && featuredSale && (
       <div class="mt-8">
-        <h2 class="font-heading text-base-content text-xl font-semibold">{currentShow.data.title}</h2>
-        <p class="font-body text-base-content mt-2">{currentShow.data.synopsis}</p>
+        <h2 class="font-heading text-base-content text-xl font-semibold"><a href={entryHref(featured)} class="hover:underline">{featured.data.title}</a></h2>
+        <p class="font-body text-base-content mt-2">{isShow(featured) ? featured.data.synopsis : featured.data.description}</p>
         <div class="mt-4">
-          <InfoRow label="Dates" value={formatDateRange(currentShow.data.runDates)} />
+          <InfoRow label="Dates" value={listedDates(featured)} />
         </div>
-        {currentShow.data.ticketPrice && (
+        {featured.data.ticketPrice && (
           <p class="font-body text-base-content/70 mt-4 text-sm">
-            {currentShow.data.ticketPrice} ({labels.ticketFeeNote})
+            {formatPrice(featured.data.ticketPrice, labels.ticketFeeNote)}
           </p>
         )}
-        {/* With a Ludus show ID the button opens that show in Ludus. Without one, getTicketUrl
-           falls back to this page's widget, so the button jumps to it further
-           down instead: the featured production always has a buy button near the top. */}
-        {currentShowTicketUrl && (
-          <TicketButton
-            state={getTicketState({ onSaleDate: currentShow.data.ticketsOnSaleDate, allShowingsPast: false })}
-            href={currentShowTicketUrl === SITE_TICKETS_URL ? '#buy-online' : currentShowTicketUrl}
-            onSaleDate={currentShow.data.ticketsOnSaleDate}
-            size="lg"
-            label="Buy Tickets"
-            class="mt-6"
-          />
-        )}
+        <StatusNotice entry={featured} />
+        <TicketButton
+          state={featuredSale.state}
+          href={onThisPage(featuredSale.ticketUrl)}
+          onSaleDate={featured.data.ticketsOnSaleDate}
+          expires={featuredSale.expires}
+          size="lg"
+          label="Buy Tickets"
+          class="mt-6"
+        />
       </div>
     )}
 
     {restOfUpcoming.length > 0 && (
       <div class="mt-10">
         <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">
-          {currentShow ? 'Also Coming Up' : 'Coming Up'}
+          {featured ? 'Also Coming Up' : 'Coming Up'}
         </h2>
         <ul class="border-line divide-line mt-4 divide-y rounded-lg border">
-          {restOfUpcoming.map((item) => {
-            const title = item.entry.data.title;
-            const href = item.kind === 'show' ? `/shows/${item.entry.id}/` : `/events/${item.entry.id}/`;
-            const dateLabel =
-              item.kind === 'show' ? formatDateRange(item.entry.data.runDates) : formatEventDates(item.entry.data.showDates);
-            const ticketUrl = getTicketUrl(item.entry.data.ludusShowId);
-            const ticketPrice = item.entry.data.ticketPrice;
-            const onSaleDate = item.entry.data.ticketsOnSaleDate;
-            // `upcoming` never includes past items, so only the on-sale date matters here.
-            const ticketState = getTicketState({ onSaleDate, allShowingsPast: false });
+          {restOfUpcoming.map(({ entry }) => {
+            const { title, ticketPrice, ticketsOnSaleDate } = entry.data;
+            const href = entryHref(entry);
+            const sale = getSale(entry);
             return (
               <li class="flex flex-wrap items-center justify-between gap-3 p-5">
                 <div>
                   <a href={href} class="font-heading text-base-content text-lg font-semibold hover:underline">{title}</a>
-                  <p class="font-body text-base-content/70 mt-1 text-sm">{dateLabel}{ticketPrice ? `, ${ticketPrice} (${labels.ticketFeeNote})` : ''}</p>
+                  <p class="font-body text-base-content/70 mt-1 text-sm">{listedDates(entry)}{ticketPrice ? `, ${formatPrice(ticketPrice, labels.ticketFeeNote)}` : ''}</p>
                 </div>
-                {ticketUrl !== SITE_TICKETS_URL ? (
-                  <TicketButton state={ticketState} href={ticketUrl} onSaleDate={onSaleDate} variant="secondary" />
-                ) : (
-                  <a href={href} class="font-body text-base-content/70 text-sm font-medium">More details →</a>
-                )}
+                <TicketButton state={sale.state} href={onThisPage(sale.ticketUrl)} onSaleDate={ticketsOnSaleDate} expires={sale.expires} variant="secondary" />
               </li>
             );
           })}
@@ -149,29 +109,42 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       </div>
     )}
 
-    <div class="border-line bg-base-100 mt-10 rounded-lg border p-6">
-      <h3 class="font-heading text-base-content text-lg font-semibold">Browse everything on sale</h3>
-      <p class="font-body text-base-content mt-2">
-        See every event, class, and pass currently available through our Ludus ticketing portal.
-      </p>
-      <Button href={siteSettings.ludusFallbackUrl} variant="secondary" class="mt-4">Open Ludus Ticketing</Button>
-    </div>
+    {!anyOnSale && <Button href="/newsletter/" size="lg" class="mt-6">{homepage.heroNewsLabel}</Button>}
 
-    <div id="buy-online" class="mt-10 scroll-mt-24">
+    <div id="buy-online" class="mt-10">
       {/* Every ticket button without a Ludus show ID lands here (SITE_TICKETS_URL), so name the block. */}
       <h2 class="font-body text-primary text-eyebrow mb-4 font-semibold tracking-[0.09em] uppercase">Buy online</h2>
+      {anyOnSale && labels.buyOnlineNote && <p class="font-body text-base-content mb-5">{labels.buyOnlineNote}</p>}
+      <p class="font-body text-base-content mb-5">
+        {labels.buyOnlineTrouble}{' '}
+        <a href={siteSettings.ludusFallbackUrl} class="link link-primary inline-block py-1 font-medium">Open Ludus ticketing</a>
+      </p>
       <LudusWidget sections="all" />
     </div>
 
     <div class="border-line bg-base-200 mt-8 rounded-lg border p-6">
-      <h3 class="font-heading text-base-content text-lg font-semibold">Prefer to call or email?</h3>
+      <h2 class="font-heading text-base-content text-lg font-semibold">Prefer to call or email?</h2>
       <p class="font-body text-base-content mt-2">
-        Our online ticketing is still limited, so reach the box office directly and we'll take care of you.
+        Reach the box office directly and we'll take care of you.
       </p>
       <div class="mt-4 flex flex-col gap-2">
         <InfoRow label="Phone" value={contact.phone} href={`tel:${contact.phone}`} />
         <InfoRow label="Email" value={contact.email} href={`mailto:${contact.email}`} />
       </div>
     </div>
+
+    {ticketFaqs.length > 0 && (
+      <div class="mt-12">
+        <h2 class="font-heading text-base-content text-2xl font-semibold">Ticket questions</h2>
+        <div class="mt-4 space-y-3">
+          {ticketFaqs.map((faq) => (
+            <details class="collapse-arrow border-line bg-base-100 collapse rounded-lg border">
+              <summary class="font-body text-base-content collapse-title font-semibold">{faq.data.question}</summary>
+              <div class="collapse-content"><p class="font-body text-base-content/70">{faq.data.answer}</p></div>
+            </details>
+          ))}
+        </div>
+      </div>
+    )}
   </div>
 </DefaultLayout>

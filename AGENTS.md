@@ -37,8 +37,8 @@ Consult these guides before working on related tasks:
   (`buildBreadcrumbSchema`, `buildEventSchema`, `buildPerformingGroupSchema`). Inline per-page, not global.
 - ALL editable copy lives in Astro content collections under `src/content/*` (schemas in
   `src/content.config.ts`) — never hardcode marketing copy directly in components or pages. Pages read
-  collections via `getCollection()`/`getEntry()` from `astro:content` (see `src/utils/shows.ts` for the
-  one non-trivial query helper, `getCurrentShow()`). Content is editable either by hand-editing the YAML
+  collections via `getCollection()`/`getEntry()` from `astro:content` (see `src/utils/whatsOn.ts` for the
+  query helpers, e.g. `getFeaturedWhatsOn()`). Content is editable either by hand-editing the YAML
   under `src/content/*` or through the Decap CMS admin at `/admin` (entry point `src/pages/admin.html`,
   config at `public/admin/config.yml`) — see
   [Astro + Decap CMS](https://docs.astro.build/en/guides/cms/decap-cms/) before touching either.

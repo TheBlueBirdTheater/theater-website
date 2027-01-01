@@ -1,3 +1,6 @@
+/** Set by an editor on a whole production or on one performance. Blank means it is going ahead and the dates decide. */
+export type SaleStatus = 'soldOut' | 'postponed' | 'cancelled';
+
 export interface Showing {
   date: string;
   /** HH:MM 24-hour. Undefined means the time for this date is still TBA. */
@@ -5,7 +8,12 @@ export interface Showing {
   label?: string;
   /** e.g. "ASL-Interpreted", "Sensory-Friendly" — an accommodation specific to this performance. */
   accessibilityTag?: string;
+  status?: SaleStatus;
 }
+
+/** True when a performance will not happen on its listed date. */
+export const isOff = (showing: { status?: SaleStatus }): boolean =>
+  showing.status === 'cancelled' || showing.status === 'postponed';
 
 export interface NextShowingResult {
   next: Showing | null;
@@ -104,7 +112,31 @@ function toDateTime(showing: Showing, endOfDay = false): Date {
 }
 
 /**
- * Finds the next upcoming showing to count down to, and whether the whole run has ended.
+ * ISO instant after which a run is over, for hiding ticket buttons in the browser if the site has
+ * not been rebuilt since. Undated entries have none.
+ */
+export function runEndsAt(showings: Showing[]): string | undefined {
+  if (showings.length === 0) return undefined;
+  return new Date(Math.max(...showings.map((showing) => toDateTime(showing, true).getTime()))).toISOString();
+}
+
+/** Performances that have not started. One with no time yet counts until the end of its day. */
+export const remaining = (showings: Showing[], now: Date = new Date()): Showing[] =>
+  showings.filter((showing) => toDateTime(showing, true).getTime() >= now.getTime());
+
+/**
+ * When a production next comes up, as a sortable ISO instant: its next performance that is going
+ * ahead, or the next planned one if none is. Undefined when it is undated or nothing is left.
+ */
+export function comesUpAt(showings: Showing[], now: Date = new Date()): string | undefined {
+  const ahead = remaining(showings, now);
+  const going = ahead.filter((showing) => !isOff(showing));
+  return (going.length > 0 ? going : ahead).map((showing) => toDateTime(showing, true).toISOString()).sort()[0];
+}
+
+/**
+ * Finds the next upcoming showing to count down to, and whether the whole run has ended. Cancelled
+ * and postponed performances are never "next"; a sold-out one is only when no other has seats.
  * TBA showings (no time) are never a countdown target — there's no specific instant to
  * count down to — but they still count toward `isPast` via that date's end-of-day cutoff.
  */
@@ -112,15 +144,16 @@ export function getNextShowing(showings: Showing[], now: Date = new Date()): Nex
   if (showings.length === 0) return { next: null, isPast: false };
 
   const upcomingTimed = showings
-    .filter((showing) => showing.time)
+    .filter((showing) => showing.time && !isOff(showing))
     .map((showing) => ({ showing, at: toDateTime(showing) }))
     .sort((a, b) => a.at.getTime() - b.at.getTime())
-    .find(({ at }) => at.getTime() >= now.getTime());
+    .filter(({ at }) => at.getTime() >= now.getTime());
+  const nextUp = upcomingTimed.find(({ showing }) => showing.status !== 'soldOut') ?? upcomingTimed[0];
 
   const lastCutoff = Math.max(...showings.map((showing) => toDateTime(showing, true).getTime()));
 
   return {
-    next: upcomingTimed?.showing ?? null,
+    next: nextUp?.showing ?? null,
     isPast: now.getTime() > lastCutoff,
   };
 }

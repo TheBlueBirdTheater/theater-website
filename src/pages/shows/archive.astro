@@ -13,17 +13,19 @@ type ArchivedEvent = CollectionEntry<'events'> | CollectionEntry<'archivedEvents
 
 const currentSeasonNum = Number(getCurrentSeason());
 
-// One-year grace period (current − 1): still live in src/content, just no longer buildable pages.
-const graceShows = (await getCollection('shows', ({ data }) => !data.draft)).filter(
-  (show) => Number(show.data.season) < currentSeasonNum
+// Past seasons still in src/content. Undated entries were never performed, so they stay on /shows/.
+const graceShows = await getCollection(
+  'shows',
+  ({ data }) => !data.draft && Number(data.season) < currentSeasonNum && data.runDates.length > 0
 );
-const graceEvents = (await getCollection('events', ({ data }) => !data.draft)).filter(
-  (event) => Number(event.data.season) < currentSeasonNum
+const graceEvents = await getCollection(
+  'events',
+  ({ data }) => !data.draft && Number(data.season) < currentSeasonNum && data.showDates.length > 0
 );
 
 // 2+ years old: already swept into src/archive by scripts/archive-seasons.mjs.
-const sweptShows = await getCollection('archivedShows');
-const sweptEvents = await getCollection('archivedEvents');
+const sweptShows = await getCollection('archivedShows', ({ data }) => !data.draft);
+const sweptEvents = await getCollection('archivedEvents', ({ data }) => !data.draft);
 
 const allShows: ArchivedShow[] = [...graceShows, ...sweptShows];
 const allEvents: ArchivedEvent[] = [...graceEvents, ...sweptEvents];

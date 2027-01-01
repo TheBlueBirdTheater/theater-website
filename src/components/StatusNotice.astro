@@ -1,0 +1,33 @@
+---
+/**
+ * Why a production cannot be booked: postponed or cancelled, with the editor's note and,
+ * for ticket holders, how to reach the box office (CMS: Settings → Labels).
+ * Sold out appears only when there is a note, because the ticket button's place already says it.
+ */
+import { getEntry } from 'astro:content';
+import ContactText from '@components/ContactText.astro';
+import { formatDateRange, formatEventDates } from '@utils/dates';
+import { SALE_STATUS_LABEL } from '@utils/schedule';
+import { getSale, isShow, type EventEntry, type ShowEntry } from '@utils/shows';
+
+interface Props {
+  entry: ShowEntry | EventEntry;
+}
+
+const { entry } = Astro.props as Props;
+const { status } = getSale(entry);
+const { postponedFrom, statusNote } = entry.data;
+const { data: labels } = (await getEntry('labels', 'labels'))!;
+
+const was = postponedFrom.length > 0 && (isShow(entry) ? formatDateRange(postponedFrom) : formatEventDates(postponedFrom));
+const holderNote = status && status !== 'soldOut' ? labels.ticketHolderNote : undefined;
+---
+
+{status && (status !== 'soldOut' || statusNote) && (
+  <div class="space-y-1 border-primary bg-base-200 font-body text-base-content mt-5 rounded-r-md border-l-4 px-4 py-3">
+    {status !== 'soldOut' && <p class="font-semibold">{SALE_STATUS_LABEL[status]}</p>}
+    {was && <p>Originally planned for {was}.</p>}
+    {statusNote && <p>{statusNote}</p>}
+    {holderNote && <p><ContactText text={holderNote} /></p>}
+  </div>
+)}

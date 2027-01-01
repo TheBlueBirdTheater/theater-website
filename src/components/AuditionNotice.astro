@@ -2,7 +2,7 @@
 import InfoRow from '@components/InfoRow.astro';
 import Button from '@components/Button.astro';
 import { formatDate, formatTime } from '@utils/dates';
-import { SIGN_UP_PLACEHOLDER_URL, type AuditionData } from '@utils/auditions';
+import { SIGN_UP_PLACEHOLDER_URL, auditionsEndAt, type AuditionData } from '@utils/auditions';
 
 interface Props {
   title: string;
@@ -52,9 +52,7 @@ const tba = !auditions.auditionDates || auditions.auditionDates.length === 0;
   {auditions.notes && <p class="font-body text-base-content/70 mt-4">{auditions.notes}</p>}
 
   <div class="mt-6 flex flex-wrap items-center gap-3">
-    <Button href={signUpHref} variant="secondary">
-      Sign Up to Audition
-    </Button>
+    <Button href={signUpHref} variant="secondary" data-expires={auditionsEndAt(auditions)}>Sign Up to Audition</Button>
     {readMoreHref && <Button href={readMoreHref} variant="ghost">Read More<span class="sr-only"> about {title}</span></Button>}
   </div>
   {contactEmail && (

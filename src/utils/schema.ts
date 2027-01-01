@@ -44,6 +44,8 @@ export interface EventSchemaInput {
   offerUrl?: string;
   offerPrice?: string;
   offerAvailability?: 'InStock' | 'SoldOut' | 'PreOrder';
+  /** Omitted when the performance is going ahead. */
+  status?: 'postponed' | 'cancelled';
 }
 
 export function buildEventSchema(input: EventSchemaInput): Record<string, unknown> {
@@ -67,7 +69,9 @@ export function buildEventSchema(input: EventSchemaInput): Record<string, unknow
     name: input.name,
     startDate: input.startDate,
     url: new URL(input.url, SITE_URL).toString(),
-    eventStatus: 'https://schema.org/EventScheduled',
+    eventStatus: `https://schema.org/${
+      input.status === 'postponed' ? 'EventPostponed' : input.status === 'cancelled' ? 'EventCancelled' : 'EventScheduled'
+    }`,
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     location,
     organizer: {

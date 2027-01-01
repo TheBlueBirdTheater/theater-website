@@ -1,20 +1,22 @@
 ---
-import { getEntry, type CollectionEntry } from 'astro:content';
+import { getEntry } from 'astro:content';
 import { Image } from 'astro:assets';
 import { faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import Badge from '@components/Badge.astro';
 import Icon from '@components/Icon.astro';
 import ImagePlaceholder from '@components/ImagePlaceholder.astro';
-import { JR_OPTP_NAME, getTicketUrl } from '@data/venue';
-import { formatDateRange } from '@utils/dates';
-import { getShowStatus, getTicketState } from '@utils/shows';
+import { JR_OPTP_NAME, OPTP_NAME } from '@data/venue';
+import { CARD_IMAGE } from '@utils/images';
+import { formatPrice } from '@utils/price';
+import { listedDates } from '@utils/run';
+import { entryHref, getSale, type ShowEntry } from '@utils/shows';
 import TicketButton from '@components/TicketButton.astro';
 
 interface Props {
   /** Heading level for the card title — h2 when the card list sits directly under the page h1. */
   headingLevel?: 'h2' | 'h3';
-  show: CollectionEntry<'shows'> | CollectionEntry<'archivedShows'>;
-  /** Renders as a plain, non-linking card — used on the season archive page where no detail page exists. */
+  show: ShowEntry;
+  /** Season archive page: no ticket link, and a badge only if the show was cancelled, since the page itself says these are past. */
   archived?: boolean;
   /** Renders with reduced opacity/grayscale, but still links through — used for past shows on /shows/. */
   muted?: boolean;
@@ -27,63 +29,55 @@ interface Props {
 const { show, archived = false, muted = false, expandable = false, hideUpcomingBadge = false, headingLevel = 'h3' } = Astro.props as Props;
 const TitleTag = headingLevel;
 const { data } = show;
-const Tag = archived ? 'div' : 'a';
-const isOptp = !data.performingGroup || data.performingGroup === 'Orangeburg Part-Time Players';
-const isJunior = data.performingGroup === JR_OPTP_NAME;
+const presenter = data.performingGroup ?? OPTP_NAME;
+const isOptp = presenter === OPTP_NAME;
+const isJunior = presenter === JR_OPTP_NAME;
 const presenterLabel = isOptp ? 'OPTP Production' : isJunior ? 'JR Production' : 'Guest Production';
 const expandId = `show-expand-${show.collection}-${show.id}`;
-const status = getShowStatus(show as CollectionEntry<'shows'>);
-const showBadge = !(status === 'upcoming' && hideUpcomingBadge);
-const ticketUrl = getTicketUrl(data.ludusShowId);
-// Archived shows have no ticketsOnSaleDate field.
-const onSaleDate = 'ticketsOnSaleDate' in data ? data.ticketsOnSaleDate : undefined;
-const ticketPrice = 'ticketPrice' in data ? data.ticketPrice : undefined;
-const ticketState = getTicketState({ onSaleDate, allShowingsPast: status === 'past' });
+const sale = getSale(show);
+const badge = sale.status ?? sale.dateStatus;
+const showBadge = archived ? sale.status === 'cancelled' : !(badge === 'upcoming' && hideUpcomingBadge);
 const { data: copy } = (await getEntry('labels', 'labels'))!;
-
-const cardClasses = [
-  'bg-base-100 flex flex-col overflow-hidden rounded-lg border shadow-card',
-  isOptp ? 'border-primary/30' : isJunior ? 'border-secondary/30' : 'border-line',
-  !archived && 'hover-lift',
-  muted && 'card-muted',
-];
-
-const badgeClasses = [
-  'bg-base-100/90 font-body text-fineprint inline-flex items-center rounded-full border px-2.5 py-1 font-semibold tracking-[0.09em] uppercase',
-  isOptp ? 'border-primary/30 text-primary' : isJunior ? 'border-secondary/30 text-secondary-ink' : 'border-line text-base-content/70',
-];
 ---
 
-{expandable ? (
-  <div class:list={cardClasses}>
-    <Tag href={archived ? undefined : `/shows/${show.id}/`} class="flex flex-col no-underline">
-      <div class="border-line relative aspect-4/3 overflow-hidden border-b">
-        {data.posterImage ? (
-          <Image src={data.posterImage} alt={data.posterAlt ?? data.title} format="webp" class="h-full w-full object-cover object-top" loading="lazy" />
-        ) : (
-          <ImagePlaceholder label="Poster coming soon" class="h-full w-full" />
-        )}
-        {!archived && showBadge && (
-          <div class="absolute top-3.5 left-3.5">
-            <Badge status={status} />
-          </div>
-        )}
-        <div class="absolute top-3.5 right-3.5">
-          <span class:list={badgeClasses}>
-            {presenterLabel}
-          </span>
+<div
+  class:list={[
+    'bg-base-100 hover-lift flex flex-col overflow-hidden rounded-lg border shadow-card',
+    isOptp ? 'border-primary/30' : isJunior ? 'border-secondary/30' : 'border-line',
+    muted && 'card-muted',
+  ]}
+>
+  <a href={entryHref(show)} class="flex flex-col no-underline">
+    <div class="border-line relative aspect-4/3 overflow-hidden border-b">
+      {data.posterImage ? (
+        <Image src={data.posterImage} alt={data.posterAlt ?? data.title} {...CARD_IMAGE} class="h-full w-full object-cover object-top" />
+      ) : (
+        <ImagePlaceholder label="Poster coming soon" class="h-full w-full" />
+      )}
+      {showBadge && (
+        <div class="absolute top-3.5 left-3.5">
+          <Badge status={badge} />
         </div>
+      )}
+      <div class="absolute top-3.5 right-3.5">
+        <span
+          class:list={[
+            'bg-base-100/90 font-body text-tag inline-flex items-center rounded-full border px-2.5 py-1 font-semibold tracking-[0.09em] uppercase',
+            isOptp ? 'border-primary/30 text-primary' : isJunior ? 'border-secondary/30 text-secondary-ink' : 'border-line text-base-content/70',
+          ]}
+        >
+          {presenterLabel}
+        </span>
       </div>
-      <div class="flex flex-col gap-2 px-5.5 pt-5.5 pb-6">
-        <TitleTag class="font-heading text-base-content text-card-title font-semibold tracking-[-0.01em]">{data.title}</TitleTag>
-        <p class="font-body text-base-content/70 text-sm italic">Presented by {data.performingGroup ?? 'Orangeburg Part-Time Players'}</p>
-        {data.subtitle && <p class="font-body text-base-content/70 text-sm italic">{data.subtitle}</p>}
-        <p class="font-body text-base-content mt-1 text-sm font-medium">
-          {formatDateRange(data.runDates)}
-          {' · '}{data.venue}
-        </p>
-      </div>
-    </Tag>
+    </div>
+    <div class="flex flex-col gap-2 px-5.5 pt-5.5 pb-6">
+      <TitleTag class="font-heading text-base-content text-card-title font-semibold tracking-[-0.01em]">{data.title}</TitleTag>
+      <p class="font-body text-base-content/70 text-sm italic">Presented by {presenter}</p>
+      {data.subtitle && <p class="font-body text-base-content/70 text-sm italic">{data.subtitle}</p>}
+      <p class="font-body text-base-content mt-1 text-sm font-medium">{listedDates(show)}{' · '}{data.venue}</p>
+    </div>
+  </a>
+  {expandable && (
     <div class="px-5.5 pb-2.5">
       <button
         type="button"
@@ -92,56 +86,25 @@ const badgeClasses = [
         data-expand-toggle
         class="text-primary font-body flex min-h-11 items-center gap-1.5 text-sm font-semibold"
       >
-        Quick Look
+        Quick Look<span class="sr-only"> at {data.title}</span>
         <span data-expand-icon class="inline-block transition-transform duration-200">
           <Icon icon={faChevronDown} class="h-3 w-3" />
         </span>
       </button>
       <div class="show-expand" id={expandId}>
-        <div class="pt-4">
-          <p class="font-body text-base-content/80 text-sm">{data.synopsis}</p>
-          {!archived && ticketPrice && ticketState !== 'past' && (
-            <p class="font-body text-base-content/70 mt-3 text-xs">
-              {ticketPrice} ({copy.ticketFeeNote})
-            </p>
+        <div>
+          <p class="font-body text-base-content/80 pt-4 text-sm">{data.synopsis}</p>
+          {!archived && data.ticketPrice && sale.state !== 'past' && sale.state !== 'cancelled' && (
+            <p class="font-body text-base-content/70 mt-3 text-xs">{formatPrice(data.ticketPrice, copy.ticketFeeNote)}</p>
           )}
           {!archived && (
-            <TicketButton state={ticketState} href={ticketUrl} onSaleDate={onSaleDate} variant="secondary" size="sm" class="mt-4" />
+            <TicketButton state={sale.state} href={sale.ticketUrl} onSaleDate={data.ticketsOnSaleDate} expires={sale.expires} variant="secondary" size="sm" class="my-4 min-h-11" />
           )}
         </div>
       </div>
     </div>
-  </div>
-) : (
-  <Tag href={archived ? undefined : `/shows/${show.id}/`} class:list={[...cardClasses, 'no-underline']}>
-    <div class="border-line relative aspect-4/3 overflow-hidden border-b">
-      {data.posterImage ? (
-        <Image src={data.posterImage} alt={data.posterAlt ?? data.title} format="webp" class="h-full w-full object-cover object-top" loading="lazy" />
-      ) : (
-        <ImagePlaceholder label="Poster coming soon" class="h-full w-full" />
-      )}
-      {!archived && showBadge && (
-        <div class="absolute top-3.5 left-3.5">
-          <Badge status={status} />
-        </div>
-      )}
-      <div class="absolute top-3.5 right-3.5">
-        <span class:list={badgeClasses}>
-          {presenterLabel}
-        </span>
-      </div>
-    </div>
-    <div class="flex flex-col gap-2 px-5.5 pt-5.5 pb-6">
-      <TitleTag class="font-heading text-base-content text-card-title font-semibold tracking-[-0.01em]">{data.title}</TitleTag>
-      <p class="font-body text-base-content/70 text-sm italic">Presented by {data.performingGroup ?? 'Orangeburg Part-Time Players'}</p>
-      {data.subtitle && <p class="font-body text-base-content/70 text-sm italic">{data.subtitle}</p>}
-      <p class="font-body text-base-content mt-1 text-sm font-medium">
-        {formatDateRange(data.runDates)}
-        {' · '}{data.venue}
-      </p>
-    </div>
-  </Tag>
-)}
+  )}
+</div>
 
 <script>
   document.querySelectorAll<HTMLButtonElement>('[data-expand-toggle]').forEach((btn) => {

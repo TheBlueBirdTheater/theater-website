@@ -3,6 +3,7 @@ import { glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { LUDUS_SUBDOMAIN } from './data/ludus-subdomain';
 import { seasonMatchesDates } from './utils/schedule';
+import type { SaleStatus } from './utils/showings';
 
 /**
  * A URL that must live on OPTP's Ludus account (`https://<subdomain>.ludus.com/...`). Catches a
@@ -170,6 +171,46 @@ const timeString = z
 /** Date + optional time, for sorting entries chronologically regardless of the order an editor typed them. */
 const chronoKey = (d: { date: string; time?: string }) => `${d.date}T${d.time ?? '99:99'}`;
 
+/** Optional: blank means it is going ahead and the dates decide everything. */
+const saleStatus = z.enum(['soldOut', 'postponed', 'cancelled'], {
+  error: 'Status must be Sold out, Postponed or Cancelled, or left empty.',
+});
+
+const saleStatusFields = {
+  saleStatus: saleStatus.optional(),
+  /** One or two sentences for ticket holders, shown with the status on the production's page. */
+  statusNote: z.string().optional(),
+};
+
+interface SaleInput<D> {
+  datesToBeAnnounced?: boolean;
+  saleStatus?: z.infer<typeof saleStatus>;
+  dates: D[];
+}
+
+/**
+ * A production whose every performance is off is treated as off as a whole, so its page keeps
+ * saying so after the dates pass and it is never filed as performed.
+ */
+function wholeStatus(production: SaleStatus | undefined, performances: (SaleStatus | undefined)[]): SaleStatus | undefined {
+  const allOff = performances.length > 0 && performances.every((s) => s === 'postponed' || s === 'cancelled');
+  if (!allOff || production === 'postponed' || production === 'cancelled') return production;
+  return performances.includes('postponed') ? 'postponed' : 'cancelled';
+}
+
+/**
+ * The dates visitors may see. Hidden while "Dates to be announced" is on. A postponed production is
+ * undated until it gets new ones, so it is never counted down to, sold or filed as performed; its
+ * old dates move to postponedFrom, for the notice on its page and for search engines.
+ */
+function publicDates<D>({ datesToBeAnnounced, saleStatus, dates }: SaleInput<D>): { dates: D[]; postponedFrom: D[] } {
+  const postponed = saleStatus === 'postponed';
+  return {
+    dates: datesToBeAnnounced || postponed ? [] : dates,
+    postponedFrom: postponed && !datesToBeAnnounced ? dates : [],
+  };
+}
+
 /** Optional venue-logistics fields shared by shows and events — surfaced via InfoRow/KnowBeforeYouGo. */
 const visitInfoFields = {
   dressCode: z.string().optional(),
@@ -191,6 +232,8 @@ const visitInfoFields = {
 const auditionInfoFields = {
   auditions: z
     .object({
+      /** Closes auditions straight away, whatever the dates say. */
+      closed: z.boolean().optional(),
       /** Omitted or empty when audition dates haven't been announced yet (TBA). */
       auditionDates: z
         .array(
@@ -224,10 +267,15 @@ const auditionInfoFields = {
 /** Which season (calendar year) an entry belongs to. Editor-set, but must be the year of its last date (seasonMatchesDates). */
 const seasonField = z.string().regex(/^\d{4}$/, 'Format: 4-digit year, e.g. 2026');
 
+/** The CMS "Performed By" choice for a visiting group, whose name is in guestGroup. */
+const GUEST_GROUP = 'Guest Group';
+
 /** Shared by the live `shows` collection and the `archivedShows` collection it eventually feeds. */
 const showSchema = ({ image }: SchemaContext) =>
   rejectPlaceholders(z.object({
     title: z.string(),
+    /** Shorter wording for the homepage sign when the full title is long. The page text always uses the full title. */
+    marqueeTitle: z.string().max(40).optional(),
     subtitle: z.string().optional(),
     synopsis: z.string(),
     /** Short (~155-char) search/social description. Falls back to a truncated synopsis when omitted. */
@@ -246,6 +294,12 @@ const showSchema = ({ image }: SchemaContext) =>
      */
     ogImage: z.string().optional(),
     season: seasonField,
+    /**
+     * Shows "Dates to be announced" and no ticket button, even when dates are filled in below, so
+     * editors can save planned dates before they are public. The dates are dropped at the end of this
+     * schema, so no page, calendar link or search data can show them.
+     */
+    datesToBeAnnounced: z.boolean().optional(),
     runDates: z.array(
       z.object({
         date: dateString,
@@ -253,6 +307,7 @@ const showSchema = ({ image }: SchemaContext) =>
         time: timeString.optional(),
         label: z.string().optional(),
         accessibilityTag: z.string().optional(),
+        status: saleStatus.optional(),
       })
     )
       /** Empty (TBA) when no dates are announced — the CMS list is optional, so a cleared list may be omitted entirely. */
@@ -265,6 +320,7 @@ const showSchema = ({ image }: SchemaContext) =>
     ticketsOnSaleDate: dateString.optional(),
     /** Ludus show/event ID — scopes an inline LudusWidget to just this production instead of the whole account. */
     ludusShowId: z.string().regex(/^\d+$/, 'Ludus show ID must be digits only').optional(),
+    ...saleStatusFields,
     ...visitInfoFields,
     ...auditionInfoFields,
     /**
@@ -273,6 +329,8 @@ const showSchema = ({ image }: SchemaContext) =>
      * the show "JR Production" instead of "Guest Production" on ShowCard.
      */
     performingGroup: z.string().optional(),
+    /** Name of a visiting group; used when performingGroup is the CMS choice "Guest Group". */
+    guestGroup: z.string().optional(),
     /** Director credit, surfaced editorially near the title on the show's own page. Not auto-derived from `crew`. */
     director: z.string().optional(),
     cast: z.array(z.string()).optional(),
@@ -294,6 +352,13 @@ const showSchema = ({ image }: SchemaContext) =>
         message: 'This show has a poster but no poster description. Describe the poster for screen-reader users (CMS: "Poster Description").',
       });
     }
+    if (show.performingGroup === GUEST_GROUP && !show.guestGroup) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['guestGroup'],
+        message: 'Performed By is set to a visiting group, but the group is not named. Fill in the name (CMS: "Visiting Group Name").',
+      });
+    }
     const seen = new Set<string>();
     for (const d of show.runDates) {
       const key = chronoKey(d);
@@ -310,6 +375,11 @@ const showSchema = ({ image }: SchemaContext) =>
         message: `Tickets go on sale (${show.ticketsOnSaleDate}) after the last performance (${last}).`,
       });
     }
+  }).transform((entry) => {
+    const saleStatus = wholeStatus(entry.saleStatus, entry.runDates.map((d) => d.status));
+    const { dates, postponedFrom } = publicDates({ ...entry, saleStatus, dates: entry.runDates });
+    const performingGroup = entry.performingGroup === GUEST_GROUP ? entry.guestGroup : entry.performingGroup;
+    return { ...entry, saleStatus, performingGroup, runDates: dates, postponedFrom };
   }));
 
 const shows = defineCollection({
@@ -340,7 +410,7 @@ const faqs = defineCollection({
   schema: rejectPlaceholders(z.object({
     question: z.string(),
     answer: z.string(),
-    /** Must match the CMS dropdown. Venue -> /visit/; everything else -> /contact/; Auditions also -> /auditions/. */
+    /** Must match the CMS dropdown. Venue -> /visit/; everything else -> /contact/; Auditions also -> /auditions/, Tickets also -> /tickets/. */
     category: z.enum(['Auditions', 'Get Involved', 'Tickets', 'Venue'], {
       error: 'FAQ category must be one of: Auditions, Get Involved, Tickets, Venue.',
     }),
@@ -482,6 +552,8 @@ const stats = defineCollection({
 const getInvolved = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/getInvolved', generateId: literalFilenameId }),
   schema: rejectPlaceholders(z.object({
+    /** Words on the volunteer button. They should say where signUpUrl goes. */
+    signUpLabel: z.string(),
     signUpUrl: linkString,
     /** Heading for the standalone Get Involved / Volunteer page. */
     pageTitle: z.string(),
@@ -526,10 +598,18 @@ const getInvolved = defineCollection({
 const eventSchema = ({ image }: SchemaContext) =>
   rejectPlaceholders(z.object({
     title: z.string(),
+    /** Shorter wording for the homepage sign when the full title is long. The page text always uses the full title. */
+    marqueeTitle: z.string().max(40).optional(),
     description: z.string(),
     /** Short (~155-char) search/social description. Falls back to a truncated description when omitted. */
     metaDescription: z.string().max(160).optional(),
     season: seasonField,
+    /**
+     * Shows "Dates to be announced" and no ticket button, even when dates are filled in below, so
+     * editors can save planned dates before they are public. The dates are dropped at the end of this
+     * schema, so no page, calendar link or search data can show them.
+     */
+    datesToBeAnnounced: z.boolean().optional(),
     showDates: z
       .array(
         z.object({
@@ -541,6 +621,7 @@ const eventSchema = ({ image }: SchemaContext) =>
                 time: timeString,
                 label: z.string().optional(),
                 accessibilityTag: z.string().optional(),
+                status: saleStatus.optional(),
               })
             )
             .transform((times) => [...times].sort((a, b) => a.time.localeCompare(b.time)))
@@ -570,6 +651,7 @@ const eventSchema = ({ image }: SchemaContext) =>
     ticketsOnSaleDate: dateString.optional(),
     /** Ludus show/event ID — scopes an inline LudusWidget to just this production instead of the whole account. */
     ludusShowId: z.string().regex(/^\d+$/, 'Ludus show ID must be digits only').optional(),
+    ...saleStatusFields,
     ...visitInfoFields,
     ...auditionInfoFields,
     /** Hides this entry from the site (sitemap, listings, and its own page) without deleting it. */
@@ -602,6 +684,10 @@ const eventSchema = ({ image }: SchemaContext) =>
         message: `Tickets go on sale (${event.ticketsOnSaleDate}) after the last date (${last}).`,
       });
     }
+  }).transform((entry) => {
+    const saleStatus = wholeStatus(entry.saleStatus, entry.showDates.flatMap((d) => (d.times?.length ? d.times.map((t) => t.status) : [undefined])));
+    const { dates, postponedFrom } = publicDates({ ...entry, saleStatus, dates: entry.showDates });
+    return { ...entry, saleStatus, showDates: dates, postponedFrom };
   }));
 
 const events = defineCollection({
@@ -754,16 +840,31 @@ const siteSettings = defineCollection({
 const singleFile = (file: string) =>
   glob({ pattern: file, base: './src/content/siteCopy', generateId: literalFilenameId });
 
-/** Homepage hero, history banner and "know before you go" strip. */
+/** Homepage hero, welcome section, history banner and "know before you go" strip. */
 const homepage = defineCollection({
   loader: singleFile('homepage.yaml'),
   schema: rejectPlaceholders(z.object({
     heroEyebrow: z.string(),
     heroTitle: z.string(),
     heroDescription: z.string(),
-    /** Hero buttons. The primary one is gold; keep labels short so both fit side by side. */
-    heroPrimaryCta: z.object({ label: z.string(), href: linkString }),
-    heroSecondaryCta: z.object({ label: z.string(), href: linkString }),
+    /** Hero (MarqueeHero.astro). The title, dates and price come from the next show or event. */
+    heroSignNext: z.string().max(16),
+    heroSignPlaying: z.string().max(16),
+    heroTicketLabel: z.string(),
+    heroDetailsLabel: z.string(),
+    heroNewsLabel: z.string(),
+    heroPriceTba: z.string(),
+    /** Hero wording while nothing is dated. */
+    heroQuietSign: z.string().max(40),
+    heroQuietSignRight: z.string().max(40),
+    heroQuietTitle: z.string(),
+    heroQuietText: z.string(),
+    heroArchiveLabel: z.string(),
+    /** List under the hero. `{year}` is replaced with the current year. */
+    comingUpTitle: z.string(),
+    comingUp: z
+      .array(z.object({ when: z.string(), what: z.string(), href: linkString.optional(), hideAfter: dateString.optional() }))
+      .default([]),
     historyBannerEyebrow: z.string(),
     historyBannerTitle: z.string(),
     venueInfoStripTitle: z.string(),
@@ -793,6 +894,10 @@ const newsletter = defineCollection({
     newsletterDescription: z.string(),
     /** Homepage button linking to /newsletter/, where the Ludus signup widget loads. */
     newsletterCtaLabel: z.string(),
+    /** Under the sign-up form, for when Ludus does not load. {email} and {phone} become links. */
+    newsletterTrouble: z.string().refine((v) => v.includes('{email}') || v.includes('{phone}'), {
+      message: 'Must include {email} or {phone}, so people can still reach you if the form does not load.',
+    }),
     /** Page title (tab + breadcrumb) for /newsletter/. */
     newsletterPageTitle: z.string(),
   })),
@@ -808,10 +913,20 @@ const labels = defineCollection({
     ticketsOnSaleLabel: z.string().refine((v) => v.includes('{date}'), {
       message: 'Must include {date} where the on-sale date should appear, e.g. "Tickets on sale {date}".',
     }),
+    /** In the ticket button's place while a dated show has no price, Ludus number or on-sale date. */
+    ticketsTbaLabel: z.string(),
     /** Visually-hidden suffix announced on links that open in a new tab, e.g. "(opens in new tab)". */
     newTabLabel: z.string(),
     /** Screen-reader name for the embedded Ludus ticketing frame on /tickets (WCAG 4.1.2). */
     ludusWidgetTitle: z.string(),
+    /** The same for the Ludus email sign-up frame on /newsletter/. */
+    ludusSubscribeTitle: z.string(),
+    /** Above the Ludus ticket box on /tickets/: how buying works and how tickets arrive. */
+    buyOnlineNote: z.string().optional(),
+    /** Under it, beside a direct link to Ludus, for when the ticket box does not load. */
+    buyOnlineTrouble: z.string(),
+    /** Under a postponed or cancelled notice. {phone} and {email} become links. */
+    ticketHolderNote: z.string().optional(),
     /** Legal pages: prefix before the effective date, e.g. "Effective". */
     legalEffectiveLabel: z.string(),
     /** Legal pages: prefix before the document version, e.g. "Version". */

@@ -1,6 +1,9 @@
 ---
+import { SALE_STATUS_LABEL } from '@utils/schedule';
+import type { SaleStatus } from '@utils/showings';
+
 interface Props {
-  status: 'current' | 'upcoming' | 'past';
+  status: 'current' | 'upcoming' | 'past' | SaleStatus;
 }
 
 const { status } = Astro.props as Props;
@@ -9,12 +12,16 @@ const labels = {
   current: 'Now Playing',
   upcoming: 'Upcoming',
   past: 'Past',
+  ...SALE_STATUS_LABEL,
 };
 
 const classes = {
   current: 'bg-primary text-primary-content',
   upcoming: 'bg-light-blue-tint text-accent',
   past: 'bg-base-300 text-base-content/70',
+  soldOut: 'bg-neutral text-neutral-content',
+  postponed: 'bg-neutral text-neutral-content',
+  cancelled: 'bg-neutral text-neutral-content',
 };
 ---
 

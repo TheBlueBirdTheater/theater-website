@@ -1,5 +1,8 @@
 const formatter = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
+/** Shown wherever a production has no dates yet. */
+export const DATES_UNANNOUNCED = 'Dates to be announced';
+
 /** Formats a single "YYYY-MM-DD" string as e.g. "March 19, 2026". */
 export function formatDate(dateStr: string): string {
   return formatter.format(new Date(`${dateStr}T00:00:00`));
@@ -18,7 +21,7 @@ export function formatTime(time: string): string {
  * or, when the run spans months/years, "December 30, 2026 – January 2, 2027".
  */
 export function formatDateRange(runDates: { date: string }[]): string {
-  if (runDates.length === 0) return 'TBA';
+  if (runDates.length === 0) return DATES_UNANNOUNCED;
 
   const start = new Date(`${runDates[0].date}T00:00:00`);
   if (runDates.length === 1) return formatter.format(start);
@@ -34,7 +37,7 @@ export function formatDateRange(runDates: { date: string }[]): string {
  * contiguous run the way a show's `runDates` are.
  */
 export function formatEventDates(dates: { date: string }[]): string {
-  if (dates.length === 0) return 'TBA';
+  if (dates.length === 0) return DATES_UNANNOUNCED;
 
   const formatted = dates.map((d) => formatDate(d.date));
   if (formatted.length === 1) return formatted[0];

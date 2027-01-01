@@ -24,5 +24,8 @@ const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
     <InfoRow label="Showtimes" value={showtimesFaq.data.answer} />
     <InfoRow label="Ticket Prices" value={ticketCostFaq.data.answer} />
   </div>
-  <Button href="/contact/" variant="ghost" class="mt-6">Contact & FAQ</Button>
+  <div class="mt-6 flex flex-wrap gap-3">
+    <Button href="/visit/" variant="secondary">Plan Your Visit</Button>
+    <Button href="/contact/" variant="ghost">Contact & FAQ</Button>
+  </div>
 </section>
