@@ -26,9 +26,10 @@ reviewed before it reaches visitors.
 
 ## When a publish fails
 
-If content breaks a rule, the build stops and the live site keeps its previous version. CI then lists
-the problem in an editor's words on the run page and opens one GitHub issue, "The website did not
-publish", which it closes by itself after the next good build.
+If content breaks a rule, the build stops and the live site keeps its previous version. Netlify runs
+only the build, so when one of CI's other checks fails the site may still have updated; the message
+says which case it is. CI lists the problem in an editor's words on the run page and opens one GitHub
+issue, "A website update needs attention", which it closes by itself after the next good build.
 
 **Name the person who should hear about it:** GitHub repository Settings, Secrets and variables,
 Actions, Variables, add `PUBLISH_ALERT_USER` with their GitHub username. They are assigned to the issue

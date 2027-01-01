@@ -3,7 +3,7 @@ import { getImage } from 'astro:assets';
 import { getTicketUrl, OPTP_NAME, THEATRE_NAME } from '@data/venue';
 import { buildEventSchema, type PostalAddressInput } from '@utils/schema';
 import { entryHref, getSale, isShow, type EventEntry, type ShowEntry } from '@utils/shows';
-import { toVenueIsoString, venueToday, type Showing } from '@utils/showings';
+import { getNextShowing, isOff, remaining, toVenueIsoString, type Showing } from '@utils/showings';
 
 /**
  * The poster as link previews and search engines should fetch it: a JPEG of sensible size. The
@@ -33,12 +33,18 @@ export async function buildProductionSchemas(
   const imageUrl = await getShareImage(show ? entry.data.posterImage : entry.data.image);
 
   const all = sale.showings.length > 0 ? sale.showings : postponed;
-  const ahead = all.filter((s) => s.date >= venueToday());
-  const showings = nextOnly ? ahead.slice(0, 1) : all;
+  const ahead = remaining(all);
+  // The same "next" the page shows: one with seats if there is one, and never a cancelled night first.
+  const next = getNextShowing(all).next ?? ahead.find((s) => !isOff(s)) ?? ahead[0];
+  const showings = nextOnly ? (next ? [next] : []) : all;
 
   return showings.map((showing) => {
-    const status = sale.status === 'soldOut' ? 'soldOut' : sale.status === 'cancelled' ? 'cancelled' : (showing.status ?? sale.status);
-    const sellable = (sale.state === 'onSale' || sale.state === 'soldOut') && data.ludusShowId && showing.date >= venueToday();
+    // Postponed or cancelled, for the production or the performance, outranks sold out. The editor's
+    // own setting is used, not the status worked out from what is left, so performances that went
+    // ahead are not marked cancelled along with the rest of a run.
+    const whole = data.saleStatus;
+    const status = whole && isOff({ status: whole }) ? whole : (showing.status ?? whole);
+    const sellable = (sale.state === 'onSale' || sale.state === 'soldOut') && data.ludusShowId && ahead.includes(showing);
     return buildEventSchema({
       name: data.title,
       startDate: toVenueIsoString(showing) ?? showing.date,

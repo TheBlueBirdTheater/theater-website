@@ -131,7 +131,7 @@ collections:
         widget: string
         required: false
         pattern: ["^\\d+$", "Numbers only: copy the number from the end of the show's Ludus link"]
-        hint: "Optional. The number at the end of this show's public Ludus link (optp.ludus.com/12345 → 12345). When set, Get Tickets goes straight to this show on Ludus; when empty, it goes to the ticket box on the site's Tickets page."
+        hint: "Optional. The number at the end of this show's public Ludus link (optp.ludus.com/12345 → 12345). When set, Get Tickets goes straight to this show on Ludus; when empty, it goes to the ticket box on the site's Tickets page. With no number, price or on-sale date, the page says ticket details are coming soon."
       # --- Know before you go ---
       - { label: Run Time, name: runTime, widget: string, required: false, hint: "Optional, e.g. '2 hours, including one 15-minute intermission'." }
       - { label: Doors Open (minutes before showtime), name: doorsOpenMinutesBefore, widget: number, value_type: int, min: 0, max: 180, required: false, hint: "Optional, e.g. 30." }
@@ -287,7 +287,7 @@ collections:
         widget: string
         required: false
         pattern: ["^\\d+$", "Numbers only: copy the number from the end of the event's Ludus link"]
-        hint: "Optional. The number at the end of this event's public Ludus link (optp.ludus.com/12345 → 12345). When empty, Get Tickets goes to the ticket box on the site's Tickets page."
+        hint: "Optional. The number at the end of this event's public Ludus link (optp.ludus.com/12345 → 12345). When empty, Get Tickets goes to the ticket box on the site's Tickets page. With no number, price or on-sale date, the page says ticket details are coming soon."
       - { label: Run Time, name: runTime, widget: string, required: false }
       - { label: Doors Open (minutes before start), name: doorsOpenMinutesBefore, widget: number, value_type: int, min: 0, max: 180, required: false }
       - { label: Dress Code, name: dressCode, widget: string, required: false }
@@ -360,14 +360,14 @@ collections:
         description: "The opening sign, the list of what is coming up, the welcome and history sections, and the “know before you go” heading on the homepage. Shows, events and other homepage sections come from their own areas."
         file: src/content/siteCopy/homepage.yaml
         fields:
-          - { label: "Sign: Words Above the Date", name: heroSignNext, widget: string, hint: "On the phone-size sign, above the date. Two short words, e.g. Next Show. The title, dates and price in the opening section come from the next show or event." }
-          - { label: "Sign: Words During a Run", name: heroSignPlaying, widget: string, hint: "Replaces the words above once the run has opened, e.g. Now Playing" }
+          - { label: "Sign: Words Above the Date", name: heroSignNext, widget: string, pattern: ["^.{1,16}$", "16 letters or fewer"], hint: "On the phone-size sign, above the date. Up to 16 letters, e.g. Next Show. The title, dates and price in the opening section come from the next show or event." }
+          - { label: "Sign: Words During a Run", name: heroSignPlaying, widget: string, pattern: ["^.{1,16}$", "16 letters or fewer"], hint: "Replaces the words above once the run has opened, e.g. Now Playing. Up to 16 letters." }
           - { label: "Opening Section: Ticket Button", name: heroTicketLabel, widget: string, hint: "The gold button. Keep it to two or three words." }
           - { label: "Opening Section: Button Before Tickets Go On Sale", name: heroDetailsLabel, widget: string }
           - { label: "Opening Section: Email List Link", name: heroNewsLabel, widget: string }
           - { label: "Opening Section: Words When There Is No Price", name: heroPriceTba, widget: string }
-          - { label: "Between Shows: Sign", name: heroQuietSign, widget: string, hint: "Shown only while no show or event has a date. Up to 40 letters." }
-          - { label: "Between Shows: Sign, Right Side", name: heroQuietSignRight, widget: string, hint: "Tablets and computers only. Up to 40 letters." }
+          - { label: "Between Shows: Sign", name: heroQuietSign, widget: string, pattern: ["^.{1,40}$", "40 letters or fewer"], hint: "Shown only while no show or event has a date. Up to 40 letters." }
+          - { label: "Between Shows: Sign, Right Side", name: heroQuietSignRight, widget: string, pattern: ["^.{1,40}$", "40 letters or fewer"], hint: "Tablets and computers only. Up to 40 letters." }
           - { label: "Between Shows: Heading", name: heroQuietTitle, widget: string }
           - { label: "Between Shows: Text", name: heroQuietText, widget: text }
           - { label: "Between Shows: Past Shows Link", name: heroArchiveLabel, widget: string }
@@ -852,10 +852,12 @@ collections:
         fields:
           - { label: Ticket Fee Note, name: ticketFeeNote, widget: string, hint: "Shown in brackets after every ticket price, e.g. plus Ludus service fees." }
           - { label: "“Tickets on Sale” Button Text", name: ticketsOnSaleLabel, widget: string, pattern: ["[{]date[}]", "Include {date} where the date should appear"], hint: "Shown instead of Get Tickets before the on-sale date. Keep {date} — it's replaced with the date." }
+          - { label: "Ticket Button: No Ticket Details Yet", name: ticketsTbaLabel, widget: string, hint: "Replaces Get Tickets while a show has dates but no price, no Ludus show number and no on-sale date." }
           - { label: "Screen Readers: New Tab Warning", name: newTabLabel, widget: string, hint: "Read aloud after links that open in a new tab, e.g. (opens in new tab). Not visible on screen." }
           - { label: "Screen Readers: Ticketing Frame Name", name: ludusWidgetTitle, widget: string, hint: "Read aloud for the Ludus ticket box on the Tickets page, e.g. Buy tickets through Ludus. Not visible on screen." }
           - { label: "Screen Readers: Email Sign-Up Frame Name", name: ludusSubscribeTitle, widget: string, hint: "Read aloud for the Ludus form on the Newsletter page. Not visible on screen." }
           - { label: "Tickets Page: How Buying Works", name: buyOnlineNote, widget: text, required: false, hint: "Above the Ludus ticket box. Say what to do and how tickets arrive." }
+          - { label: "Tickets Page: If the Ticket Box Does Not Show", name: buyOnlineTrouble, widget: string, hint: "Followed by a link that opens Ludus directly." }
           - { label: "Postponed or Cancelled: Ticket Holder Note", name: ticketHolderNote, widget: string, required: false, hint: "Shown on the page of a postponed or cancelled show. {phone} and {email} are replaced with the box office details." }
           - { label: "Privacy & Terms Pages: “Effective” Label", name: legalEffectiveLabel, widget: string }
           - { label: "Privacy & Terms Pages: “Version” Label", name: legalVersionLabel, widget: string }

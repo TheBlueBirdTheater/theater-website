@@ -171,7 +171,7 @@ If something you published breaks a rule (a missing poster description, a date i
 
 1. Wait 10 minutes and refresh with **Ctrl+F5** (Windows) or **Cmd+Shift+R** (Mac).
 2. Still not there? Check what you changed against the rules in the help text, fix it, and publish again.
-3. On GitHub, look under the repository's **Issues** for "The website did not publish". It names the entry and the field to fix, and closes by itself once publishing works.
+3. On GitHub, look under the repository's **Issues** for "A website update needs attention". It names the entry and the field to fix, and closes by itself once publishing works.
 4. Still stuck? Contact the website administrator with **what you changed and when**. They can read the exact error message.
 
 ## 5. Deleting, mistakes and recovery

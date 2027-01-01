@@ -25,6 +25,8 @@ const { data: copy } = (await getEntry('labels', 'labels'))!;
 const insteadText =
   state === 'upcoming' && onSaleDate
     ? copy.ticketsOnSaleLabel.replace('{date}', formatDate(onSaleDate))
+    : state === 'unconfirmed'
+      ? copy.ticketsTbaLabel
     : state === 'soldOut' || state === 'postponed' || state === 'cancelled'
       ? SALE_STATUS_LABEL[state]
       : '';

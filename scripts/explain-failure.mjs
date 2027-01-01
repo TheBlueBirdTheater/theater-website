@@ -23,11 +23,10 @@ export function explain(log) {
     if (!problems.includes(text)) problems.push(text);
   }
 
-  const intro = 'The website did not rebuild, so visitors still see the previous version. Nothing is lost.';
   if (problems.length === 0) {
-    return `${intro}\n\nThe cause is not something the CMS checks for. The website administrator should read the failed step's log.`;
+    return `A check failed after the latest change. The website may or may not have updated, so look at the live site. Nothing is lost.\n\nThe cause is not something the CMS checks for. The website administrator should read the failed step's log.`;
   }
-  return `${intro}\n\nTo fix it, open the entry in the CMS, correct what is listed, and publish again. The first words of each line are the field.\n\n${problems.join('\n\n')}`;
+  return `The website did not rebuild, so visitors still see the previous version. Nothing is lost.\n\nTo fix it, open the entry in the CMS, correct what is listed, and publish again. The first words of each line are the field.\n\n${problems.join('\n\n')}`;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {

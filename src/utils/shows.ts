@@ -1,8 +1,8 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { getTicketUrl } from '@data/venue';
-import { hasPublicPage, isActiveSeason } from '@utils/seasons';
+import { hasPublicPage } from '@utils/seasons';
 import { getNextShowing, isOff, runEndsAt, type SaleStatus, type Showing } from '@utils/showings';
-import { effectiveStatus, getStatusFromDates, getTicketState, pickCurrent, type TicketState } from '@utils/schedule';
+import { effectiveStatus, getStatusFromDates, getTicketState, type TicketState } from '@utils/schedule';
 
 export type { TicketState };
 
@@ -64,6 +64,7 @@ export interface Sale {
 /** Everything a page needs to decide how to sell, label or stop selling a production. */
 export function getSale(entry: ShowEntry | EventEntry, today: Date = new Date()): Sale {
   const showings = isShow(entry) ? showShowings(entry) : eventShowings(entry);
+  const going = showings.filter((s) => !isOff(s));
   const status = effectiveStatus(entry.data.saleStatus, showings, today);
   return {
     showings,
@@ -74,10 +75,11 @@ export function getSale(entry: ShowEntry | EventEntry, today: Date = new Date())
         onSaleDate: entry.data.ticketsOnSaleDate,
         allShowingsPast: getNextShowing(showings, today).isPast,
         status,
+        hasTicketInfo: Boolean(entry.data.ludusShowId || entry.data.ticketPrice || entry.data.ticketsOnSaleDate),
       },
       today
     ),
-    dateStatus: getStatusFromDates(showings.map((s) => s.date), today),
+    dateStatus: getStatusFromDates((going.length > 0 ? going : showings).map((s) => s.date), today),
     ticketUrl: getTicketUrl(entry.data.ludusShowId),
     expires: runEndsAt(showings),
   };
@@ -87,19 +89,4 @@ export function getSale(entry: ShowEntry | EventEntry, today: Date = new Date())
 export function isGoingAhead(entry: ShowEntry | EventEntry, today: Date = new Date()): boolean {
   const { status } = getSale(entry, today);
   return status !== 'cancelled' && status !== 'postponed';
-}
-
-/**
- * The production featured on /tickets: playing now, else the soonest dated upcoming one (this
- * season or next), else null. Drafts and cancelled shows are skipped. Never falls back to a past
- * show (TIX-01).
- */
-export async function getCurrentShow(today: Date = new Date()) {
-  const shows = await getCollection('shows', ({ data }) => !data.draft && isActiveSeason(data.season, today));
-  return pickCurrent(
-    shows
-      .filter((show) => isGoingAhead(show, today))
-      .map((show) => ({ item: show, dates: showShowings(show).filter((s) => !isOff(s)).map((s) => s.date) })),
-    today
-  );
 }

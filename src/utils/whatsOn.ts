@@ -1,8 +1,8 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { getCurrentSeason, getNextSeason } from '@utils/seasons';
-import { getNextShowing, toUtcInstant, venueToday, type Showing } from '@utils/showings';
+import { comesUpAt, getNextShowing, toUtcInstant, venueToday, type Showing } from '@utils/showings';
 import { entryHref, getSale, isGoingAhead } from '@utils/shows';
-import { isCarriedOver, startsInSeason } from '@utils/schedule';
+import { isCarriedOver, soonestFirst, startsInSeason } from '@utils/schedule';
 
 export type WhatsOnItem =
   | { kind: 'show'; entry: CollectionEntry<'shows'> }
@@ -20,6 +20,10 @@ function isPast(item: WhatsOnItem, todayStr: string): boolean {
   const last = lastDate(item);
   return last !== undefined && last < todayStr;
 }
+
+/** By next performance. One whose last performance has begun leads for the rest of the day; undated ones are last. */
+const listOrder = (item: WhatsOnItem): string =>
+  comesUpAt(getSale(item.entry).showings) ?? lastDate(item) ?? '9999-12-31';
 
 async function getSeasonItems(season: string): Promise<WhatsOnItem[]> {
   const [shows, events] = await Promise.all([
@@ -71,7 +75,7 @@ export async function getWhatsOnGroups(season: string = getCurrentSeason()): Pro
 
   const upcoming = items
     .filter((item) => !isPast(item, todayStr))
-    .sort((a, b) => (firstDate(a) ?? '9999-12-31').localeCompare(firstDate(b) ?? '9999-12-31'));
+    .sort((a, b) => listOrder(a).localeCompare(listOrder(b)));
 
   const past = items
     .filter((item) => isPast(item, todayStr))
@@ -81,21 +85,16 @@ export async function getWhatsOnGroups(season: string = getCurrentSeason()): Pro
 }
 
 /**
- * The next N upcoming (non-past, dated) shows/events from this season and next, soonest first,
+ * The next N shows/events with a performance still to come, from this season and next, soonest first,
  * for the homepage, /tickets and teasers. Next season is included so that in late December a
  * January production still appears as "next" (audit CON-01).
  */
 export async function getUpcomingWhatsOn(count: number): Promise<WhatsOnItem[]> {
   const items = (await Promise.all([getCurrentSeason(), getNextSeason()].map(getSeasonItems))).flat();
-  const todayStr = venueToday();
-
-  return items
-    .filter((item) => !isPast(item, todayStr) && firstDate(item) !== undefined)
-    .sort((a, b) => firstDate(a)!.localeCompare(firstDate(b)!))
-    .slice(0, count);
+  return soonestFirst(items.map((item) => ({ item, showings: getSale(item.entry).showings }))).slice(0, count);
 }
 
-/** The soonest upcoming production with a performance going ahead, for the homepage's opening section. */
+/** The soonest upcoming production with a performance going ahead, for the homepage's opening section and /tickets/. */
 export async function getFeaturedWhatsOn(): Promise<WhatsOnItem | undefined> {
   return (await getUpcomingWhatsOn(50)).find((item) => isGoingAhead(item.entry));
 }

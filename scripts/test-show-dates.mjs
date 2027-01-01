@@ -3,7 +3,7 @@
 //   TZ=UTC node --experimental-strip-types scripts/test-show-dates.mjs
 // (CI also runs it with TZ=Pacific/Auckland to prove the machine zone doesn't matter).
 import assert from 'node:assert/strict';
-import { effectiveStatus, getStatusFromDates, getTicketState, isCarriedOver, isRebuildDue, pickCurrent, rebuildDates, seasonMatchesDates, startsInSeason } from '../src/utils/schedule.ts';
+import { effectiveStatus, getStatusFromDates, getTicketState, isCarriedOver, isRebuildDue, rebuildDates, seasonMatchesDates, soonestFirst, startsInSeason } from '../src/utils/schedule.ts';
 import { getNextShowing } from '../src/utils/showings.ts';
 
 let passed = 0;
@@ -36,32 +36,32 @@ check('status: 11:30 PM Eastern on closing night is not yet past (UTC has rolled
   assert.equal(getStatusFromDates(carol, new Date('2026-12-14T04:30:00Z')), 'current');
 });
 
-const items = [
-  { item: 'frozen', dates: ['2026-03-19', '2026-03-22'] },
-  { item: 'carol', dates: carol },
-  { item: 'tba', dates: [] },
-  { item: 'spring', dates: ['2027-03-04', '2027-03-07'] },
-];
+check('status: between dates months apart is upcoming, not current', () => {
+  assert.equal(getStatusFromDates(['2027-01-10', '2027-06-10'], noonOf('2027-03-01')), 'upcoming');
+  assert.equal(getStatusFromDates(['2027-01-10', '2027-06-10'], noonOf('2027-06-01')), 'current');
+});
 
-check('pickCurrent: features the production playing now', () => {
-  assert.equal(pickCurrent(items, noonOf('2026-12-11')), 'carol');
+const at = (...dates) => dates.map((date) => ({ date, time: '19:30' }));
+const items = [
+  { item: 'frozen', showings: at('2026-03-19', '2026-03-22') },
+  { item: 'spring', showings: at('2027-03-04', '2027-03-07') },
+  { item: 'carol', showings: at(...carol) },
+  { item: 'tba', showings: [] },
+];
+const first = (list, now) => soonestFirst(list, now)[0];
+check('soonest first: the production playing now, then the next dated one; never past or undated (TIX-01)', () => {
+  assert.deepEqual(soonestFirst(items, noonOf('2026-12-11')), ['carol', 'spring']);
+  assert.deepEqual(soonestFirst(items, noonOf('2026-12-20')), ['spring']);
+  assert.deepEqual(soonestFirst(items.slice(0, 1), noonOf('2026-12-20')), []);
 });
-check('pickCurrent: after closing, features the next dated production (next season)', () => {
-  assert.equal(pickCurrent(items, noonOf('2026-12-20')), 'spring');
+check('soonest first: goes by the next performance, not the first one', () => {
+  const spaced = [{ item: 'spaced', showings: at('2027-01-10', '2027-06-10') }, { item: 'march', showings: at('2027-03-20') }];
+  assert.equal(first(spaced, noonOf('2027-03-01')), 'march');
 });
-check('pickCurrent: never falls back to a past production (TIX-01)', () => {
-  assert.equal(pickCurrent(items.slice(0, 3), noonOf('2026-12-20')), null);
-});
-check('pickCurrent: when two are current, the one already running wins, whatever the list order', () => {
-  // On Dec 8, Carol opens Dec 10 and a show opening Dec 20 is also inside its 14-day window.
-  const overlap = [
-    { item: 'later', dates: ['2026-12-20', '2026-12-21'] },
-    { item: 'carol', dates: carol },
-  ];
-  assert.equal(pickCurrent(overlap, noonOf('2026-12-08')), 'carol');
-});
-check('pickCurrent: ignores undated (TBA) entries', () => {
-  assert.equal(pickCurrent([{ item: 'tba', dates: [] }], noonOf('2026-12-20')), null);
+check('soonest first: moves on once the closing performance has begun, and skips cancelled dates', () => {
+  assert.equal(first(items, new Date('2026-12-13T20:00:00-05:00')), 'spring');
+  const off = [{ item: 'off', showings: [{ date: '2027-03-02', time: '19:00', status: 'cancelled' }, ...at('2027-04-02')] }, { item: 'march', showings: at('2027-03-20') }];
+  assert.equal(first(off, noonOf('2027-03-01')), 'march');
 });
 
 check('season: matches the year of the last date', () => {
@@ -84,6 +84,9 @@ check('rebuild: window start, on-sale day, the day after each performance, and J
   assert.deepEqual(rebuildDates([carolEntry], '2026-10-20'), [
     '2026-11-01', '2026-11-26', '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2027-01-01',
   ]);
+});
+check('rebuild: each date after a long gap opens its own window', () => {
+  assert.deepEqual(rebuildDates([{ dates: ['2027-01-10', '2027-06-10'] }], '2027-01-05'), ['2027-01-11', '2027-05-27', '2027-06-11', '2028-01-01']);
 });
 check('rebuild: dates on or before the build day are left out', () => {
   assert.deepEqual(rebuildDates([carolEntry], '2026-12-12'), ['2026-12-13', '2026-12-14', '2027-01-01']);
@@ -111,6 +114,10 @@ check('tickets: past once the run ends, upcoming before the on-sale date, else o
   assert.equal(tickets({ allShowingsPast: true }, '2027-01-01'), 'past');
   assert.equal(tickets({ onSaleDate: '2027-06-01' }, '2027-05-31'), 'upcoming');
   assert.equal(tickets({ onSaleDate: '2027-06-01' }, '2027-06-01'), 'onSale');
+});
+check('tickets: no button when nothing says tickets exist', () => {
+  assert.equal(tickets({ hasTicketInfo: false }, '2027-01-01'), 'unconfirmed');
+  assert.equal(tickets({ hasTicketInfo: true }, '2027-01-01'), 'onSale');
 });
 check('carried over: undated from an earlier season is still to come; dated or current is not', () => {
   assert.equal(isCarriedOver('2026', [], '2027'), true);

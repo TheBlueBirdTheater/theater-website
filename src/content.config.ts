@@ -3,6 +3,7 @@ import { glob, type Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { LUDUS_SUBDOMAIN } from './data/ludus-subdomain';
 import { seasonMatchesDates } from './utils/schedule';
+import type { SaleStatus } from './utils/showings';
 
 /**
  * A URL that must live on OPTP's Ludus account (`https://<subdomain>.ludus.com/...`). Catches a
@@ -188,6 +189,16 @@ interface SaleInput<D> {
 }
 
 /**
+ * A production whose every performance is off is treated as off as a whole, so its page keeps
+ * saying so after the dates pass and it is never filed as performed.
+ */
+function wholeStatus(production: SaleStatus | undefined, performances: (SaleStatus | undefined)[]): SaleStatus | undefined {
+  const allOff = performances.length > 0 && performances.every((s) => s === 'postponed' || s === 'cancelled');
+  if (!allOff || production === 'postponed' || production === 'cancelled') return production;
+  return performances.includes('postponed') ? 'postponed' : 'cancelled';
+}
+
+/**
  * The dates visitors may see. Hidden while "Dates to be announced" is on. A postponed production is
  * undated until it gets new ones, so it is never counted down to, sold or filed as performed; its
  * old dates move to postponedFrom, for the notice on its page and for search engines.
@@ -365,9 +376,10 @@ const showSchema = ({ image }: SchemaContext) =>
       });
     }
   }).transform((entry) => {
-    const { dates, postponedFrom } = publicDates({ ...entry, dates: entry.runDates });
+    const saleStatus = wholeStatus(entry.saleStatus, entry.runDates.map((d) => d.status));
+    const { dates, postponedFrom } = publicDates({ ...entry, saleStatus, dates: entry.runDates });
     const performingGroup = entry.performingGroup === GUEST_GROUP ? entry.guestGroup : entry.performingGroup;
-    return { ...entry, performingGroup, runDates: dates, postponedFrom };
+    return { ...entry, saleStatus, performingGroup, runDates: dates, postponedFrom };
   }));
 
 const shows = defineCollection({
@@ -673,8 +685,9 @@ const eventSchema = ({ image }: SchemaContext) =>
       });
     }
   }).transform((entry) => {
-    const { dates, postponedFrom } = publicDates({ ...entry, dates: entry.showDates });
-    return { ...entry, showDates: dates, postponedFrom };
+    const saleStatus = wholeStatus(entry.saleStatus, entry.showDates.flatMap((d) => (d.times?.length ? d.times.map((t) => t.status) : [undefined])));
+    const { dates, postponedFrom } = publicDates({ ...entry, saleStatus, dates: entry.showDates });
+    return { ...entry, saleStatus, showDates: dates, postponedFrom };
   }));
 
 const events = defineCollection({
@@ -896,6 +909,8 @@ const labels = defineCollection({
     ticketsOnSaleLabel: z.string().refine((v) => v.includes('{date}'), {
       message: 'Must include {date} where the on-sale date should appear, e.g. "Tickets on sale {date}".',
     }),
+    /** In the ticket button's place while a dated show has no price, Ludus number or on-sale date. */
+    ticketsTbaLabel: z.string(),
     /** Visually-hidden suffix announced on links that open in a new tab, e.g. "(opens in new tab)". */
     newTabLabel: z.string(),
     /** Screen-reader name for the embedded Ludus ticketing frame on /tickets (WCAG 4.1.2). */
@@ -904,6 +919,8 @@ const labels = defineCollection({
     ludusSubscribeTitle: z.string(),
     /** Above the Ludus ticket box on /tickets/: how buying works and how tickets arrive. */
     buyOnlineNote: z.string().optional(),
+    /** Under it, beside a direct link to Ludus, for when the ticket box does not load. */
+    buyOnlineTrouble: z.string(),
     /** Under a postponed or cancelled notice. {phone} and {email} become links. */
     ticketHolderNote: z.string().optional(),
     /** Legal pages: prefix before the effective date, e.g. "Effective". */

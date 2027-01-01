@@ -1,6 +1,7 @@
 import { formatDate, formatDateRange, formatEventDates, formatTime } from '@utils/dates';
+import { CURRENT_WINDOW_DAYS } from '@utils/schedule';
 import { getSale, isShow, type EventEntry, type ShowEntry } from '@utils/shows';
-import { getNextShowing, isOff, venueToday } from '@utils/showings';
+import { addDays, getNextShowing, isOff, remaining, venueToday } from '@utils/showings';
 
 const weekday = (date: string) =>
   new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
@@ -16,7 +17,7 @@ export interface RunSummary {
   time?: string;
   /** Every remaining date, sorted, one per day. */
   days: string[];
-  /** True once the first performance date has arrived. */
+  /** True once the run has opened, except during a long gap before its next date. */
   started: boolean;
 }
 
@@ -24,7 +25,7 @@ export interface RunSummary {
 export function summarizeRun(entry: ShowEntry | EventEntry, today: Date = new Date()): RunSummary | null {
   const todayStr = venueToday(today);
   const playing = getSale(entry, today).showings.filter((s) => !isOff(s));
-  const ahead = playing.filter((s) => s.date >= todayStr);
+  const ahead = remaining(playing, today);
   if (ahead.length === 0) return null;
 
   const next = getNextShowing(ahead, today).next ?? ahead[0];
@@ -39,7 +40,7 @@ export function summarizeRun(entry: ShowEntry | EventEntry, today: Date = new Da
     at: time ? `at ${time}` : '',
     time,
     days,
-    started: playing[0].date <= todayStr,
+    started: playing[0].date <= todayStr && next.date <= addDays(todayStr, CURRENT_WINDOW_DAYS),
   };
 }
 

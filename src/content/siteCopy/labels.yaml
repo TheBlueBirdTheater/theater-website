@@ -2,6 +2,7 @@
 # Edit in the CMS under Settings → Labels & Accessibility Text.
 ticketFeeNote: "plus Ludus service fees"
 ticketsOnSaleLabel: "Tickets on sale {date}"
+ticketsTbaLabel: "Ticket details coming soon"
 newTabLabel: "(opens in new tab)"
 ludusWidgetTitle: "Buy tickets through Ludus"
 legalEffectiveLabel: "Effective"
@@ -9,4 +10,5 @@ legalVersionLabel: "Version"
 noShowsMessage: "There’s no production on the calendar right now. Our next season is coming together. Check back soon!"
 ludusSubscribeTitle: "Sign up for theater emails through Ludus"
 buyOnlineNote: "Pick your show and performance below. After you pay, your tickets arrive by email, or you can choose Will Call and pick them up at the door."
+buyOnlineTrouble: "Ticket box not showing, or want to see everything on sale?"
 ticketHolderNote: "Already have tickets? Call {phone} or email {email}."

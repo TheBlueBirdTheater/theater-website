@@ -32,7 +32,7 @@ import { buildProductionSchemas, getShareImage } from '@utils/productionSchema';
 import { summarizeRun } from '@utils/run';
 import { SALE_STATUS_LABEL } from '@utils/schedule';
 import { buildBreadcrumbSchema } from '@utils/schema';
-import { getNextShowing, isOff } from '@utils/showings';
+import { getNextShowing, isOff, remaining } from '@utils/showings';
 import { entryHref, getSale, isShow, pageSlug, type EventEntry, type ShowEntry } from '@utils/shows';
 import { truncate } from '@utils/text';
 
@@ -68,7 +68,7 @@ const sale = getSale(entry);
 const { next, isPast } = getNextShowing(sale.showings);
 const run = summarizeRun(entry);
 const running = sale.state !== 'past' && sale.state !== 'cancelled';
-const going = sale.showings.filter((s) => !isOff(s));
+const bookable = remaining(sale.showings).filter((s) => !isOff(s));
 
 const breadcrumbItems = [
   { name: 'Home', url: '/' },
@@ -116,7 +116,7 @@ const eyebrow = 'font-body text-primary text-eyebrow font-semibold tracking-[0.0
         </p>
       )}
       <StatusNotice entry={entry} />
-      {running && run && (data.ticketPrice || sale.state !== 'soldOut') && (
+      {running && run && (data.ticketPrice || (sale.state !== 'soldOut' && sale.state !== 'unconfirmed')) && (
         <p class="font-body text-base-content/80 mt-2">
           {data.ticketPrice ? formatPrice(data.ticketPrice, labels.ticketFeeNote) : homepage.heroPriceTba}
         </p>
@@ -125,12 +125,14 @@ const eyebrow = 'font-body text-primary text-eyebrow font-semibold tracking-[0.0
       <div class="mt-5 flex flex-wrap items-center gap-3">
         {/* StatusNotice, above, already says postponed or cancelled. */}
         {sale.state !== 'postponed' && sale.state !== 'cancelled' && <TicketButton state={sale.state} href={sale.ticketUrl} onSaleDate={data.ticketsOnSaleDate} expires={sale.expires} size="lg" class="max-sm:w-full" />}
+        {sale.state === 'unconfirmed' && <Button href="/newsletter/" size="lg" class="max-sm:w-full">{homepage.heroNewsLabel}</Button>}
         {!running && <Button href="/shows/" size="lg">See What’s On</Button>}
         {running && (
           <AddToCalendar
             title={data.title}
             address={venueAddress}
-            showings={going}
+            showings={bookable}
+            selected={next}
             ticketUrl={sale.state === 'onSale' ? sale.ticketUrl : undefined}
             description={about}
           />

@@ -120,6 +120,20 @@ export function runEndsAt(showings: Showing[]): string | undefined {
   return new Date(Math.max(...showings.map((showing) => toDateTime(showing, true).getTime()))).toISOString();
 }
 
+/** Performances that have not started. One with no time yet counts until the end of its day. */
+export const remaining = (showings: Showing[], now: Date = new Date()): Showing[] =>
+  showings.filter((showing) => toDateTime(showing, true).getTime() >= now.getTime());
+
+/**
+ * When a production next comes up, as a sortable ISO instant: its next performance that is going
+ * ahead, or the next planned one if none is. Undefined when it is undated or nothing is left.
+ */
+export function comesUpAt(showings: Showing[], now: Date = new Date()): string | undefined {
+  const ahead = remaining(showings, now);
+  const going = ahead.filter((showing) => !isOff(showing));
+  return (going.length > 0 ? going : ahead).map((showing) => toDateTime(showing, true).toISOString()).sort()[0];
+}
+
 /**
  * Finds the next upcoming showing to count down to, and whether the whole run has ended. Cancelled
  * and postponed performances are never "next"; a sold-out one is only when no other has seats.
