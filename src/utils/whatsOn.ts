@@ -99,6 +99,11 @@ export async function getFeaturedWhatsOn(): Promise<WhatsOnItem | undefined> {
   return (await getUpcomingWhatsOn(50)).find((item) => isGoingAhead(item.entry));
 }
 
+/** True when at least one coming show or event can be bought now. Decides how loud the ticket prompts are. */
+export async function hasTicketsOnSale(): Promise<boolean> {
+  return (await getUpcomingWhatsOn(50)).some(({ entry }) => getSale(entry).state === 'onSale');
+}
+
 /** Announced shows and events with no dates yet, from any season up to the next one. */
 export async function getUndatedWhatsOn(): Promise<WhatsOnItem[]> {
   const season = getCurrentSeason();

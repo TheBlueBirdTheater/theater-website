@@ -10,7 +10,7 @@ import { buildProductionSchemas } from '@utils/productionSchema';
 import { listedDates } from '@utils/run';
 import { buildBreadcrumbSchema } from '@utils/schema';
 import { entryHref, getSale, isShow } from '@utils/shows';
-import { getFeaturedWhatsOn, getUpcomingWhatsOn } from '@utils/whatsOn';
+import { getFeaturedWhatsOn, getUpcomingWhatsOn, hasTicketsOnSale } from '@utils/whatsOn';
 import { getVenueContact, SITE_TICKETS_URL } from '@data/venue';
 import StatusNotice from '@components/StatusNotice.astro';
 import TicketButton from '@components/TicketButton.astro';
@@ -31,7 +31,7 @@ const upcoming = await getUpcomingWhatsOn(20);
 const restOfUpcoming = upcoming.filter(({ entry }) => !featured || entryHref(entry) !== entryHref(featured));
 
 /** With nothing to pick, the page offers email news instead of telling people to pick a show. */
-const anyOnSale = upcoming.some(({ entry }) => getSale(entry).state === 'onSale');
+const anyOnSale = await hasTicketsOnSale();
 
 // The next performance of each, same shape as the homepage's featured one.
 const upcomingEventSchemas = (
