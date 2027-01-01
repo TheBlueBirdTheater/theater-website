@@ -2,6 +2,7 @@
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
 import SectionHeading from '@components/SectionHeading.astro';
+import Button from '@components/Button.astro';
 import InfoRow from '@components/InfoRow.astro';
 import LudusWidget from '@components/LudusWidget.astro';
 import { formatPrice } from '@utils/price';
@@ -18,6 +19,7 @@ import { getCollection, getEntry } from 'astro:content';
 const featured = (await getFeaturedWhatsOn())?.entry;
 const contact = await getVenueContact();
 const { data: siteSettings } = (await getEntry('siteSettings', 'siteSettings'))!;
+const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
 const { data: labels } = (await getEntry('labels', 'labels'))!;
 const featuredSale = featured && getSale(featured);
 const ticketFaqs = await getCollection('faqs', ({ data }) => data.category === 'Tickets');
@@ -27,6 +29,9 @@ const ticketFaqs = await getCollection('faqs', ({ data }) => data.category === '
 // dozen entries total) makes a generous count effectively "all of them."
 const upcoming = await getUpcomingWhatsOn(20);
 const restOfUpcoming = upcoming.filter(({ entry }) => !featured || entryHref(entry) !== entryHref(featured));
+
+/** With nothing to pick, the page offers email news instead of telling people to pick a show. */
+const anyOnSale = upcoming.some(({ entry }) => getSale(entry).state === 'onSale');
 
 // The next performance of each, same shape as the homepage's featured one.
 const upcomingEventSchemas = (
@@ -104,10 +109,12 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       </div>
     )}
 
+    {!anyOnSale && <Button href="/newsletter/" size="lg" class="mt-6">{homepage.heroNewsLabel}</Button>}
+
     <div id="buy-online" class="mt-10">
       {/* Every ticket button without a Ludus show ID lands here (SITE_TICKETS_URL), so name the block. */}
       <h2 class="font-body text-primary text-eyebrow mb-4 font-semibold tracking-[0.09em] uppercase">Buy online</h2>
-      {labels.buyOnlineNote && <p class="font-body text-base-content mb-5">{labels.buyOnlineNote}</p>}
+      {anyOnSale && labels.buyOnlineNote && <p class="font-body text-base-content mb-5">{labels.buyOnlineNote}</p>}
       <p class="font-body text-base-content mb-5">
         {labels.buyOnlineTrouble}{' '}
         <a href={siteSettings.ludusFallbackUrl} class="link link-primary inline-block py-1 font-medium">Open Ludus ticketing</a>

@@ -116,7 +116,7 @@ const eyebrow = 'font-body text-primary text-eyebrow font-semibold tracking-[0.0
         </p>
       )}
       <StatusNotice entry={entry} />
-      {running && run && (data.ticketPrice || (sale.state !== 'soldOut' && sale.state !== 'unconfirmed')) && (
+      {running && (data.ticketPrice || (run && sale.state !== 'soldOut' && sale.state !== 'unconfirmed')) && (
         <p class="font-body text-base-content/80 mt-2">
           {data.ticketPrice ? formatPrice(data.ticketPrice, labels.ticketFeeNote) : homepage.heroPriceTba}
         </p>
@@ -125,7 +125,7 @@ const eyebrow = 'font-body text-primary text-eyebrow font-semibold tracking-[0.0
       <div class="mt-5 flex flex-wrap items-center gap-3">
         {/* StatusNotice, above, already says postponed or cancelled. */}
         {sale.state !== 'postponed' && sale.state !== 'cancelled' && <TicketButton state={sale.state} href={sale.ticketUrl} onSaleDate={data.ticketsOnSaleDate} expires={sale.expires} size="lg" class="max-sm:w-full" />}
-        {sale.state === 'unconfirmed' && <Button href="/newsletter/" size="lg" class="max-sm:w-full">{homepage.heroNewsLabel}</Button>}
+        {(sale.state === 'unconfirmed' || sale.state === 'unannounced') && <Button href="/newsletter/" size="lg" class="max-sm:w-full">{homepage.heroNewsLabel}</Button>}
         {!running && <Button href="/shows/" size="lg">See What’s On</Button>}
         {running && (
           <AddToCalendar

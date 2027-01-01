@@ -1,0 +1,19 @@
+---
+/** CMS text in which {phone} and {email} become links to the box office. */
+import { getVenueContact } from '@data/venue';
+
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props as Props;
+const contact = await getVenueContact();
+// Splitting on a captured group keeps the markers, so they can become links.
+const parts = text.split(/(\{phone\}|\{email\})/);
+---
+
+{parts.map((part) =>
+  part === '{phone}' ? <a href={`tel:${contact.phone}`} class="link">{contact.phone}</a>
+  : part === '{email}' ? <a href={`mailto:${contact.email}`} class="link">{contact.email}</a>
+  : part
+)}

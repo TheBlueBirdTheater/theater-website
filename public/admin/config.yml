@@ -400,6 +400,7 @@ collections:
           - { label: Heading, name: newsletterTitle, widget: string }
           - { label: Text, name: newsletterDescription, widget: text }
           - { label: Homepage Button Text, name: newsletterCtaLabel, widget: string, hint: "The button on the homepage that opens the Newsletter page." }
+          - { label: If the Form Does Not Show, name: newsletterTrouble, widget: string, pattern: ["\\{(email|phone)\\}", "Include {email} or {phone}"], hint: "Under the sign-up form. {email} and {phone} are replaced with the box office details." }
           - { label: Newsletter Page Name, name: newsletterPageTitle, widget: string, hint: "Shown in the browser tab and the 'Home › …' trail on the Newsletter page." }
 
       - name: history

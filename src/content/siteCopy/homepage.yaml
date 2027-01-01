@@ -22,7 +22,6 @@ comingUpTitle: "Coming up in {year}"
 comingUp:
   - when: "First Thursday, every month"
     what: "Open board meeting, 7:00 PM. All are welcome."
-    href: "/contact/"
   - when: "Late April or early May"
     what: "Junior OPTP auditions, ages 6 to 18"
     href: "/junior-optp/"

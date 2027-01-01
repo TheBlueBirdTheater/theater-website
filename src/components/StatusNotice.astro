@@ -5,7 +5,7 @@
  * Sold out appears only when there is a note, because the ticket button's place already says it.
  */
 import { getEntry } from 'astro:content';
-import { getVenueContact } from '@data/venue';
+import ContactText from '@components/ContactText.astro';
 import { formatDateRange, formatEventDates } from '@utils/dates';
 import { SALE_STATUS_LABEL } from '@utils/schedule';
 import { getSale, isShow, type EventEntry, type ShowEntry } from '@utils/shows';
@@ -18,12 +18,9 @@ const { entry } = Astro.props as Props;
 const { status } = getSale(entry);
 const { postponedFrom, statusNote } = entry.data;
 const { data: labels } = (await getEntry('labels', 'labels'))!;
-const contact = await getVenueContact();
 
 const was = postponedFrom.length > 0 && (isShow(entry) ? formatDateRange(postponedFrom) : formatEventDates(postponedFrom));
 const holderNote = status && status !== 'soldOut' ? labels.ticketHolderNote : undefined;
-// Splitting on a captured group keeps the {phone} and {email} markers, so they can become links.
-const holderParts = holderNote?.split(/(\{phone\}|\{email\})/) ?? [];
 ---
 
 {status && (status !== 'soldOut' || statusNote) && (
@@ -31,14 +28,6 @@ const holderParts = holderNote?.split(/(\{phone\}|\{email\})/) ?? [];
     {status !== 'soldOut' && <p class="font-semibold">{SALE_STATUS_LABEL[status]}</p>}
     {was && <p>Originally planned for {was}.</p>}
     {statusNote && <p>{statusNote}</p>}
-    {holderParts.length > 0 && (
-      <p>
-        {holderParts.map((part) =>
-          part === '{phone}' ? <a href={`tel:${contact.phone}`} class="link">{contact.phone}</a>
-          : part === '{email}' ? <a href={`mailto:${contact.email}`} class="link">{contact.email}</a>
-          : part
-        )}
-      </p>
-    )}
+    {holderNote && <p><ContactText text={holderNote} /></p>}
   </div>
 )}

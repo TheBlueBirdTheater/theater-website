@@ -894,6 +894,10 @@ const newsletter = defineCollection({
     newsletterDescription: z.string(),
     /** Homepage button linking to /newsletter/, where the Ludus signup widget loads. */
     newsletterCtaLabel: z.string(),
+    /** Under the sign-up form, for when Ludus does not load. {email} and {phone} become links. */
+    newsletterTrouble: z.string().refine((v) => v.includes('{email}') || v.includes('{phone}'), {
+      message: 'Must include {email} or {phone}, so people can still reach you if the form does not load.',
+    }),
     /** Page title (tab + breadcrumb) for /newsletter/. */
     newsletterPageTitle: z.string(),
   })),
