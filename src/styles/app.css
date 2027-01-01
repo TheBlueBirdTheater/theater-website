@@ -163,6 +163,11 @@
     position: relative;
   }
 
+  /* The open menu hangs from the bar and fills the rest of the screen, so the bar has to be at the top. */
+  header[data-navbar]:has([data-mobile-menu][open]) {
+    position: sticky;
+  }
+
   html {
     scroll-padding-top: 8px;
   }
