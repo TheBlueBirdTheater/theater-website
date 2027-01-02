@@ -28,7 +28,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     <div class="mx-auto max-w-(--container-max) px-4 pt-11 pb-14 md:pt-15 md:pb-19">
       <h2 class="h-sign">{rolesTitle}</h2>
       <ul class="mt-7 grid gap-4.5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-        {roles.map((role, i) => <Ticket stub={role.commitment} title={role.title} text={role.description} href={`/contact/?about=volunteer&job=${i + 1}#message`} index={i} headingLevel="h3" />)}
+        {roles.map((role, i) => <Ticket stub={role.commitment} title={role.title} text={role.description} href={role.href ?? `/contact/?about=volunteer&job=${i + 1}#message`} index={i} headingLevel="h3" />)}
       </ul>
     </div>
   </section>

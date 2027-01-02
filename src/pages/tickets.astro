@@ -64,7 +64,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
   </PageHead>
 
   {/* Announced shows without dates, and the rest of the year: a quiet month is not an empty one. */}
-  {nothingDated && <ComingUp />}
+  {nothingDated && <ComingUp performancesOnly />}
 
   <div class="mx-auto max-w-(--container-max) px-4 grid gap-x-14 gap-y-11 py-12 lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr] lg:py-16">
   <div class="min-w-0">

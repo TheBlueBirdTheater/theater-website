@@ -25,6 +25,7 @@ comingUp:
   - when: "Last weekend of July"
     what: "Junior OPTP summer production"
     href: "/junior-optp/"
+    performance: true
     hideAfter: "2027-08-01"
   - when: "First Thursday, every month"
     what: "Open board meeting, 7:00 PM. All are welcome."

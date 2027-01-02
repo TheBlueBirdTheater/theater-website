@@ -579,6 +579,8 @@ const getInvolved = defineCollection({
         title: z.string(),
         description: z.string(),
         commitment: z.string(),
+        /** Where the job leads. Empty: the contact form, with the job already filled in. */
+        href: linkString.optional(),
         icon: z.string().optional(),
       })
     ),
@@ -867,7 +869,7 @@ const homepage = defineCollection({
     /** List under the hero. `{year}` is replaced with the current year. */
     comingUpTitle: z.string(),
     comingUp: z
-      .array(z.object({ when: z.string(), what: z.string(), href: linkString.optional(), hideAfter: dateString.optional() }))
+      .array(z.object({ when: z.string(), what: z.string(), href: linkString.optional(), hideAfter: dateString.optional(), performance: z.boolean().optional() }))
       .default([]),
     /** Above the next show's title (FeaturedProduction.astro). */
     nextOnStageLabel: z.string(),

@@ -32,6 +32,8 @@ import { PHONE, WIDE_LEFT, WIDE_RIGHT, breakTitle, layoutSign, signDates, type S
 import { formatPrice } from '@utils/price';
 import { soldOutLine, summarizeRun } from '@utils/run';
 import { SALE_STATUS_LABEL } from '@utils/schedule';
+import { getComingUp } from '@utils/comingUp';
+import { getCurrentSeason } from '@utils/seasons';
 import { entryHref, getSale } from '@utils/shows';
 import type { WhatsOnItem } from '@utils/whatsOn';
 
@@ -76,6 +78,9 @@ const next = (() => {
     },
   };
 })();
+
+/** Between shows, the second link leads to the list of plans just below when there is one. */
+const comingUp = next ? [] : await getComingUp();
 
 const sign = next?.sign ?? {
   phone: breakTitle(copy.heroQuietSign, PHONE),
@@ -175,7 +180,9 @@ const phoneSizes = '64vw';
       {!next ? (
         <>
           <Button href="/newsletter/" variant="marquee" size="lg">{copy.heroNewsLabel}</Button>
-          <a href="/shows/archive/" class="marquee-hero__more">{copy.heroArchiveLabel}</a>
+          {comingUp.length > 0
+            ? <a href="#coming-up" class="marquee-hero__more">{copy.comingUpTitle.replace('{year}', getCurrentSeason())}</a>
+            : <a href="/shows/archive/" class="marquee-hero__more">{copy.heroArchiveLabel}</a>}
         </>
       ) : (
         <>

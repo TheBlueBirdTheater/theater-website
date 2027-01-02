@@ -33,7 +33,7 @@ For the volunteers who keep the Blue Bird Theatre site up to date. Most of the s
 
 ## Every January
 
-- [ ] **Pages → Homepage → Coming Up: Regular Dates:** update the Junior OPTP dates and their **Hide After** dates. The lines for 2027 disappear on May 31 and August 1, 2027.
+- [ ] **Pages → Homepage → Coming Up: Regular Dates:** update the Junior OPTP dates and their **Hide After** dates. The lines for 2027 disappear on May 31 and August 1, 2027. Turn on **This Is a Performance** for dates people come to watch, so they also show on the Tickets page.
 - [ ] **Board & Staff:** check names and roles.
 - [ ] **FAQs:** check the usual prices and showtimes.
 

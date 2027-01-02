@@ -6,30 +6,17 @@
  */
 import { getEntry } from 'astro:content';
 import Ticket from '@components/Ticket.astro';
-import { listedDates } from '@utils/run';
-import { SALE_STATUS_LABEL } from '@utils/schedule';
-import { entryHref, getSale } from '@utils/shows';
+import { getComingUp } from '@utils/comingUp';
 import { getCurrentSeason } from '@utils/seasons';
-import { venueToday } from '@utils/showings';
-import { getUndatedWhatsOn, getUpcomingWhatsOn } from '@utils/whatsOn';
 
+interface Props {
+  /** Leave out meetings and auditions (the Tickets page). */
+  performancesOnly?: boolean;
+}
+
+const { performancesOnly } = Astro.props as Props;
 const { data: copy } = (await getEntry('homepage', 'homepage'))!;
-const today = venueToday();
-
-const regular = copy.comingUp
-  .filter((entry) => !entry.hideAfter || entry.hideAfter >= today)
-  .map(({ when, what, href }) => ({ when, what, href, status: undefined as string | undefined }));
-const productions = [...(await getUpcomingWhatsOn(8)), ...(await getUndatedWhatsOn())].map(({ entry }) => {
-  const { status } = getSale(entry);
-  return {
-    when: listedDates(entry),
-    what: entry.data.title,
-    href: entryHref(entry),
-    status: status && SALE_STATUS_LABEL[status],
-  };
-});
-// What people can come and see leads; standing dates such as board meetings follow.
-const rows = [...productions, ...regular];
+const rows = await getComingUp({ performancesOnly });
 ---
 
 {rows.length > 0 && (

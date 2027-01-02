@@ -370,7 +370,7 @@ collections:
           - { label: "Between Shows: Sign, Right Side", name: heroQuietSignRight, widget: string, pattern: ["^.{1,40}$", "40 letters or fewer"], hint: "Tablets and computers only. Up to 40 letters." }
           - { label: "Between Shows: Heading", name: heroQuietTitle, widget: string }
           - { label: "Between Shows: Text", name: heroQuietText, widget: text }
-          - { label: "Between Shows: Past Shows Link", name: heroArchiveLabel, widget: string }
+          - { label: "Between Shows: Past Shows Link", name: heroArchiveLabel, widget: string, hint: "Shown only when the Coming Up list is empty. Otherwise this spot links to that list." }
           - { label: "Next Show: Words Above the Title", name: nextOnStageLabel, widget: string, hint: "On the red curtain, above the next show's title. Shown only while a show or event has a date." }
           - { label: "Coming Up: Heading", name: comingUpTitle, widget: string, hint: "{year} is replaced with the current year." }
           - label: "Coming Up: Regular Dates"
@@ -384,6 +384,7 @@ collections:
               - { label: What, name: what, widget: string }
               - { label: Link, name: href, widget: string, required: false, pattern: ["^(https://|mailto:|/)", "Start with / for a page on this site (e.g. /contact/), or https://"] }
               - { label: Hide After, name: hideAfter, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false, hint: "Optional. The line disappears after this date." }
+              - { label: This Is a Performance, name: performance, widget: boolean, required: false, default: false, hint: "Turn on if people come to watch it. It then also shows on the Tickets page while no show has dates." }
           - { label: "Poster Wall: Heading", name: posterWallTitle, widget: string, hint: "Over the posters of past shows. {year} is replaced with the season they are from. The posters are picked automatically: the latest season with at least three." }
           - { label: "Poster Wall: Button", name: posterWallButton, widget: string }
           - { label: "History Section: Heading", name: historyBannerTitle, widget: string, hint: "Avoid claims you can't back up, such as 'the largest'. The paragraph under it comes from Pages → About Page: History." }
@@ -502,6 +503,7 @@ collections:
               - { label: Role, name: title, widget: string }
               - { label: Description, name: description, widget: text }
               - { label: Time Commitment, name: commitment, widget: string, hint: "e.g. 'One show night per production'" }
+              - { label: Link, name: href, widget: string, required: false, pattern: ["^(https://|/)", "Start with / for a page on this site (e.g. /auditions/), or https://"], hint: "Optional. Leave empty and the job opens the contact form with the job filled in." }
               - { label: "Advanced: Icon Name", name: icon, widget: string, required: false, hint: "Not shown on the website at the moment. Leave as is." }
           - label: How to Join (numbered steps)
             name: steps

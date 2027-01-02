@@ -122,7 +122,8 @@ const tilt = ['-1.2deg', '0.9deg', '-0.6deg', '1.3deg'][index % 4];
     @container (min-width: 20rem) {
       .ticket {
         grid-template-rows: none;
-        grid-template-columns: 36% minmax(0, 1fr);
+        /* Never narrower than a long word such as "performance", at any text size. */
+        grid-template-columns: max(36%, 8.5rem) minmax(0, 1fr);
       }
 
       .stub {
