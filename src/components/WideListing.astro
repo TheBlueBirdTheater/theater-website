@@ -24,6 +24,7 @@ const href = entryHref(entry);
 <article class:list={['mt-7 grid items-center gap-x-14 gap-y-9', poster && 'md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]']}>
   {poster && (
     <Image
+      loading="eager"
       src={poster}
       alt={posterAlt ?? data.title}
       format="webp"
