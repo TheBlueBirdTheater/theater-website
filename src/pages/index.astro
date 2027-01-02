@@ -4,14 +4,12 @@ import Schema from '@components/Schema.astro';
 import NewsletterSignup from '@components/NewsletterSignup.astro';
 import MarqueeHero from '@components/MarqueeHero.astro';
 import ComingUp from '@components/ComingUp.astro';
-import SectionHeading from '@components/SectionHeading.astro';
 import FeaturedProduction from '@components/FeaturedProduction.astro';
 import GetInvolvedGrid from '@components/GetInvolvedGrid.astro';
 import VenueInfoStrip from '@components/VenueInfoStrip.astro';
 import JuniorOptpBanner from '@components/JuniorOptpBanner.astro';
 import HistoryBanner from '@components/HistoryBanner.astro';
 import RentalsTeaser from '@components/RentalsTeaser.astro';
-import StatsBand from '@components/StatsBand.astro';
 import { buildProductionSchemas } from '@utils/productionSchema';
 import { buildPerformingGroupSchema, buildTheaterVenueSchema, OPTP_NAME, THEATRE_NAME } from '@utils/schema';
 import { getFeaturedWhatsOn } from '@utils/whatsOn';
@@ -47,19 +45,12 @@ const featuredSchemas = featured ? await buildProductionSchemas(featured.entry, 
   <Schema schema={[theaterSchema, performingGroupSchema, ...featuredSchemas]} />
 
   <MarqueeHero item={featured} />
-  <ComingUp />
-  {/* Between shows, the email list is the one useful next step, so it moves up. */}
-  {!featured && <NewsletterSignup />}
   {featured && <FeaturedProduction item={featured} />}
-  <VenueInfoStrip />
-  <GetInvolvedGrid />
-  <JuniorOptpBanner />
-  <section class="mx-auto max-w-(--container-max) px-4 py-16" data-reveal>
-    <SectionHeading eyebrow={homepage.heroEyebrow} title={homepage.heroTitle} />
-    <p class="font-body text-base-content mt-4 max-w-170 text-lead">{homepage.heroDescription}</p>
-  </section>
+  <ComingUp />
   <HistoryBanner />
-  <StatsBand />
+  <VenueInfoStrip />
+  <JuniorOptpBanner />
+  <GetInvolvedGrid />
   <RentalsTeaser />
-  {featured && <NewsletterSignup />}
+  <NewsletterSignup />
 </DefaultLayout>

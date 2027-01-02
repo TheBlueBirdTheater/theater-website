@@ -36,7 +36,7 @@ export default defineConfig({
       filter: (page) => {
         const pathname = new URL(page).pathname;
         // Pages that set noindex must stay out of the sitemap too (audit SEO-02).
-        const noindexPages = ['/auditions/sign-up-soon/', '/auditions/thanks/', '/404/'];
+        const noindexPages = ['/auditions/sign-up-soon/', '/auditions/thanks/', '/thanks/', '/404/'];
         if (galleryIsEmpty) noindexPages.push('/gallery/');
         return !pathname.startsWith('/admin') && !pathname.includes('zz-test') && !noindexPages.includes(pathname);
       },

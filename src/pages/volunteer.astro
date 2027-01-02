@@ -1,4 +1,5 @@
 ---
+import PageHead from '@components/PageHead.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
 import SectionHeading from '@components/SectionHeading.astro';
@@ -18,33 +19,31 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 <DefaultLayout title="Get Involved" description="Volunteer with OPTP: ushering, sets, costumes, box office, and more." image={ogImage} imageAlt="Blue Bird Theatre, home of the Orangeburg Part-Time Players in Orangeburg, SC">
   <Schema schema={breadcrumbSchema} />
 
-  <div class="mx-auto max-w-(--container-narrow) px-4 py-16 text-center">
-    <SectionHeading eyebrow="Get Involved" title={pageTitle} align="center" level="h1" />
-    {intro && <p class="font-body text-base-content mx-auto mt-4 max-w-160 text-lead">{intro}</p>}
-  </div>
+  <PageHead sign="Volunteer" lead={pageTitle} intro={intro} />
 
-  <div class="mx-auto max-w-250 px-4 pb-16">
-    <SectionHeading eyebrow="Behind The Scenes" title="Volunteer roles" />
-    <div class="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+  <div class="mx-auto max-w-(--container-max) px-4 py-12 md:py-18">
+    <SectionHeading title="Volunteer roles" />
+    <ul class="mt-7 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
       {roles.map((role) => (
-        <div class="border-line rounded-md border bg-base-100 p-5.5">
-          <h3 class="font-heading text-base-content font-semibold">{role.title}</h3>
-          <p class="font-body text-base-content/70 mt-2">{role.description}</p>
-          <p class="font-body text-primary mt-2 text-eyebrow">{role.commitment}</p>
-        </div>
+        <li class="border-line border-t pt-4">
+          <h3 class="font-heading text-primary text-feature font-semibold">{role.title}</h3>
+          <p class="font-body text-base-content mt-1">{role.description}</p>
+          <p class="font-body text-base-content/80 mt-2 text-sm">{role.commitment}</p>
+        </li>
       ))}
-    </div>
+    </ul>
   </div>
 
-  <div class="mx-auto max-w-250 px-4 pb-20">
-    <h2 class="font-heading text-base-content text-2xl font-bold">How to Get Involved</h2>
-    <ol class="mt-6 space-y-4">
+  <div class="bg-base-200">
+  <div class="mx-auto max-w-(--container-max) px-4 py-12 md:py-18">
+    <SectionHeading title="How to get involved" />
+    <ol class="mt-6 max-w-[68ch] space-y-5">
       {steps.map((step, index) => (
         <li class="flex gap-4">
           <span class="font-heading text-primary text-xl font-bold">{index + 1}</span>
           <div>
             <p class="font-body text-base-content font-semibold">{step.title}</p>
-            <p class="font-body text-base-content/70">{step.description}</p>
+            <p class="font-body text-base-content">{step.description}</p>
           </div>
         </li>
       ))}
@@ -58,9 +57,10 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       <Button href={signUpUrl} variant="primary">{signUpLabel}</Button>
       <Button href="/contact/" variant="secondary">Call or Email Us</Button>
     </div>
-    <p class="font-body text-base-content/70 mt-4 text-sm">
+    <p class="font-body text-base-content mt-4 text-sm">
       Volunteering with a Junior OPTP production? See the <a href="/junior-optp/" class="link link-primary">Junior OPTP page</a>.
       Prefer to support financially instead, or as well? Visit <a href="/donate/" class="link link-primary">Donate</a>.
     </p>
+  </div>
   </div>
 </DefaultLayout>

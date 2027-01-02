@@ -1,4 +1,5 @@
 ---
+import PageHead from '@components/PageHead.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
 import SectionHeading from '@components/SectionHeading.astro';
@@ -31,23 +32,13 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 <DefaultLayout title="Support Us" description="Support the Blue Bird Theatre by donating to the Orangeburg Part-Time Players, the nonprofit that operates it." image={ogImage} imageAlt="Blue Bird Theatre, home of the Orangeburg Part-Time Players in Orangeburg, SC">
   <Schema schema={breadcrumbSchema} />
 
-  <div class="mx-auto max-w-(--container-narrow) px-4 py-16 text-center">
-    <SectionHeading eyebrow="Support Us" title={pageTitle} align="center" level="h1" />
-    <h2 class="font-body text-primary text-eyebrow mt-8 font-semibold tracking-[0.09em] uppercase">Why Support Matters</h2>
-    <div class="mt-6 grid gap-6 sm:grid-cols-3">
-      {valueProps.map((vp, i) => (
-        <div data-reveal data-reveal-delay={Math.min(i, 5) * 80}>
-          <h3 class="font-heading text-base-content font-semibold">{vp.data.title}</h3>
-          <p class="font-body text-base-content/70 mt-1">{vp.data.description}</p>
-        </div>
-      ))}
-    </div>
-    <Button href={donationPlatformUrl} variant="primary" size="lg" class="mt-8">Give Now</Button>
-  </div>
+  <PageHead sign="Donate" lead={pageTitle}>
+    <Button href={donationPlatformUrl} variant="marquee" size="lg" class="mt-5">Give Now</Button>
+  </PageHead>
 
-  <div class="mx-auto max-w-250 px-4 pb-14">
-    <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Giving Levels</h2>
-    <p class="font-body text-base-content/70 mt-1 text-sm">{amountHelperText}</p>
+  <div class="mx-auto max-w-(--container-max) px-4 pt-12 pb-14 md:pt-18">
+    <SectionHeading title="Giving levels" />
+    <p class="font-body text-base-content mt-1 text-sm">{amountHelperText}</p>
     <div class="mt-6 grid gap-6 sm:grid-cols-3">
       {givingLevels.map((level, i) => {
         const isPatron = i === givingLevels.length - 1 && givingLevels.length > 1;
@@ -70,7 +61,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
             <ul
               class:list={[
                 'font-body mt-3 space-y-1 text-sm',
-                isPatron ? 'text-light-blue-tint' : 'text-base-content/70',
+                isPatron ? 'text-light-blue-tint' : 'text-base-content',
               ]}
             >
               {level.perks.map((perk) => <li>{perk}</li>)}
@@ -81,17 +72,29 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     </div>
   </div>
 
+  <div class="mx-auto max-w-(--container-max) px-4 pb-16">
+    <SectionHeading title="Why support matters" />
+    <dl class="border-line mt-6 border-b">
+      {valueProps.map((vp) => (
+        <div class="border-line grid gap-x-10 gap-y-1 border-t py-5 md:grid-cols-[18rem_minmax(0,1fr)]">
+          <dt class="font-heading text-primary text-lg leading-snug font-semibold">{vp.data.title}</dt>
+          <dd class="font-body text-base-content max-w-[68ch]">{vp.data.description}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+
   <section class="bg-base-200">
-    <div class="mx-auto max-w-250 px-4 py-14">
-      <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Other Ways to Give</h2>
+    <div class="mx-auto max-w-(--container-max) px-4 py-12 md:py-18">
+      <SectionHeading title="Other ways to give" />
       <p class="font-body text-base-content mt-4 max-w-160 text-lead">
         There are many ways to help keep live theatre thriving in Orangeburg, and not every gift has to be a check.
       </p>
 
       {otherWaysToGive?.sponsorProduction && (
-        <div class="border-primary bg-base-100 mt-8 rounded-lg border-2 p-7" data-reveal>
+        <div class="mt-8 max-w-[68ch]" data-reveal>
           <h3 class="font-heading text-base-content text-lg font-semibold">{otherWaysToGive.sponsorProduction.heading}</h3>
-          <p class="font-body text-base-content/70 mt-2">{otherWaysToGive.sponsorProduction.body}</p>
+          <p class="font-body text-base-content mt-2">{otherWaysToGive.sponsorProduction.body}</p>
           <a href={otherWaysToGive.sponsorProduction.ctaHref ?? '/contact/'} class="link link-primary mt-3 inline-block font-semibold">
             Get in touch about sponsoring a show
           </a>
@@ -100,7 +103,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 
       <div class="mt-10">
         <h3 class="font-heading text-base-content text-lg font-semibold">Business &amp; Community Sponsorship</h3>
-        <p class="font-body text-base-content/70 mt-2 max-w-160">
+        <p class="font-body text-base-content mt-2 max-w-160">
           Blue Bird is a community institution. Local businesses and organizations that sponsor a show or a season become part of the productions Orangeburg sees on our stage all year.
         </p>
         <div class="mt-6 grid gap-6 sm:grid-cols-2">
@@ -108,7 +111,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
             <div class="border-line hover-lift rounded-lg border bg-base-100 p-6.5" data-reveal data-reveal-delay={Math.min(i, 5) * 80}>
               <h4 class="font-heading text-base-content font-semibold">{tier.name}</h4>
               <p class="font-body text-primary mt-1 text-sm">{tier.amount}</p>
-              <ul class="font-body text-base-content/70 mt-3 space-y-1">
+              <ul class="font-body text-base-content mt-3 space-y-1">
                 {tier.benefits.map((benefit) => <li>{benefit}</li>)}
               </ul>
             </div>
@@ -116,46 +119,46 @@ const breadcrumbSchema = buildBreadcrumbSchema([
         </div>
       </div>
 
-      <div class="border-line mt-10 grid gap-8 border-t pt-8 sm:grid-cols-2">
+      <div class="border-line mt-10 grid gap-8 border-t pt-8 sm:grid-cols-2 lg:grid-cols-3">
         {otherWaysToGive?.monthlyGiving && (
           <div>
             <h3 class="font-heading text-base-content font-semibold">{otherWaysToGive.monthlyGiving.heading}</h3>
-            <p class="font-body text-base-content/70 mt-1.5 text-sm">{otherWaysToGive.monthlyGiving.body}</p>
+            <p class="font-body text-base-content mt-1.5">{otherWaysToGive.monthlyGiving.body}</p>
           </div>
         )}
         {otherWaysToGive?.inKind && (
           <div>
             <h3 class="font-heading text-base-content font-semibold">{otherWaysToGive.inKind.heading}</h3>
-            <p class="font-body text-base-content/70 mt-1.5 text-sm">{otherWaysToGive.inKind.body}</p>
+            <p class="font-body text-base-content mt-1.5">{otherWaysToGive.inKind.body}</p>
           </div>
         )}
         <div>
           <h3 class="font-heading text-base-content font-semibold">Volunteer Your Time</h3>
-          <p class="font-body text-base-content/70 mt-1.5 text-sm">
+          <p class="font-body text-base-content mt-1.5">
             Can't give financially right now? OPTP runs entirely on volunteers. See <a href="/volunteer/" class="link link-primary">ways to get involved</a>.
           </p>
         </div>
         {otherWaysToGive?.employerMatching && (
           <div>
             <h3 class="font-heading text-base-content font-semibold">{otherWaysToGive.employerMatching.heading}</h3>
-            <p class="font-body text-base-content/70 mt-1.5 text-sm">{otherWaysToGive.employerMatching.body}</p>
+            <p class="font-body text-base-content mt-1.5">{otherWaysToGive.employerMatching.body}</p>
           </div>
         )}
         {otherWaysToGive?.legacyGiving && (
           <div>
             <h3 class="font-heading text-base-content font-semibold">{otherWaysToGive.legacyGiving.heading}</h3>
-            <p class="font-body text-base-content/70 mt-1.5 text-sm">{otherWaysToGive.legacyGiving.body}</p>
+            <p class="font-body text-base-content mt-1.5">{otherWaysToGive.legacyGiving.body}</p>
           </div>
         )}
         {otherWaysToGive?.memorialGifts && (
           <div>
             <h3 class="font-heading text-base-content font-semibold">{otherWaysToGive.memorialGifts.heading}</h3>
-            <p class="font-body text-base-content/70 mt-1.5 text-sm">{otherWaysToGive.memorialGifts.body}</p>
+            <p class="font-body text-base-content mt-1.5">{otherWaysToGive.memorialGifts.body}</p>
           </div>
         )}
         <div>
           <h3 class="font-heading text-base-content font-semibold">By Mail or Cash App</h3>
-          <ul class="font-body text-base-content/70 mt-1.5 space-y-1 text-sm">
+          <ul class="font-body text-base-content mt-1.5 space-y-1">
             {contact.mailingAddress && <li>Send a check to {contact.mailingAddress}.</li>}
             {cashApp && (
               <li>
@@ -168,8 +171,8 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     </div>
   </section>
 
-  <div class="mx-auto max-w-250 px-4 py-14 text-center">
-    {nonprofitNote && <p class="font-body text-base-content/70 text-sm">{nonprofitNote}</p>}
+  <div class="mx-auto max-w-(--container-max) px-4 py-12">
+    {nonprofitNote && <p class="font-body text-base-content max-w-[80ch] text-sm">{nonprofitNote}</p>}
     <Button href="/contact/" variant="secondary" class="mt-6">Questions? Contact Us</Button>
   </div>
 </DefaultLayout>

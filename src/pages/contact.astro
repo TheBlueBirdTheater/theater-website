@@ -1,4 +1,6 @@
 ---
+import FaqList from '@components/FaqList.astro';
+import PageHead from '@components/PageHead.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
 import SectionHeading from '@components/SectionHeading.astro';
@@ -30,10 +32,11 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 >
   <Schema schema={breadcrumbSchema} />
 
-  <div class="mx-auto max-w-(--container-narrow) px-4 py-16">
-    <SectionHeading title="Contact" level="h1" />
+  <PageHead sign="Contact" intro={contact.formIntro} />
 
-    <div class="mt-8 flex flex-col gap-5">
+  <div class="mx-auto max-w-(--container-max) px-4 grid gap-x-14 gap-y-11 py-12 md:grid-cols-2 md:py-18">
+    <div class="min-w-0">
+    <div class="grid gap-5 sm:grid-cols-2">
       <InfoRow label="Phone" value={contact.phone} href={`tel:${contact.phone}`} />
       <InfoRow label="Email" value={contact.email} href={`mailto:${contact.email}`} />
       <InfoRow
@@ -45,7 +48,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 
     <div class="mt-6 flex gap-4">
       {contact.socials.map((social) => (
-        <a href={social.url} class="link link-primary">{social.platform}</a>
+        <a href={social.url} class="link link-primary inline-block py-1">{social.platform}</a>
       ))}
     </div>
 
@@ -56,16 +59,18 @@ const breadcrumbSchema = buildBreadcrumbSchema([
         lng={contact.mapLng}
       />
     </div>
+    </div>
 
-    <div class="border-line bg-base-200 mt-10 rounded-lg border p-6">
+    <div class="bg-base-200 self-start rounded-md p-6">
       <h2 class="font-heading text-base-content text-lg font-semibold">{contact.formHeading}</h2>
-      <p class="font-body text-base-content/70 mt-2 text-sm">
-        {contact.formIntro} You can also call <a href={`tel:${contact.phone}`} class="link">{contact.phone}</a> or email{' '}
+      <p class="font-body text-base-content mt-2">
+        You can also call <a href={`tel:${contact.phone}`} class="link">{contact.phone}</a> or email{' '}
         <a href={`mailto:${contact.email}`} class="link">{contact.email}</a>.
       </p>
       <form
         name="contact-inquiry"
         method="POST"
+        action="/thanks/"
         data-netlify="true"
         data-netlify-honeypot="bot-field"
         class="mt-5 flex flex-col gap-4"
@@ -83,7 +88,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
               name="name"
               autocomplete="name"
               required
-              class="input border-line-input text-base-content rounded-md"
+              class="input w-full border-line-input text-base-content rounded-md"
             />
           </div>
           <div class="flex flex-col gap-1.5">
@@ -94,7 +99,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
               name="email"
               autocomplete="email"
               required
-              class="input border-line-input text-base-content rounded-md"
+              class="input w-full border-line-input text-base-content rounded-md"
             />
           </div>
         </div>
@@ -105,26 +110,19 @@ const breadcrumbSchema = buildBreadcrumbSchema([
             name="message"
             rows="4"
             required
-            class="textarea border-line-input text-base-content rounded-md"
+            class="textarea w-full border-line-input text-base-content rounded-md"
           ></textarea>
         </div>
         <Button type="submit" variant="primary" class="self-start">Send Message</Button>
       </form>
     </div>
+  </div>
 
-    <h2 class="font-body text-primary text-eyebrow mt-14 font-semibold tracking-[0.09em] uppercase">
-      Frequently Asked Questions
-    </h2>
-    <p class="font-body text-base-content/70 mt-2 text-sm">
+  <div class="mx-auto max-w-(--container-max) px-4 pb-16">
+    <SectionHeading title="Common questions" />
+    <p class="font-body text-base-content mt-2">
       Planning a visit (parking, directions, accessibility)? See <a href="/visit/" class="link link-primary">Visit the Blue Bird</a>.
     </p>
-    <div class="mt-4 space-y-3" data-reveal>
-      {faqs.map((faq) => (
-        <details class="collapse-arrow border-line bg-base-100 collapse rounded-lg border">
-          <summary class="font-body text-base-content collapse-title font-semibold">{faq.data.question}</summary>
-          <div class="collapse-content"><p class="font-body text-base-content/70">{faq.data.answer}</p></div>
-        </details>
-      ))}
-    </div>
+    <div class="mt-5 max-w-(--container-narrow)"><FaqList faqs={faqs} /></div>
   </div>
 </DefaultLayout>

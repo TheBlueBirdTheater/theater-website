@@ -1,7 +1,7 @@
 ---
+import PageHead from '@components/PageHead.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
-import SectionHeading from '@components/SectionHeading.astro';
 import InfoRow from '@components/InfoRow.astro';
 import Button from '@components/Button.astro';
 import { Image } from 'astro:assets';
@@ -12,6 +12,7 @@ import { JR_OPTP_NAME } from '@data/venue';
 
 const { data: extras } = (await getEntry('extras', 'extras'))!;
 const { juniorOptp } = extras;
+const { data: siteSettings } = (await getEntry('siteSettings', 'siteSettings'))!;
 
 const breadcrumbSchema = buildBreadcrumbSchema([
   { name: 'Home', url: '/' },
@@ -25,36 +26,35 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 >
   <Schema schema={breadcrumbSchema} />
 
-  <div class="mx-auto grid max-w-(--container-max) items-center gap-12 px-4 py-16 md:grid-cols-[1.05fr_0.95fr]">
-    <div>
-      <SectionHeading eyebrow={`Junior OPTP · ${juniorOptp.ageRange}`} title={juniorOptp.bannerTitle} level="h1" />
-      <p class="font-body text-base-content mt-4 max-w-170 text-lead">{juniorOptp.description}</p>
+  <PageHead sign="Junior OPTP" lead={juniorOptp.bannerTitle} intro={juniorOptp.description} />
 
-      <div class="mt-6 grid gap-4.5 sm:grid-cols-2">
+  <div class="mx-auto max-w-(--container-max) px-4 grid items-center gap-x-14 gap-y-9 py-12 md:grid-cols-[1fr_1.05fr] md:py-18">
+    <div>
+      <div class="grid gap-5">
         <InfoRow label="Who" value={juniorOptp.ageRange} />
         <InfoRow label="Auditions" value={juniorOptp.auditionWindow} />
         <InfoRow label="Performances" value={juniorOptp.performanceWindow} />
       </div>
-
       <div class="mt-7 flex flex-wrap gap-3">
-        <Button href="/auditions/#junior-optp" variant="primary">Junior OPTP Auditions</Button>
+        <Button href={siteSettings.ludusAuditionInterestFormUrl ?? '/auditions/#junior-optp'}>Get Audition Updates</Button>
         <Button href={`mailto:${juniorOptp.contactEmail}`} variant="secondary">Ask a Question</Button>
       </div>
+      {juniorOptp.parentNotice && <p class="font-body text-base-content mt-3 text-sm">{juniorOptp.parentNotice}</p>}
     </div>
-    <div class="w-full overflow-hidden rounded-lg justify-self-center">
+    <div class="w-full overflow-hidden rounded-md">
       <Image
         src={juniorPhoto}
         alt="Junior OPTP performers on stage"
         width={800}
         height={489}
         format="webp"
-        class="aspect-4/3 border-line w-full border object-cover rounded-lg shadow-card"
+        class="aspect-4/3 w-full object-cover"
       />
     </div>
   </div>
 
-  <div class="mx-auto max-w-(--container-narrow) px-4 pb-16">
-    <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Getting Involved</h2>
+  <div class="mx-auto max-w-(--container-max) px-4 pb-16 [&>p]:max-w-[68ch]">
+    <h2 class="font-heading text-base-content text-2xl font-semibold">Getting involved</h2>
     <p class="font-body text-base-content mt-3">
       No experience is required to audition. Junior OPTP welcomes any young person in the community who wants to be part of a show, on stage or behind the scenes. Watch this page and the{' '}
       <a href="/auditions/" class="link link-primary">Auditions page</a> for the next casting announcement.

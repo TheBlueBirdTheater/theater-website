@@ -1,7 +1,8 @@
 ---
+import FaqList from '@components/FaqList.astro';
+import PageHead from '@components/PageHead.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
-import SectionHeading from '@components/SectionHeading.astro';
 import Button from '@components/Button.astro';
 import InfoRow from '@components/InfoRow.astro';
 import LudusWidget from '@components/LudusWidget.astro';
@@ -51,18 +52,17 @@ const breadcrumbSchema = buildBreadcrumbSchema([
   {upcomingEventSchemas.length > 0 && <Schema schema={upcomingEventSchemas} />}
   <Schema schema={breadcrumbSchema} />
 
-  <div class="mx-auto max-w-(--container-narrow) px-4 py-16">
-    <SectionHeading title="Tickets & Box Office" level="h1" />
+  {/* Same message (Labels in the CMS) as the home page and /shows when nothing is listed. */}
+  <PageHead sign="Tickets" intro={!featured && restOfUpcoming.length === 0 ? labels.noShowsMessage : undefined}>
+    {!anyOnSale && <Button href="/newsletter/" variant="marquee" size="lg" class="mt-5">{homepage.heroNewsLabel}</Button>}
+  </PageHead>
 
-    {/* Same message (Labels in the CMS) as the home page and /shows when nothing is listed. Not "nothing on sale":
-       the Ludus portal below can still sell classes or passes. */}
-    {!featured && restOfUpcoming.length === 0 && (
-      <p class="font-body text-base-content mt-6">{labels.noShowsMessage}</p>
-    )}
+  <div class="mx-auto max-w-(--container-max) px-4 grid gap-x-14 gap-y-11 py-12 lg:grid-cols-[minmax(0,1fr)_21rem] lg:py-16">
+  <div class="min-w-0">
 
     {featured && featuredSale && (
-      <div class="mt-8">
-        <h2 class="font-heading text-base-content text-xl font-semibold"><a href={entryHref(featured)} class="hover:underline">{featured.data.title}</a></h2>
+      <div class="mb-10">
+        <h2 class="font-heading text-base-content text-[1.75rem] leading-tight font-semibold"><a href={entryHref(featured)} class="hover:underline">{featured.data.title}</a></h2>
         <p class="font-body text-base-content mt-2">{isShow(featured) ? featured.data.synopsis : featured.data.description}</p>
         <div class="mt-4">
           <InfoRow label="Dates" value={listedDates(featured)} />
@@ -86,8 +86,8 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     )}
 
     {restOfUpcoming.length > 0 && (
-      <div class="mt-10">
-        <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">
+      <div class="mb-10">
+        <h2 class="font-heading text-base-content text-2xl font-semibold">
           {featured ? 'Also Coming Up' : 'Coming Up'}
         </h2>
         <ul class="border-line divide-line mt-4 divide-y rounded-lg border">
@@ -109,42 +109,33 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       </div>
     )}
 
-    {!anyOnSale && <Button href="/newsletter/" size="lg" class="mt-6">{homepage.heroNewsLabel}</Button>}
-
-    <div id="buy-online" class="mt-10">
-      {/* Every ticket button without a Ludus show ID lands here (SITE_TICKETS_URL), so name the block. */}
-      <h2 class="font-body text-primary text-eyebrow mb-4 font-semibold tracking-[0.09em] uppercase">Buy online</h2>
-      {anyOnSale && labels.buyOnlineNote && <p class="font-body text-base-content mb-5">{labels.buyOnlineNote}</p>}
-      <p class="font-body text-base-content mb-5">
-        {labels.buyOnlineTrouble}{' '}
+    {/* Every ticket button without a Ludus show ID lands here (SITE_TICKETS_URL). With nothing on sale the
+       box would be an empty frame, so only the link stays: Ludus can still sell classes or passes. */}
+    <div id="buy-online" class="mb-11">
+      <h2 class="font-heading text-base-content text-2xl font-semibold mb-3">{anyOnSale ? 'Buy online' : 'Online ticketing'}</h2>
+      {anyOnSale && labels.buyOnlineNote && <p class="font-body text-base-content mb-4">{labels.buyOnlineNote}</p>}
+      <p class="font-body text-base-content">
+        {anyOnSale ? labels.buyOnlineTrouble : labels.buyOnlineQuiet}{' '}
         <a href={siteSettings.ludusFallbackUrl} class="link link-primary inline-block py-1 font-medium">Open Ludus ticketing</a>
       </p>
-      <LudusWidget sections="all" />
-    </div>
-
-    <div class="border-line bg-base-200 mt-8 rounded-lg border p-6">
-      <h2 class="font-heading text-base-content text-lg font-semibold">Prefer to call or email?</h2>
-      <p class="font-body text-base-content mt-2">
-        Reach the box office directly and we'll take care of you.
-      </p>
-      <div class="mt-4 flex flex-col gap-2">
-        <InfoRow label="Phone" value={contact.phone} href={`tel:${contact.phone}`} />
-        <InfoRow label="Email" value={contact.email} href={`mailto:${contact.email}`} />
-      </div>
+      {anyOnSale && <div class="mt-5"><LudusWidget sections="all" /></div>}
     </div>
 
     {ticketFaqs.length > 0 && (
-      <div class="mt-12">
-        <h2 class="font-heading text-base-content text-2xl font-semibold">Ticket questions</h2>
-        <div class="mt-4 space-y-3">
-          {ticketFaqs.map((faq) => (
-            <details class="collapse-arrow border-line bg-base-100 collapse rounded-lg border">
-              <summary class="font-body text-base-content collapse-title font-semibold">{faq.data.question}</summary>
-              <div class="collapse-content"><p class="font-body text-base-content/70">{faq.data.answer}</p></div>
-            </details>
-          ))}
-        </div>
+      <div>
+        <h2 class="font-heading text-base-content text-2xl font-semibold mb-4">Ticket questions</h2>
+        <FaqList faqs={ticketFaqs} />
       </div>
     )}
+  </div>
+
+  <aside class="bg-base-200 self-start rounded-md p-6">
+    <h2 class="font-heading text-base-content text-2xl font-semibold">Prefer to call or email?</h2>
+    <p class="font-body text-base-content mt-2">Reach the box office directly and we'll take care of you.</p>
+    <div class="mt-4 grid gap-4">
+      <InfoRow label="Phone" value={contact.phone} href={`tel:${contact.phone}`} />
+      <InfoRow label="Email" value={contact.email} href={`mailto:${contact.email}`} />
+    </div>
+  </aside>
   </div>
 </DefaultLayout>

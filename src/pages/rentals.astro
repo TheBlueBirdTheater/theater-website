@@ -1,7 +1,8 @@
 ---
+import InfoRow from '@components/InfoRow.astro';
+import PageHead from '@components/PageHead.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
-import SectionHeading from '@components/SectionHeading.astro';
 import Button from '@components/Button.astro';
 import PosterLightbox from '@components/PosterLightbox.astro';
 import { Image } from 'astro:assets';
@@ -25,45 +26,21 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 >
   <Schema schema={breadcrumbSchema} />
 
-  <div class="mx-auto max-w-(--container-narrow) px-4 py-16">
-    <SectionHeading title="Rent the Blue Bird Theatre" level="h1" />
-    <p class="font-body text-base-content mt-4 text-lead">{rentals.intro}</p>
-    <Button href="#request" variant="primary" class="mt-6">Request a Rental</Button>
-
-    {/* Flex, not a 3-column grid: the values are editable text, and a word like "Downtown"
-       is wider than a third of a phone screen. Items share the row but never shrink below
-       their content, so a long value wraps to a new line instead of overflowing. */}
-    {rentals.topFacts && rentals.topFacts.length > 0 && (
-      <div class="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-5 text-center">
-        {rentals.topFacts.map((fact) => (
-          <div class="flex-1">
-            <p class="font-heading text-primary text-stat font-semibold leading-none">{fact.value}</p>
-            <p class="font-body text-base-content/70 mt-1.5 text-eyebrow tracking-[0.09em] uppercase">{fact.label}</p>
-          </div>
-        ))}
-      </div>
-    )}
-
-    {rentals.amenities && rentals.amenities.length > 0 && (
-      <div class="mt-8">
-        <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Amenities</h2>
-        <ul class="font-body text-base-content mt-3 list-outside list-disc space-y-1 pl-5">
-          {rentals.amenities.map((amenity) => <li>{amenity}</li>)}
-        </ul>
-      </div>
-    )}
+  <PageHead sign="Rentals" lead={rentals.teaserTitle} intro={rentals.intro}>
+    <Button href="#request" variant="marquee" size="lg" class="mt-5">Request a Rental</Button>
+  </PageHead>
 
     {rentals.photos && rentals.photos.length > 0 && (
-      <div class="mt-10">
-        <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">The Venue</h2>
-        <div class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
+      <div class="mx-auto max-w-(--container-max) px-4 pt-12 md:pt-16">
+        <h2 class="sr-only">The venue</h2>
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
           {rentals.photos.map((photo, i) => (
             <PosterLightbox id={`rental-photo-${i}`} src={photo.photo} alt={photo.alt}>
               <Image
                 src={photo.photo}
                 alt={photo.alt}
                 format="webp"
-                class="border-line hover-lift rounded-lg aspect-video w-full border object-cover"
+                class="rounded-md aspect-3/2 w-full object-cover"
                 loading="lazy"
               />
             </PosterLightbox>
@@ -72,28 +49,46 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       </div>
     )}
 
-    <div class="mt-10">
-      <h2 class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Rates</h2>
-      <div class="mt-4 grid gap-6 sm:grid-cols-2">
+  <div class="mx-auto max-w-(--container-max) px-4 grid gap-x-14 gap-y-11 py-12 lg:grid-cols-2 lg:py-16">
+  <div>
+    <div>
+      <h2 class="font-heading text-base-content text-2xl font-semibold">Rates</h2>
+      <div class="mt-4 grid gap-5 sm:grid-cols-2">
         {rentals.rateTiers.map((tier) => (
-          <div class="border-line bg-base-100 rounded-lg border p-6 shadow-card">
+          <div class="border-primary border-t-2 pt-4">
             <h3 class="font-heading text-base-content text-lg font-semibold">{tier.name}</h3>
-            <p class="font-heading text-primary mt-1 text-xl font-semibold">{tier.rate}</p>
-            {tier.description && <p class="font-body text-base-content/70 mt-2 text-sm">{tier.description}</p>}
+            <p class="font-heading text-primary mt-1 text-display leading-none font-semibold">{tier.rate}</p>
+            {tier.description && <p class="font-body text-base-content mt-2">{tier.description}</p>}
           </div>
         ))}
       </div>
       {rentals.agreementNote && (
-        <p class="font-body text-base-content/70 mt-4 text-sm">{rentals.agreementNote}</p>
+        <p class="font-body text-base-content mt-4">{rentals.agreementNote}</p>
       )}
       {rentals.additionalNeedsNote && (
-        <p class="font-body text-base-content/70 mt-4 text-sm">{rentals.additionalNeedsNote}</p>
+        <p class="font-body text-base-content mt-4">{rentals.additionalNeedsNote}</p>
       )}
     </div>
 
-    <div id="request" class="border-line bg-base-200 mt-10 rounded-lg border p-6">
+    {rentals.topFacts && rentals.topFacts.length > 0 && (
+      <div class="mt-11 grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-5">
+        {rentals.topFacts.map((fact) => <InfoRow label={fact.value} value={fact.label} />)}
+      </div>
+    )}
+
+    {rentals.amenities && rentals.amenities.length > 0 && (
+      <div class="mt-11">
+        <h2 class="font-heading text-base-content text-2xl font-semibold">Amenities</h2>
+        <ul class="font-body text-base-content mt-3 list-outside list-disc space-y-1 pl-5">
+          {rentals.amenities.map((amenity) => <li>{amenity}</li>)}
+        </ul>
+      </div>
+    )}
+  </div>
+
+    <div id="request" class="bg-base-200 self-start rounded-md p-6">
       <h2 class="font-heading text-base-content text-lg font-semibold">Request a Rental</h2>
-      <p class="font-body text-base-content/70 mt-2 text-sm">
+      <p class="font-body text-base-content mt-2">
         {rentals.formIntro} You can also reach us directly
         at <a href={`tel:${contact.phone}`} class="link">{contact.phone}</a> or{' '}
         <a href={`mailto:${contact.email}`} class="link">{contact.email}</a>.
@@ -101,6 +96,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       <form
         name="rental-inquiry"
         method="POST"
+        action="/thanks/"
         data-netlify="true"
         data-netlify-honeypot="bot-field"
         class="mt-5 flex flex-col gap-4"
@@ -118,7 +114,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
               name="name"
               autocomplete="name"
               required
-              class="input border-line-input text-base-content rounded-md"
+              class="input w-full border-line-input text-base-content rounded-md"
             />
           </div>
           <div class="flex flex-col gap-1.5">
@@ -129,7 +125,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
               name="email"
               autocomplete="email"
               required
-              class="input border-line-input text-base-content rounded-md"
+              class="input w-full border-line-input text-base-content rounded-md"
             />
           </div>
         </div>
@@ -141,7 +137,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
               type="tel"
               name="phone"
               autocomplete="tel"
-              class="input border-line-input text-base-content rounded-md"
+              class="input w-full border-line-input text-base-content rounded-md"
             />
           </div>
           <div class="flex flex-col gap-1.5">
@@ -150,7 +146,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
               id="rental-inquiry-org"
               type="text"
               name="organization"
-              class="input border-line-input text-base-content rounded-md"
+              class="input w-full border-line-input text-base-content rounded-md"
             />
           </div>
         </div>
@@ -159,7 +155,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
           <select
             id="rental-inquiry-event-type"
             name="event-type"
-            class="select border-line-input text-base-content rounded-md"
+            class="select w-full border-line-input text-base-content rounded-md"
           >
             <option value="" selected>Choose one</option>
             <option value="Concert">Concert</option>
@@ -180,8 +176,9 @@ const breadcrumbSchema = buildBreadcrumbSchema([
             <input
               id="rental-inquiry-date"
               type="date"
+              data-from-today
               name="preferred-date"
-              class="input border-line-input text-base-content rounded-md"
+              class="input w-full border-line-input text-base-content rounded-md"
             />
           </div>
           <div class="flex flex-col gap-1.5">
@@ -189,8 +186,9 @@ const breadcrumbSchema = buildBreadcrumbSchema([
             <input
               id="rental-inquiry-alt-date"
               type="date"
+              data-from-today
               name="alternate-date"
-              class="input border-line-input text-base-content rounded-md"
+              class="input w-full border-line-input text-base-content rounded-md"
             />
           </div>
         </div>
@@ -202,15 +200,17 @@ const breadcrumbSchema = buildBreadcrumbSchema([
               type="number"
               name="attendance"
               min="1"
-              class="input border-line-input text-base-content rounded-md"
+              class="input w-full border-line-input text-base-content rounded-md"
+              aria-describedby="rental-inquiry-capacity"
             />
+            {rentals.capacity && <p id="rental-inquiry-capacity" class="font-body text-base-content text-sm">{rentals.capacity}</p>}
           </div>
           <div class="flex flex-col gap-1.5">
             <label for="rental-inquiry-duration" class="font-body text-base-content text-sm font-medium">Approximate Duration <span class="text-base-content/70 font-normal">(optional)</span></label>
             <select
               id="rental-inquiry-duration"
               name="duration"
-              class="select border-line-input text-base-content rounded-md"
+              class="select w-full border-line-input text-base-content rounded-md"
             >
               <option value="" selected>Choose one</option>
               <option value="Half day (up to 4 hours)">Half day (up to 4 hours)</option>
@@ -220,7 +220,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
             </select>
           </div>
         </div>
-        <fieldset class="flex flex-col">
+        <fieldset class="flex min-w-0 flex-col wrap-anywhere">
           <legend class="font-body text-base-content text-sm font-medium">What will you need?</legend>
           <label class="font-body text-base-content flex min-h-11 items-center gap-3 text-base">
             <input type="checkbox" name="needs" value="Sound" class="checkbox" /> Sound
@@ -242,7 +242,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
             name="message"
             rows="4"
             required
-            class="textarea border-line-input text-base-content rounded-md"
+            class="textarea w-full border-line-input text-base-content rounded-md"
           ></textarea>
         </div>
         <Button type="submit" variant="primary" class="self-start">Send Inquiry</Button>
@@ -250,3 +250,10 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     </div>
   </div>
 </DefaultLayout>
+
+<script>
+  // The visitor's own today, not the build's: this page is only rebuilt when something changes.
+  const now = new Date();
+  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  document.querySelectorAll<HTMLInputElement>('[data-from-today]').forEach((input) => (input.min = today));
+</script>

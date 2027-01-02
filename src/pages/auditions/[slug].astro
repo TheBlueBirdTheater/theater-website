@@ -1,4 +1,5 @@
 ---
+import SectionHeading from '@components/SectionHeading.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
 import AuditionNotice from '@components/AuditionNotice.astro';
@@ -38,16 +39,15 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 >
   <Schema schema={breadcrumbSchema} />
 
-  <div class="mx-auto max-w-(--container-narrow) px-4 py-16 text-center">
-    <p class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Auditions</p>
-    <h1 class="font-heading text-base-content mt-2 text-display-sm font-semibold">Auditions for {data.title}</h1>
+  <div class="mx-auto max-w-(--container-max) px-4 pt-12 pb-8">
+    <SectionHeading title={`Auditions for ${data.title}`} level="h1" />
   </div>
 
-  <div class="mx-auto max-w-(--container-narrow) px-4 pb-20">
+  <div class="mx-auto max-w-(--container-max) px-4 pb-16 [&>*]:max-w-(--container-narrow)">
     {active ? (
       <AuditionNotice title={data.title} auditions={auditions} fallbackContactEmail={contact.email} />
     ) : (
-      <div class="border-line rounded-lg border bg-base-100 p-8 text-center shadow-card">
+      <div class="border-line rounded-lg border bg-base-100 p-6">
         <p class="font-body text-base-content">This audition period has closed.</p>
         <p class="font-body text-base-content/70 mt-2">
           Check the <a href="/auditions/" class="link">Auditions page</a> for current opportunities.
@@ -55,7 +55,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       </div>
     )}
 
-    <div class="mt-8 flex justify-center">
+    <div class="mt-8 flex">
       <Button href={entryHref(entry)} variant="ghost">More About {data.title}</Button>
     </div>
   </div>

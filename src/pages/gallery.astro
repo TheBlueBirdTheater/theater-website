@@ -1,7 +1,8 @@
 ---
+import Button from '@components/Button.astro';
+import PageHead from '@components/PageHead.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
-import SectionHeading from '@components/SectionHeading.astro';
 import Icon from '@components/Icon.astro';
 import IconButton from '@components/IconButton.astro';
 import { Image, getImage } from 'astro:assets';
@@ -32,10 +33,11 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 >
   <Schema schema={breadcrumbSchema} />
 
-  <div class="mx-auto max-w-(--container-max) px-4 py-16">
-    <SectionHeading title="Gallery" level="h1" />
+  <PageHead sign="Gallery" intro={photos.length > 0 ? undefined : "Production photos coming soon."} />
+
+  <div class="mx-auto max-w-(--container-max) px-4 py-12">
     {photos.length > 0 ? (
-      <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+      <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
         {photos.map((photo, i) => (
           <button
             type="button"
@@ -57,7 +59,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
         ))}
       </div>
     ) : (
-      <p class="font-body text-base-content/70 mt-8">Production photos coming soon.</p>
+      <Button href="/shows/archive/">See Past Shows</Button>
     )}
   </div>
 
