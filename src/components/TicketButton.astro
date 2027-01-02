@@ -12,7 +12,7 @@ interface Props {
   onSaleDate?: string;
   /** ISO instant the run ends; the browser hides the button after it (src/scripts/expire.ts). */
   expires?: string;
-  variant?: 'primary' | 'secondary' | 'ghost' | 'inverse';
+  variant?: 'primary' | 'secondary' | 'ghost' | 'inverse' | 'marquee';
   size?: 'sm' | 'md' | 'lg';
   class?: string;
 }
@@ -39,7 +39,8 @@ const insteadText =
 {insteadText && (
   <p
     class:list={[
-      'border-line-input font-body text-base-content inline-flex items-center justify-center rounded-sm border px-5 font-semibold',
+      variant === 'marquee' ? 'border-current' : 'border-line-input text-base-content',
+      'font-body inline-flex items-center justify-center rounded-sm border px-5 font-semibold',
       size === 'lg' ? 'min-h-12 text-lg' : 'min-h-10 text-sm',
       className,
     ]}

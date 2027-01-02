@@ -32,23 +32,17 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 >
   <Schema schema={breadcrumbSchema} />
 
-  <PageHead sign="Our Story" lead="Orangeburg Part-Time Players" intro={history.intro} />
+  <PageHead sign="Our Story" tone="red" lead="Orangeburg Part-Time Players" intro={history.intro}>
+    <Image slot="art" src={storefront} alt="The Blue Bird Theatre's red marquee and front doors on Russell Street" format="webp" widths={[420, 640, 900]} sizes="(min-width: 1200px) 500px, (min-width: 768px) 42vw, calc(100vw - 48px)" loading="eager" fetchpriority="high" class="pinned mx-auto aspect-3/2 w-full max-w-lg object-cover" style="--tilt: 2deg" />
+  </PageHead>
 
   {history.mission && (
-    <div class="mx-auto max-w-(--container-max) px-4 grid items-center gap-x-14 gap-y-8 pt-12 md:grid-cols-2 md:pt-18">
-      <div>
-        <SectionHeading title="Our mission" />
-        <p class="font-body text-base-content mt-4 max-w-[60ch] text-lead">{history.mission}</p>
+    <section class="tone-yellow">
+      <div class="mx-auto max-w-(--container-max) px-4 py-11 md:py-15">
+        <h2 class="h-sign">Our mission</h2>
+        <p class="font-heading mt-4 max-w-[62ch] text-xl leading-normal font-medium md:text-2xl md:leading-normal">{history.mission}</p>
       </div>
-      <Image
-        src={storefront}
-        alt="The Blue Bird Theatre's red marquee and front doors on Russell Street"
-        format="webp"
-        widths={[420, 640, 900, 1200]}
-        sizes="(min-width: 1200px) 560px, (min-width: 768px) 46vw, 100vw"
-        class="w-full rounded-md"
-      />
-    </div>
+    </section>
   )}
 
   <div class="mx-auto max-w-(--container-max) px-4 py-12 md:py-18">

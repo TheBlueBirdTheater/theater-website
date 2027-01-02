@@ -9,11 +9,11 @@ const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
 ---
 
 <PhotoSplit
-  night
+  tone="red"
   image={storefront}
   alt="The Blue Bird Theatre's red marquee and front doors on Russell Street"
   title={homepage.historyBannerTitle}
   text={history.intro}
 >
-  <Button href="/about/" variant="outline-inverse">Read Our Story</Button>
+  <Button href="/about/" variant="marquee" size="lg">Read Our Story</Button>
 </PhotoSplit>

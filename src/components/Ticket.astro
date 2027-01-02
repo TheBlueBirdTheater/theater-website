@@ -1,0 +1,147 @@
+---
+/**
+ * A ticket stub: a short line, a perforation, then the main line. Lies on its side on phones and
+ * stands up from 640px. Put it in a <ul> and set --behind to the color behind it, which shows
+ * through the punched holes.
+ */
+import { toneFor } from '@utils/tones';
+
+interface Props {
+  stub: string;
+  title: string;
+  href?: string;
+  /** Sold out, postponed or cancelled. */
+  status?: string;
+  text?: string;
+  /** Position in the list: picks the color and the tilt. */
+  index: number;
+  headingLevel?: 'h3';
+}
+
+const { stub, title, href, status, text, index, headingLevel } = Astro.props as Props;
+const TitleTag = headingLevel ?? 'p';
+const tilt = ['-1.2deg', '0.9deg', '-0.6deg', '1.3deg'][index % 4];
+---
+
+<li class={`ticket tone-${toneFor(index)}`} style={`--tilt: ${tilt}`}>
+  <p class="stub">{stub}</p>
+  <div class="main">
+    <TitleTag class="title">{href ? <a href={href}>{title}</a> : title}</TitleTag>
+    {status && <p class="mt-1.5 font-semibold">{status}</p>}
+    {text && <p class="mt-2">{text}</p>}
+  </div>
+</li>
+
+<style>
+  .ticket {
+    position: relative;
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr);
+    border-radius: 4px;
+    font-family: var(--font-body);
+    transform: rotate(var(--tilt));
+    transition: transform 200ms ease;
+  }
+
+  .ticket:has(a):is(:hover, :focus-within) {
+    transform: rotate(0deg) translateY(-4px);
+  }
+
+  .stub {
+    align-self: center;
+    padding: 1.125rem 0.875rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  .main {
+    position: relative;
+    align-self: stretch;
+    align-content: center;
+    padding: 1.125rem 1.125rem 1.25rem;
+    border-left: 2px dashed rgb(255 255 255 / 0.65);
+  }
+
+  .main::before,
+  .main::after {
+    position: absolute;
+    left: -11px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--behind, var(--color-poster-yellow));
+    content: '';
+  }
+
+  .main::before {
+    top: -10px;
+  }
+
+  .main::after {
+    bottom: -10px;
+  }
+
+  .title {
+    font-family: var(--font-marquee);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  /* The whole ticket is the link. */
+  .title a::after {
+    position: absolute;
+    inset: 0;
+    left: -60%;
+    content: '';
+  }
+
+  .title a {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+
+  @media (min-width: 640px) {
+    .ticket {
+      grid-template-rows: auto 1fr;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .stub {
+      align-self: end;
+      padding: 1.25rem 1.25rem 1rem;
+    }
+
+    .main {
+      align-content: start;
+      min-height: 8.5rem;
+      padding: 1.125rem 1.25rem 1.5rem;
+      border-top: 2px dashed rgb(255 255 255 / 0.65);
+      border-left: 0;
+    }
+
+    .main::before,
+    .main::after {
+      top: -11px;
+      bottom: auto;
+      left: -10px;
+    }
+
+    .main::after {
+      right: -10px;
+      left: auto;
+    }
+
+    .title {
+      font-size: 1.75rem;
+    }
+
+    .title a::after {
+      top: -60%;
+      left: 0;
+    }
+  }
+</style>

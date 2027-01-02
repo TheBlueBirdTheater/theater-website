@@ -55,7 +55,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
   <Schema schema={breadcrumbSchema} />
 
   {/* Same message (Labels in the CMS) as the home page and /shows when nothing is listed. */}
-  <PageHead sign="Tickets" intro={!featured && restOfUpcoming.length === 0 ? labels.noShowsMessage : undefined}>
+  <PageHead tone="red" sign="Tickets" intro={!featured && restOfUpcoming.length === 0 ? labels.noShowsMessage : undefined}>
     {!anyOnSale && <Button href="/newsletter/" variant="marquee" size="lg" class="mt-5">{homepage.heroNewsLabel}</Button>}
   </PageHead>
 
@@ -64,11 +64,11 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 
     {featured && featuredSale && (
       <div class="mb-10">
-        <h2 class="font-heading text-base-content text-[1.75rem] leading-tight font-semibold"><a href={entryHref(featured)} class="hover:underline">{featured.data.title}</a></h2>
+        <h2 class="h-sign-sm text-base-content"><a href={entryHref(featured)} class="hover:underline">{featured.data.title}</a></h2>
         <p class="font-body text-base-content mt-2">{isShow(featured) ? featured.data.synopsis : featured.data.description}</p>
         {featuredShowings.length > 0 ? (
           <div class="mt-5">
-            <h3 class="font-heading text-primary text-lg font-semibold">Performances</h3>
+            <h3 class="font-marquee text-primary text-xl font-semibold">Performances</h3>
             <ul class="font-body text-base-content mt-1 space-y-1">
               {featuredShowings.map((s) => (
                 <li>
@@ -100,7 +100,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 
     {restOfUpcoming.length > 0 && (
       <div class="mb-10">
-        <h2 class="font-heading text-base-content text-2xl font-semibold">
+        <h2 class="h-sign-sm text-base-content">
           {featured ? 'Also Coming Up' : 'Coming Up'}
         </h2>
         <ul class="border-line divide-line mt-4 divide-y rounded-lg border">
@@ -111,7 +111,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
             return (
               <li class="flex flex-wrap items-center justify-between gap-3 p-5">
                 <div>
-                  <a href={href} class="font-heading text-base-content text-lg font-semibold hover:underline">{title}</a>
+                  <a href={href} class="font-marquee text-base-content text-2xl leading-tight font-semibold hover:underline">{title}</a>
                   <p class="font-body text-base-content/70 mt-1 text-sm">{listedDates(entry)}{ticketPrice ? `, ${formatPrice(ticketPrice, labels.ticketFeeNote)}` : ''}</p>
                 </div>
                 <TicketButton state={sale.state} href={onThisPage(sale.ticketUrl)} onSaleDate={ticketsOnSaleDate} expires={sale.expires} variant="secondary" />
@@ -125,7 +125,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     {/* Every ticket button without a Ludus show ID lands here (SITE_TICKETS_URL). With nothing on sale the
        box would be an empty frame, so only the link stays: Ludus can still sell classes or passes. */}
     <div id="buy-online">
-      <h2 class="font-heading text-base-content text-2xl font-semibold mb-3">{anyOnSale ? 'Buy online' : 'Online ticketing'}</h2>
+      <h2 class="h-sign-sm text-base-content mb-3">{anyOnSale ? 'Buy online' : 'Online ticketing'}</h2>
       {anyOnSale && labels.buyOnlineNote && <p class="font-body text-base-content mb-4">{labels.buyOnlineNote}</p>}
       <p class="font-body text-base-content">
         {anyOnSale ? labels.buyOnlineTrouble : labels.buyOnlineQuiet}{' '}
@@ -136,7 +136,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
   </div>
 
   <aside class="bg-base-200 self-start rounded-md p-6 lg:row-span-2">
-    <h2 class="font-heading text-base-content text-2xl font-semibold">Prefer to call or email?</h2>
+    <h2 class="h-sign-sm text-base-content">Prefer to call or email?</h2>
     <p class="font-body text-base-content mt-2">Reach the box office directly and we'll take care of you.</p>
     <div class="mt-4 grid gap-4">
       <InfoRow label="Phone" value={contact.phone} href={`tel:${contact.phone}`} />
@@ -147,7 +147,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
   <div class="min-w-0">
     {ticketFaqs.length > 0 && (
       <div>
-        <h2 class="font-heading text-base-content text-2xl font-semibold mb-4">Ticket questions</h2>
+        <h2 class="h-sign-sm text-base-content mb-4">Ticket questions</h2>
         <FaqList faqs={ticketFaqs} />
       </div>
     )}

@@ -555,11 +555,14 @@ const getInvolved = defineCollection({
     /** Words on the volunteer button. They should say where signUpUrl goes. */
     signUpLabel: z.string(),
     signUpUrl: linkString,
+    /** Button to the contact form, with "Volunteering" already chosen. */
+    contactLabel: z.string(),
+    rolesTitle: z.string(),
     /** Heading for the standalone Get Involved / Volunteer page. */
     pageTitle: z.string(),
     /** Lead paragraph under `pageTitle` — optional since not every page needs one. */
     intro: z.string().optional(),
-    /** Title for the homepage teaser (GetInvolvedGrid) — a distinct, higher-altitude summary from `roles` below, not a duplicate of it. */
+    /** Names the homepage posters (GetInvolvedGrid) for screen readers; not visible. */
     homeTeaserTitle: z.string(),
     homeTeaserCards: z
       .array(
@@ -715,7 +718,7 @@ const rentals = defineCollection({
   schema: ({ image }) =>
     rejectPlaceholders(z.object({
       intro: z.string(),
-      /** Title for the homepage teaser (RentalsTeaser) that links to this page. */
+      /** Line under the page title on /rentals/. */
       teaserTitle: z.string(),
       /** Intro sentence above the rental-inquiry form. */
       formIntro: z.string().optional(),
@@ -781,6 +784,8 @@ const extras = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/extras' }),
   schema: rejectPlaceholders(z.object({
     alsoAtTheBlueBird: z.string(),
+    /** Over the audition questions on /auditions/. */
+    firstAuditionTitle: z.string(),
     /** General audition info for the adult company, shown on the Auditions page alongside Junior OPTP. */
     adultOptp: z.object({
       description: z.string(),
@@ -795,6 +800,10 @@ const extras = defineCollection({
       contactEmail: emailString,
       /** Title for the homepage banner (JuniorOptpBanner) — the rest of that component's copy comes from this same object. */
       bannerTitle: z.string(),
+      /** Headings and parents' text on /junior-optp/. */
+      stepsTitle: z.string(),
+      parentsTitle: z.string(),
+      parentsText: z.string(),
       /** Shown under the Junior OPTP sign-up button — parent/guardian must submit for minors. */
       parentNotice: z.string().optional(),
     }),
@@ -860,6 +869,11 @@ const homepage = defineCollection({
     comingUp: z
       .array(z.object({ when: z.string(), what: z.string(), href: linkString.optional(), hideAfter: dateString.optional() }))
       .default([]),
+    /** Above the next show's title (FeaturedProduction.astro). */
+    nextOnStageLabel: z.string(),
+    /** Last season's posters (PosterWall.astro). `{year}` is the season shown. */
+    posterWallTitle: z.string(),
+    posterWallButton: z.string(),
     historyBannerTitle: z.string(),
     venueInfoStripTitle: z.string(),
     /** Social-share image for the Home page. Falls back to the site default when omitted. */
@@ -888,6 +902,7 @@ const newsletter = defineCollection({
     /** Homepage button linking to /newsletter/, where the Ludus signup widget loads. */
     newsletterCtaLabel: z.string(),
     /** Under the sign-up form, for when Ludus does not load. {email} and {phone} become links. */
+    newsletterFacebookLabel: z.string(),
     newsletterTrouble: z.string().refine((v) => v.includes('{email}') || v.includes('{phone}'), {
       message: 'Must include {email} or {phone}, so people can still reach you if the form does not load.',
     }),

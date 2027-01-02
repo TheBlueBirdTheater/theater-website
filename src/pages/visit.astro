@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import storefront from '@assets/images/rentals/venue-3.jpg';
 import { hasTicketsOnSale } from '@utils/whatsOn';
 import FaqList from '@components/FaqList.astro';
 import PageHead from '@components/PageHead.astro';
@@ -33,7 +35,9 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 >
   <Schema schema={breadcrumbSchema} />
 
-  <PageHead sign="Visit" intro="Practical details for getting to the Blue Bird Theatre, parking downtown, and knowing what to expect once you're here." />
+  <PageHead sign="Visit" tone="blue" intro="Look for the red marquee on Russell Street. Here is how to get here, where to park, and what to expect once you're inside.">
+    <Image slot="art" src={storefront} alt="The Blue Bird Theatre's red marquee and front doors on Russell Street" format="webp" widths={[420, 640, 900]} sizes="(min-width: 1200px) 500px, (min-width: 768px) 42vw, calc(100vw - 48px)" loading="eager" fetchpriority="high" class="pinned mx-auto aspect-3/2 w-full max-w-lg object-cover" style="--tilt: 2deg" />
+  </PageHead>
 
   <div class="mx-auto max-w-(--container-max) px-4 grid gap-x-14 gap-y-10 py-12 md:grid-cols-2 md:py-18">
     <div class="md:order-2">
@@ -45,12 +49,12 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     </div>
     <div>
     <div>
-      <h2 class="font-heading text-base-content text-2xl font-semibold">Parking</h2>
+      <h2 class="h-sign-sm text-base-content">Parking</h2>
       <p class="font-body text-base-content mt-2">{parkingFaq.data.answer}</p>
     </div>
 
     <div class="mt-8">
-      <h2 class="font-heading text-base-content text-2xl font-semibold">What to Expect</h2>
+      <h2 class="h-sign-sm text-base-content">What to Expect</h2>
       <p class="font-body text-base-content mt-2">{showtimesFaq.data.answer}</p>
       <p class="font-body text-base-content mt-2">
         Doors-open time varies by show. Check your show's own page for its exact time. Concessions are typically available in the lobby before the show and during intermission.
@@ -58,7 +62,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     </div>
 
     <div class="mt-8">
-      <h2 class="font-heading text-base-content text-2xl font-semibold">Accessibility</h2>
+      <h2 class="h-sign-sm text-base-content">Accessibility</h2>
       <p class="font-body text-base-content mt-2">
         If you have an accessibility need (seating, hearing, or otherwise), contact us ahead of your visit at{' '}
         <a href={`tel:${contact.phone}`} class="link link-primary">{contact.phone}</a> or{' '}

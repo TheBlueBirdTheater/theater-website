@@ -21,7 +21,7 @@ const sale = getSale(entry);
 const href = entryHref(entry);
 ---
 
-<article class:list={['mt-7 grid items-center gap-x-14 gap-y-6', poster && 'md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]']}>
+<article class:list={['mt-7 grid items-center gap-x-14 gap-y-9', poster && 'md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)]']}>
   {poster && (
     <Image
       src={poster}
@@ -29,12 +29,12 @@ const href = entryHref(entry);
       format="webp"
       widths={[320, 480, 640, 768]}
       sizes="(min-width: 768px) 384px, calc(100vw - 32px)"
-      class="w-full max-w-md rounded-md shadow-card"
+      class="pinned mx-auto w-full max-w-md"
     />
   )}
   <div>
     {(sale.status || sale.dateStatus === 'current') && <Badge status={sale.status ?? sale.dateStatus} />}
-    <h3 class="font-heading text-base-content mt-2 text-[1.75rem] leading-[1.15] font-semibold text-balance md:text-[2.25rem]">
+    <h3 class="h-sign text-base-content mt-2">
       <a href={href} class="hover:underline">{data.title}</a>
     </h3>
     <p class="font-body text-base-content mt-2 text-lead font-medium">{listedDates(entry)}</p>

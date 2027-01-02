@@ -25,20 +25,20 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 >
   <Schema schema={breadcrumbSchema} />
 
-  <PageHead sign="Press Kit" intro={pressKit.intro} />
+  <PageHead tone="green" sign="Press Kit" intro={pressKit.intro} />
 
   <div class="mx-auto max-w-(--container-max) px-4 py-12 md:py-16 [&>*]:max-w-(--container-narrow)">
     <div>
-      <h2 class="font-heading text-base-content text-2xl font-semibold">Boilerplate</h2>
+      <h2 class="h-sign-sm text-base-content">Boilerplate</h2>
       <p class="font-body text-base-content mt-3">{pressKit.boilerplate}</p>
     </div>
 
     <div class="mt-10">
-      <h2 class="font-heading text-base-content text-2xl font-semibold">Fast Facts</h2>
+      <h2 class="h-sign-sm text-base-content">Fast Facts</h2>
       <dl class="border-line mt-3 grid gap-5 border-t pt-5 sm:grid-cols-2">
         {pressKit.factSheet.map((fact) => (
           <div>
-            <dt class="font-heading text-primary text-lg font-semibold">{fact.label}</dt>
+            <dt class="font-marquee text-primary text-xl font-semibold">{fact.label}</dt>
             <dd class="font-body text-base-content mt-1">{fact.value}</dd>
           </div>
         ))}
@@ -46,7 +46,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     </div>
 
     <div class="mt-10">
-      <h2 class="font-heading text-base-content text-2xl font-semibold">Logo</h2>
+      <h2 class="h-sign-sm text-base-content">Logo</h2>
       {pressKit.logoNote && <p class="font-body text-base-content/70 mt-2 text-sm">{pressKit.logoNote}</p>}
       <div class="border-line bg-base-200 mt-4 inline-flex rounded-lg border p-6">
         <Image src={logo} alt="Blue Bird Theatre logo" width={80} height={120} />
@@ -55,12 +55,12 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     </div>
 
     <div class="mt-10">
-      <h2 class="font-heading text-base-content text-2xl font-semibold">Photos</h2>
+      <h2 class="h-sign-sm text-base-content">Photos</h2>
       <p class="font-body text-base-content mt-3">{pressKit.photoNote}</p>
     </div>
 
     <div class="bg-base-200 mt-10 rounded-md p-6">
-      <h2 class="font-heading text-base-content text-lg font-semibold">Media Contact</h2>
+      <h2 class="h-sign-sm text-base-content">Media Contact</h2>
       {pressKit.mediaContactNote && (
         <p class="font-body text-base-content/70 mt-2 text-sm">{pressKit.mediaContactNote}</p>
       )}

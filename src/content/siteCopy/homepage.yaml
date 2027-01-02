@@ -13,6 +13,8 @@ heroQuietSignRight: "Dates Coming Soon"
 heroQuietTitle: "The next show is being planned"
 heroQuietText: "Orangeburg’s community theater has no dates on the calendar yet. Join our email list to hear when one is set."
 heroArchiveLabel: "Browse past shows"
+# Above the next show's title, on the red curtain.
+nextOnStageLabel: "Next on stage"
 # List under the opening section. Shows and events are added to it automatically.
 comingUpTitle: "Coming up in {year}"
 comingUp:
@@ -26,5 +28,8 @@ comingUp:
     hideAfter: "2027-08-01"
   - when: "First Thursday, every month"
     what: "Open board meeting, 7:00 PM. All are welcome."
+# Posters of the last season that has at least three. {year} is that season.
+posterWallTitle: "On our stage in {year}"
+posterWallButton: "Browse past shows"
 historyBannerTitle: "Community theater at the heart of Orangeburg"
-venueInfoStripTitle: "Everything you need to know before curtain"
+venueInfoStripTitle: "Before you come"

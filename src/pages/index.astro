@@ -9,7 +9,7 @@ import GetInvolvedGrid from '@components/GetInvolvedGrid.astro';
 import VenueInfoStrip from '@components/VenueInfoStrip.astro';
 import JuniorOptpBanner from '@components/JuniorOptpBanner.astro';
 import HistoryBanner from '@components/HistoryBanner.astro';
-import RentalsTeaser from '@components/RentalsTeaser.astro';
+import PosterWall from '@components/PosterWall.astro';
 import { buildProductionSchemas } from '@utils/productionSchema';
 import { buildPerformingGroupSchema, buildTheaterVenueSchema, OPTP_NAME, THEATRE_NAME } from '@utils/schema';
 import { getFeaturedWhatsOn } from '@utils/whatsOn';
@@ -47,10 +47,10 @@ const featuredSchemas = featured ? await buildProductionSchemas(featured.entry, 
   <MarqueeHero item={featured} />
   {featured && <FeaturedProduction item={featured} />}
   <ComingUp />
-  <HistoryBanner />
-  <VenueInfoStrip />
-  <JuniorOptpBanner />
   <GetInvolvedGrid />
-  <RentalsTeaser />
+  <JuniorOptpBanner />
+  <PosterWall />
+  <VenueInfoStrip />
+  <HistoryBanner />
   <NewsletterSignup />
 </DefaultLayout>

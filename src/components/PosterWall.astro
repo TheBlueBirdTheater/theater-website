@@ -1,0 +1,91 @@
+---
+/** The most recent season's posters, pinned up at angles. Left out until one season has three posters to show. */
+import { Image } from 'astro:assets';
+import { getEntry } from 'astro:content';
+import Button from '@components/Button.astro';
+import { entryHref, isShow } from '@utils/shows';
+import { getPosterWall } from '@utils/whatsOn';
+
+const wall = await getPosterWall();
+const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
+const posters = wall?.items.map(({ entry }) => ({
+  title: entry.data.title,
+  href: entryHref(entry),
+  image: (isShow(entry) ? entry.data.posterImage : entry.data.image)!,
+}));
+const tilts = ['-4deg', '2.5deg', '-2deg', '3.5deg', '-3deg'];
+---
+
+{wall && posters && (
+  <section class="tone-night overflow-hidden py-12 md:py-17" aria-labelledby="poster-wall">
+    <div class="mx-auto flex max-w-(--container-max) flex-wrap items-end justify-between gap-x-10 gap-y-5 px-4">
+      <h2 id="poster-wall" class="h-sign">{homepage.posterWallTitle.replace('{year}', wall.season)}</h2>
+      <Button href="/shows/archive/" variant="marquee" class="max-md:hidden">{homepage.posterWallButton}</Button>
+    </div>
+    <ul class="wall" data-count={posters.length}>
+      {posters.map((poster, i) => (
+        <li>
+          <a href={poster.href} class="block">
+            <Image
+              src={poster.image}
+              alt={poster.title}
+              format="webp"
+              widths={[200, 320, 480, 640]}
+              sizes="(min-width: 768px) 21vw, (min-width: 480px) 45vw, 48vw"
+              class="pinned aspect-square w-full bg-white object-cover object-top"
+              style={`--tilt: ${tilts[i % tilts.length]}`}
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="mt-9 px-4 md:hidden"><Button href="/shows/archive/" variant="marquee" class="w-full">{homepage.posterWallButton}</Button></div>
+  </section>
+)}
+
+<style>
+  .wall {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 10px;
+    max-width: 34rem;
+    margin: 2.25rem auto 0;
+    padding-inline: 1.25rem;
+  }
+
+  /* An odd one out leads, larger. */
+  .wall li:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+    width: 82%;
+    margin-inline: auto;
+  }
+
+  .wall a:focus-visible {
+    position: relative;
+    z-index: 2;
+  }
+
+  @media (min-width: 768px) {
+    .wall {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      max-width: none;
+      margin-top: 3rem;
+      padding: 0 1.5vw 1.5rem;
+    }
+
+    .wall li,
+    .wall li:first-child:nth-last-child(odd) {
+      width: 21vw;
+      max-width: 21rem;
+      margin-inline: -0.4vw;
+    }
+
+    .wall li:nth-child(even) {
+      position: relative;
+      z-index: 1;
+      margin-top: 1.5rem;
+    }
+  }
+</style>

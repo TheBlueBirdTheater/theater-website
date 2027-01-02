@@ -20,6 +20,15 @@ const FAQ_ORDER = ['Tickets', 'Auditions', 'Get Involved'];
 const faqs = (await getCollection('faqs', ({ data }) => data.category !== 'Venue')).sort(
   (a, b) => FAQ_ORDER.indexOf(a.data.category) - FAQ_ORDER.indexOf(b.data.category)
 );
+/** What a message is about, so whoever opens the inbox can pass it on. Links elsewhere choose one with ?about=key. */
+const TOPICS = [
+  { key: 'tickets', label: 'Tickets or a show' },
+  { key: 'auditions', label: 'Auditions' },
+  { key: 'junior', label: 'Junior OPTP' },
+  { key: 'volunteer', label: 'Volunteering' },
+  { key: 'giving', label: 'Donating or sponsoring' },
+  { key: 'other', label: 'Something else' },
+];
 const { data: contact } = (await getEntry('contact', 'contact'))!;
 
 const breadcrumbSchema = buildBreadcrumbSchema([
@@ -36,7 +45,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 >
   <Schema schema={breadcrumbSchema} />
 
-  <PageHead sign="Contact" intro={contact.formIntro} />
+  <PageHead tone="blue" sign="Contact" intro={contact.formIntro} />
 
   <div class="mx-auto max-w-(--container-max) px-4 grid gap-x-14 gap-y-11 py-12 md:grid-cols-2 md:py-18">
     <div class="min-w-0">
@@ -66,7 +75,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     </div>
 
     <div class="bg-base-200 self-start rounded-md p-6">
-      <h2 class="font-heading text-base-content text-lg font-semibold">{contact.formHeading}</h2>
+      <h2 class="h-sign-sm text-base-content">{contact.formHeading}</h2>
       <p class="font-body text-base-content mt-2">
         You can also call <a href={`tel:${contact.phone}`} class="link">{contact.phone}</a> or email{' '}
         <a href={`mailto:${contact.email}`} class="link">{contact.email}</a>.
@@ -108,6 +117,15 @@ const breadcrumbSchema = buildBreadcrumbSchema([
           </div>
         </div>
         <div class="flex flex-col gap-1.5">
+          <label for="contact-inquiry-about" class="font-body text-base-content text-sm font-medium">What is this about? <span class="text-base-content/70 font-normal">(optional)</span></label>
+          <select id="contact-inquiry-about" name="about" class="select w-full border-line-input text-base-content rounded-md">
+            <option value="" selected>Choose one</option>
+            {TOPICS.map(({ key, label }) => <option value={label} data-key={key}>{label}</option>)}
+          </select>
+          {/* Renting has its own form, with the questions that get a useful answer. */}
+          <p class="font-body text-base-content text-sm">Renting the theatre? Use the <a href="/rentals/#request" class="link">rental form</a>.</p>
+        </div>
+        <div class="flex flex-col gap-1.5">
           <label for="contact-inquiry-message" class="font-body text-base-content text-sm font-medium">Message</label>
           <textarea
             id="contact-inquiry-message"
@@ -130,3 +148,9 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     <div class="mt-5 max-w-(--container-narrow)"><FaqList faqs={faqs} /></div>
   </div>
 </DefaultLayout>
+
+<script>
+  const key = new URLSearchParams(location.search).get('about');
+  const option = [...document.querySelectorAll<HTMLOptionElement>('#contact-inquiry-about option')].find((o) => o.dataset.key === key);
+  if (key && option) option.selected = true;
+</script>

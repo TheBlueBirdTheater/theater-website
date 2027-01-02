@@ -20,20 +20,20 @@ const { heading, description, auditionWindow, performanceWindow, contactEmail, s
 ---
 
 <div>
-  <h2 class="font-heading text-base-content text-[1.75rem] leading-[1.15] font-semibold">{heading}</h2>
-  <p class="font-body text-base-content mt-3 max-w-[60ch]">{description}</p>
+  <h2 class="h-sign">{heading}</h2>
+  <p class="font-body mt-3 max-w-[60ch]">{description}</p>
   <div class="mt-5 flex flex-col gap-4">
-    <InfoRow label="Auditions" value={auditionWindow} />
-    {performanceWindow && <InfoRow label="Performances" value={performanceWindow} />}
+    <InfoRow label="Auditions" value={auditionWindow} onColor />
+    {performanceWindow && <InfoRow label="Performances" value={performanceWindow} onColor />}
   </div>
-  <Button href={signUpUrl ?? `mailto:${contactEmail}`} class="mt-6">
+  <Button variant="marquee" href={signUpUrl ?? `mailto:${contactEmail}`} class="mt-6">
     {signUpUrl ? 'Get Audition Updates' : `Ask About ${heading}`}
   </Button>
-  {signUpUrl && <p class="font-body text-base-content mt-3 text-sm">{labels.ludusFormNote}</p>}
-  {signUpUrl && notice && <p class="font-body text-base-content mt-3 text-sm">{notice}</p>}
+  {signUpUrl && <p class="font-body mt-3 text-sm">{labels.ludusFormNote}</p>}
+  {signUpUrl && notice && <p class="font-body mt-3 text-sm">{notice}</p>}
   {signUpUrl && (
-    <p class="font-body text-base-content mt-3 text-sm">
-      Questions? <a href={`mailto:${contactEmail}`} class="link link-primary inline-block py-1">{contactEmail}</a>
+    <p class="font-body mt-3 text-sm">
+      Questions? <a href={`mailto:${contactEmail}`} class="link inline-block py-1">{contactEmail}</a>
     </p>
   )}
 </div>

@@ -371,6 +371,7 @@ collections:
           - { label: "Between Shows: Heading", name: heroQuietTitle, widget: string }
           - { label: "Between Shows: Text", name: heroQuietText, widget: text }
           - { label: "Between Shows: Past Shows Link", name: heroArchiveLabel, widget: string }
+          - { label: "Next Show: Words Above the Title", name: nextOnStageLabel, widget: string, hint: "On the red curtain, above the next show's title. Shown only while a show or event has a date." }
           - { label: "Coming Up: Heading", name: comingUpTitle, widget: string, hint: "{year} is replaced with the current year." }
           - label: "Coming Up: Regular Dates"
             name: comingUp
@@ -383,6 +384,8 @@ collections:
               - { label: What, name: what, widget: string }
               - { label: Link, name: href, widget: string, required: false, pattern: ["^(https://|mailto:|/)", "Start with / for a page on this site (e.g. /contact/), or https://"] }
               - { label: Hide After, name: hideAfter, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false, hint: "Optional. The line disappears after this date." }
+          - { label: "Poster Wall: Heading", name: posterWallTitle, widget: string, hint: "Over the posters of past shows. {year} is replaced with the season they are from. The posters are picked automatically: the latest season with at least three." }
+          - { label: "Poster Wall: Button", name: posterWallButton, widget: string }
           - { label: "History Section: Heading", name: historyBannerTitle, widget: string, hint: "Avoid claims you can't back up, such as 'the largest'. The paragraph under it comes from Pages → About Page: History." }
           - { label: "“Know Before You Go” Heading", name: venueInfoStripTitle, widget: string }
           - { label: "Advanced: Social Share Image", name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og, hint: "Optional. A wide picture (1200 × 630 pixels) for link previews of the homepage. Leave empty to use the theater's standard share picture." }
@@ -395,6 +398,7 @@ collections:
           - { label: Heading, name: newsletterTitle, widget: string }
           - { label: Text, name: newsletterDescription, widget: text }
           - { label: Homepage Button Text, name: newsletterCtaLabel, widget: string, hint: "The button on the homepage that opens the Newsletter page." }
+          - { label: Facebook Button Text, name: newsletterFacebookLabel, widget: string, hint: "Beside the button above. It opens the Facebook page listed under Contact." }
           - { label: If the Form Does Not Show, name: newsletterTrouble, widget: string, pattern: ["\\{(email|phone)\\}", "Include {email} or {phone}"], hint: "Under the sign-up form. {email} and {phone} are replaced with the box office details." }
           - { label: Newsletter Page Name, name: newsletterPageTitle, widget: string, hint: "Shown in the browser tab and the 'Home › …' trail on the Newsletter page." }
 
@@ -443,6 +447,7 @@ collections:
         description: "General audition information on the Auditions page, the Junior OPTP homepage banner, and the “Also at the Blue Bird” note on the Shows page."
         file: src/content/extras/extras.yaml
         fields:
+          - { label: "Auditions Page: Heading Over the Questions", name: firstAuditionTitle, widget: string, hint: "The questions under it are the FAQs in the Auditions category." }
           - label: Adult OPTP
             name: adultOptp
             widget: object
@@ -462,6 +467,9 @@ collections:
               - { label: When Performances Happen, name: performanceWindow, widget: string }
               - { label: Contact Email, name: contactEmail, widget: string, pattern: ["^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", "Enter a valid email address"] }
               - { label: Homepage Banner Heading, name: bannerTitle, widget: string }
+              - { label: "Junior Page: Heading Over the Three Steps", name: stepsTitle, widget: string, hint: "The steps use the audition and performance times above." }
+              - { label: "Junior Page: Parents Heading", name: parentsTitle, widget: string }
+              - { label: "Junior Page: Parents Text", name: parentsText, widget: text, hint: "When cost and rehearsal times are known, put them here: they are what parents ask first." }
               - { label: Parent/Guardian Notice, name: parentNotice, widget: string, required: false, hint: "Shown under the Junior OPTP sign-up button, e.g. 'A parent or guardian must complete the form.'" }
           - label: "“Sign-Ups Coming Soon” Page"
             name: auditionSignUpSoon
@@ -477,12 +485,14 @@ collections:
 
       - name: getInvolved
         label: "Get Involved Page"
-        description: "The Get Involved (volunteer) page, plus the three Get Involved cards on the homepage."
+        description: "The Get Involved (volunteer) page, plus the big color posters on the homepage."
         file: src/content/getInvolved/getInvolved.yaml
         fields:
           - { label: Page Heading, name: pageTitle, widget: string }
           - { label: Opening Text, name: intro, widget: text, required: false }
-          - { label: Volunteer Sign-Up Link, name: signUpUrl, widget: string, pattern: ["^(https://|mailto:|/)", "Use a full https:// link, a mailto: link, or a site page like /contact/"], hint: "Where the main button on the page goes." }
+          - { label: Volunteer Sign-Up Link, name: signUpUrl, widget: string, pattern: ["^(https://|mailto:|/)", "Use a full https:// link, a mailto: link, or a site page like /contact/"], hint: "Where the second button on the page goes." }
+          - { label: Main Button Text, name: contactLabel, widget: string, hint: "Opens the contact form with Volunteering already chosen." }
+          - { label: Roles Heading, name: rolesTitle, widget: string }
           - { label: Volunteer Button Text, name: signUpLabel, widget: string, hint: "Say where the link goes, e.g. Find Us on Facebook." }
           - label: Volunteer Roles
             name: roles
@@ -503,18 +513,18 @@ collections:
               - { label: Details, name: description, widget: text }
           - { label: Membership Form Link, name: membershipFormUrl, widget: string, required: false, pattern: ["^(https://|/)", "Use a full https:// link or a site file like /files/membership.pdf"], hint: "Optional. Link to the printable membership form. The download link only appears when this is filled in." }
           - { label: Membership Form Link Text, name: membershipFormLabel, widget: string, required: false }
-          - { label: "Homepage Cards: Heading", name: homeTeaserTitle, widget: string }
-          - label: "Homepage Cards"
+          - { label: "Homepage Posters: Heading", name: homeTeaserTitle, widget: string, hint: "Read aloud by screen readers; not visible on the page." }
+          - label: "Homepage Posters"
             name: homeTeaserCards
             widget: list
             required: false
             summary: "{{fields.title}}"
-            hint: "The cards in the homepage Get Involved section (e.g. Audition, Volunteer, Donate)."
+            hint: "The big color posters on the homepage. Four fit best. Keep headings to two to four short words."
             fields:
               - { label: Heading, name: title, widget: string }
               - { label: Text, name: description, widget: text }
               - { label: Button Links To, name: href, widget: string, pattern: ["^(https://|/)", "Use a site page like /auditions/ or a full https:// link"] }
-              - { label: Button Text, name: buttonLabel, widget: string }
+              - { label: Link Text, name: buttonLabel, widget: string, hint: "The plain name of the page, e.g. Auditions." }
           - { label: "Advanced: Social Share Image", name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og, hint: "Optional. A wide picture (1200 × 630 pixels) for link previews of the Get Involved page." }
 
       - name: donate
@@ -658,7 +668,7 @@ collections:
                 hint: "Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other rental photos. (The Media tab at the top of the CMS only lists social share images; it can't show these.)"
               - { label: Photo Description (for screen readers), name: alt, widget: string, hint: "Describe what the photo shows, e.g. 'Auditorium seating facing the stage'." }
           - { label: Request Form Intro, name: formIntro, widget: text, required: false, hint: "The sentence above the rental request form." }
-          - { label: "Homepage Section: Heading", name: teaserTitle, widget: string }
+          - { label: "Line Under the Page Title", name: teaserTitle, widget: string }
           - { label: "Advanced: Social Share Image", name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og, hint: "Optional. A wide picture (1200 × 630 pixels) for link previews of the Rentals page." }
 
       - name: pressKit

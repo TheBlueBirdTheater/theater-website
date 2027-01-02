@@ -8,6 +8,6 @@ const { data: extras } = (await getEntry('extras', 'extras'))!;
 const { juniorOptp } = extras;
 ---
 
-<PhotoSplit image={juniorPhoto} alt="Junior OPTP performers on stage" title={juniorOptp.bannerTitle} text={juniorOptp.description}>
-  <Button href="/junior-optp/">About Junior OPTP</Button>
+<PhotoSplit tone="blue" image={juniorPhoto} alt="Junior OPTP performers on stage" title={juniorOptp.bannerTitle} text={juniorOptp.description}>
+  <Button href="/junior-optp/" variant="marquee" size="lg">About Junior OPTP</Button>
 </PhotoSplit>

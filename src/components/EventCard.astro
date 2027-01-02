@@ -55,7 +55,7 @@ const showBadge = archived ? status === 'cancelled' : !(status === 'upcoming' &&
     )}
   </div>
   <div class="flex flex-col gap-2 px-5.5 pt-5.5 pb-6">
-    <TitleTag class="font-heading text-base-content text-card-title font-semibold tracking-[-0.01em]">{data.title}</TitleTag>
+    <TitleTag class="font-marquee text-base-content text-2xl leading-tight font-semibold text-balance">{data.title}</TitleTag>
     <p class="font-body text-base-content/70 text-sm italic">{data.host ? `Presented by ${data.host}` : 'Hosted event'}</p>
     <p class="font-body text-base-content mt-1 text-sm font-medium">
       {listedDates(event)}

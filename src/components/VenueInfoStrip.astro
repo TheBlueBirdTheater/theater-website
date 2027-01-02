@@ -13,7 +13,7 @@ const ticketCostFaq = await getPinnedFaq('tickets-cost');
 const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
 ---
 
-<section class="mx-auto max-w-(--container-max) px-4 py-13 md:py-18">
+<section class="mx-auto max-w-(--container-max) px-4 py-12 md:py-17">
   <SectionHeading title={homepage.venueInfoStripTitle} />
   <div class="mt-7 grid gap-x-10 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
     <InfoRow
@@ -26,6 +26,6 @@ const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
   </div>
   <div class="mt-7 flex flex-wrap gap-3">
     <Button href="/visit/">Plan Your Visit</Button>
-    <Button href="/contact/" variant="ghost">Contact & FAQ</Button>
+    <Button href="/contact/" variant="secondary">Contact & FAQ</Button>
   </div>
 </section>

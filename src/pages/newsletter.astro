@@ -16,6 +16,6 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 
 <DefaultLayout title={newsletter.newsletterPageTitle} description={newsletter.newsletterDescription}>
   <Schema schema={breadcrumbSchema} />
-  <PageHead sign={newsletter.newsletterPageTitle} lead={newsletter.newsletterTitle} intro={newsletter.newsletterDescription} />
+  <PageHead tone="blue" sign={newsletter.newsletterPageTitle} lead={newsletter.newsletterTitle} intro={newsletter.newsletterDescription} />
   <NewsletterSignup embed />
 </DefaultLayout>

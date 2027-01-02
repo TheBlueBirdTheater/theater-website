@@ -10,7 +10,7 @@ const { data: labels } = (await getEntry('labels', 'labels'))!;
 ---
 
 <DefaultLayout title="Message Sent" description="Your message to the Blue Bird Theatre was sent." noindex>
-  <PageHead sign="Thank You" lead={labels.formThanksTitle} />
+  <PageHead tone="yellow" sign="Thank You" lead={labels.formThanksTitle} />
   <div class="mx-auto max-w-(--container-max) px-4 py-12">
     <p class="font-body text-base-content max-w-[60ch] text-lead"><ContactText text={labels.formThanksText} /></p>
     <Button href="/" class="mt-6">Back to Home</Button>

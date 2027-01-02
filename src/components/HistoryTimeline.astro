@@ -12,9 +12,9 @@ const milestones = (Astro.props as Props).milestones.toSorted((a, b) => a.year.l
 <ol class="border-line border-b">
   {milestones.map((milestone) => (
     <li class="border-line grid gap-x-10 gap-y-2 border-t py-7 md:grid-cols-[9rem_minmax(0,1fr)]">
-      <p class="font-heading text-primary text-[2.25rem] leading-none font-semibold">{milestone.year}</p>
+      <p class="font-marquee text-marquee-red text-[3rem] leading-none font-bold">{milestone.year}</p>
       <div class="max-w-[68ch]">
-        <h3 class="font-heading text-base-content text-feature leading-snug font-semibold">{milestone.heading}</h3>
+        <h3 class="font-marquee text-base-content text-2xl leading-snug font-semibold">{milestone.heading}</h3>
         <p class="font-body text-base-content mt-2">{milestone.body}</p>
         {milestone.imageUrl && <Image src={milestone.imageUrl} alt={milestone.heading} format="webp" class="mt-4 w-full max-w-md rounded-md" />}
       </div>

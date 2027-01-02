@@ -28,7 +28,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 >
   <Schema schema={breadcrumbSchema} />
 
-  <PageHead sign="Rentals" lead={rentals.teaserTitle} intro={rentals.intro}>
+  <PageHead tone="green" sign="Rentals" lead={rentals.teaserTitle} intro={rentals.intro}>
     {rentals.capacity && <p class="font-body text-lead mt-2 font-semibold">{rentals.capacity}</p>}
     <Button href="#request" variant="marquee" size="lg" class="mt-5">Request a Rental</Button>
   </PageHead>
@@ -61,13 +61,13 @@ const breadcrumbSchema = buildBreadcrumbSchema([
   <div class="mx-auto max-w-(--container-max) px-4 grid gap-x-14 gap-y-11 py-12 lg:grid-cols-2 lg:py-16">
   <div>
     <div>
-      <h2 class="font-heading text-base-content text-2xl font-semibold">Rates</h2>
+      <h2 class="h-sign-sm text-base-content">Rates</h2>
       <div class="mt-4 grid gap-5 sm:grid-cols-2">
         {rentals.rateTiers.map((tier) => (
-          <div class="border-primary border-t-2 pt-4">
-            <h3 class="font-heading text-base-content text-lg font-semibold">{tier.name}</h3>
-            <p class="font-heading text-primary mt-1 text-display leading-none font-semibold">{tier.rate}</p>
-            {tier.description && <p class="font-body text-base-content mt-2">{tier.description}</p>}
+          <div class="tone-yellow rounded-md p-5">
+            <h3 class="font-marquee text-xl font-semibold">{tier.name}</h3>
+            <p class="font-marquee mt-1 text-[3.5rem] leading-none font-bold">{tier.rate}</p>
+            {tier.description && <p class="font-body mt-2">{tier.description}</p>}
           </div>
         ))}
       </div>
@@ -87,7 +87,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 
     {rentals.amenities && rentals.amenities.length > 0 && (
       <div class="mt-11">
-        <h2 class="font-heading text-base-content text-2xl font-semibold">Amenities</h2>
+        <h2 class="h-sign-sm text-base-content">Amenities</h2>
         <ul class="font-body text-base-content mt-3 list-outside list-disc space-y-1 pl-5">
           {rentals.amenities.map((amenity) => <li>{amenity}</li>)}
         </ul>
@@ -96,7 +96,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
   </div>
 
     <div id="request" class="bg-base-200 self-start rounded-md p-6">
-      <h2 class="font-heading text-base-content text-lg font-semibold">Request a Rental</h2>
+      <h2 class="h-sign-sm text-base-content">Request a Rental</h2>
       <p class="font-body text-base-content mt-2">
         {rentals.formIntro} You can also reach us directly
         at <a href={`tel:${contact.phone}`} class="link">{contact.phone}</a> or{' '}

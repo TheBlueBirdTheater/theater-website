@@ -1,4 +1,5 @@
 ---
+import PosterFan from '@components/PosterFan.astro';
 import WideListing from '@components/WideListing.astro';
 import Button from '@components/Button.astro';
 import PageHead from '@components/PageHead.astro';
@@ -10,7 +11,7 @@ import SectionHeading from '@components/SectionHeading.astro';
 import CountdownBanner from '@components/CountdownBanner.astro';
 import { buildBreadcrumbSchema } from '@utils/schema';
 import { getCurrentSeason, getNextSeason } from '@utils/seasons';
-import { getWhatsOnGroups, getNextShowingSiteWide, hasTicketsOnSale } from '@utils/whatsOn';
+import { getPosterWall, getWhatsOnGroups, getNextShowingSiteWide, hasTicketsOnSale } from '@utils/whatsOn';
 import { getSale } from '@utils/shows';
 import { startsInSeason } from '@utils/schedule';
 import { getCollection, getEntry } from 'astro:content';
@@ -32,6 +33,7 @@ const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
 /** With no dates the top of the page says so, and the line about other events moves down the page. */
 const anyDated = upcoming.some(({ entry }) => getSale(entry).showings.length > 0);
 const anyOnSale = await hasTicketsOnSale();
+const wall = await getPosterWall();
 
 const breadcrumbSchema = buildBreadcrumbSchema([
   { name: 'Home', url: '/' },
@@ -57,8 +59,9 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     />
   )}
 
-  <PageHead sign="What's On" intro={anyDated ? extras.alsoAtTheBlueBird : homepage.heroQuietText}>
-    {!anyOnSale && <Button href="/newsletter/" variant="marquee" size="lg" class="mt-5">{homepage.heroNewsLabel}</Button>}
+  <PageHead sign="What's On" tone="yellow" intro={anyDated ? extras.alsoAtTheBlueBird : homepage.heroQuietText}>
+    {!anyOnSale && <Button href="/newsletter/" size="lg" class="mt-5">{homepage.heroNewsLabel}</Button>}
+    {wall && <PosterFan slot="art" items={wall.items} class={anyDated ? 'max-md:hidden' : undefined} />}
   </PageHead>
 
   {upcoming.length > 0 && (
@@ -117,12 +120,12 @@ const breadcrumbSchema = buildBreadcrumbSchema([
   <section id="explore-more" class="bg-base-200">
     <div class="mx-auto max-w-(--container-max) px-4 grid gap-x-14 gap-y-9 py-12 md:grid-cols-2 md:py-16">
       <div>
-        <h2 class="font-heading text-base-content text-2xl font-semibold">Past shows</h2>
+        <h2 class="h-sign-sm text-base-content">Past shows</h2>
         <p class="font-body text-base-content mt-2 max-w-[60ch]">Curious what we've staged in seasons past?</p>
         <Button href="/shows/archive/" variant="secondary" class="mt-4">See Past Shows</Button>
       </div>
       <div>
-        <h2 class="font-heading text-base-content text-2xl font-semibold">Your own event</h2>
+        <h2 class="h-sign-sm text-base-content">Your own event</h2>
         <p class="font-body text-base-content mt-2 max-w-[60ch]">{anyDated ? 'Interested in renting the Blue Bird Theatre for your own production or event?' : extras.alsoAtTheBlueBird}</p>
         <Button href="/rentals/" variant="secondary" class="mt-4">About Rentals</Button>
       </div>

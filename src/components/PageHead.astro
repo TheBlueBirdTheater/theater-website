@@ -1,60 +1,92 @@
 ---
 /**
- * Top of every interior page: the page's name on a small lit sign, like the one outside, with the
- * page's opening line beside it. One per page, and only for the page's name (it is the h1).
- * Show and event pages do not use it: there the production's own title and poster lead.
+ * Top of every interior page: the curtain's scalloped edge, then the page's name in letters as big
+ * as the screen allows on the page's own poster color. One per page (it holds the h1).
+ * Show and event pages do not use it: there the production's own poster leads, on the curtain.
  */
+import type { Tone } from '@utils/tones';
+
 interface Props {
-  /** The h1, in sign letters. Keep it under about 22 characters. */
+  /** The h1. Keep it under about 22 characters. */
   sign: string;
-  /** Optional line in the heading font above the intro. */
+  tone?: Tone;
+  /** Optional larger line above the intro. */
   lead?: string;
   intro?: string;
 }
 
-const { sign, lead, intro } = Astro.props as Props;
+const { sign, tone = 'red', lead, intro } = Astro.props as Props;
+/** Named slot "art": a photo or posters beside the title. */
+const hasArt = Astro.slots.has('art');
 ---
 
-<div class="bg-hero-night text-base-100">
-  <div class="mx-auto grid max-w-(--container-max) items-center gap-x-14 gap-y-6 px-4 pt-6 pb-9 md:grid-cols-[auto_minmax(0,1fr)] md:pt-10 md:pb-13">
-    <h1 class="page-sign"><span>{sign}</span></h1>
-    <div class="max-w-[38rem] empty:hidden">
+<div class={`tone-${tone} overflow-hidden`}>
+  <div class="valance" aria-hidden="true"></div>
+  <div class:list={['head mx-auto max-w-(--container-max) px-4 pt-6 pb-11 md:pt-9 md:pb-14', hasArt && 'with-art']}>
+    <h1 class="page-title">{sign}</h1>
+    <div class="words max-w-[40rem] empty:hidden">
       {lead && <p class="font-heading text-[1.625rem] leading-tight font-semibold text-balance md:text-display-sm">{lead}</p>}
-      {intro && <p class:list={['font-body text-lead', lead && 'text-light-blue-tint mt-3']}>{intro}</p>}
+      {intro && <p class:list={['font-body text-lead', lead && 'mt-3']}>{intro}</p>}
       <slot />
     </div>
+    {hasArt && <div class="art"><slot name="art" /></div>}
   </div>
 </div>
 
 <style>
-  .page-sign {
-    --bulbs: radial-gradient(circle, #fff3c4 0 2px, var(--color-marquee-gold) 2.5px 3.5px, rgb(242 185 48 / 0) 5px);
-    justify-self: start;
-    max-width: 100%;
-    padding: 16px 10px;
-    border-radius: 6px;
-    background:
-      var(--bulbs) 0 0 / 18px 16px round no-repeat,
-      var(--bulbs) 0 100% / 18px 16px round no-repeat,
-      var(--color-marquee-red);
-    box-shadow: 0 0 56px rgb(242 185 48 / 0.2);
+  .head {
+    display: grid;
+    gap: 1.25rem 3.5rem;
   }
 
-  /* The pale panel, with the rails the letters hang on. */
-  .page-sign span {
-    display: block;
-    padding-inline: 0.5em;
-    background:
-      repeating-linear-gradient(rgb(38 34 31 / 0) 0 calc(1.28em - 1px), rgb(38 34 31 / 0.15) calc(1.28em - 1px) 1.28em),
-      linear-gradient(#fffbef, #f6e3b4);
-    color: var(--color-marquee-red);
+  .art {
+    padding: 1rem 0.5rem 0.75rem;
+  }
+
+  .page-title {
     font-family: var(--font-marquee);
-    font-size: min(clamp(1.75rem, 1.2rem + 2.4vw, 2.875rem), 9.5vw);
-    font-weight: 600;
-    line-height: 1.28;
-    letter-spacing: 0.03em;
-    text-align: center;
+    font-size: 15vw;
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.005em;
     text-transform: uppercase;
     text-wrap: balance;
+  }
+
+  @media (min-width: 480px) {
+    .page-title {
+      font-size: clamp(3.5rem, 11.5vw, 10rem);
+    }
+  }
+
+  /* From tablets up the opening words stand beside the title, unless a picture is there. */
+  @media (min-width: 900px) {
+    .head:not(.with-art) {
+      grid-template-columns: auto minmax(18rem, 1fr);
+      align-items: center;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .with-art {
+      grid-template-rows: 1fr auto auto 1fr;
+      grid-template-columns: 1.15fr 1fr;
+    }
+
+    .with-art .page-title {
+      grid-row: 2;
+      font-size: clamp(3rem, 8.4vw, 6.75rem);
+    }
+
+    .with-art .words {
+      grid-row: 3;
+    }
+
+    .with-art .art {
+      grid-row: 1 / -1;
+      grid-column: 2;
+      align-self: center;
+      padding: 0.75rem 1rem;
+    }
   }
 </style>

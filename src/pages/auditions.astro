@@ -1,5 +1,5 @@
 ---
-import FaqList from '@components/FaqList.astro';
+import Button from '@components/Button.astro';
 import PageHead from '@components/PageHead.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
@@ -16,6 +16,7 @@ const { data: extras } = (await getEntry('extras', 'extras'))!;
 const { adultOptp, juniorOptp, ogImage } = extras;
 const contact = await getVenueContact();
 const { data: siteSettings } = (await getEntry('siteSettings', 'siteSettings'))!;
+const { data: labels } = (await getEntry('labels', 'labels'))!;
 const auditionInterestFormUrl = siteSettings.ludusAuditionInterestFormUrl;
 const auditionFaqs = await getCollection('faqs', ({ data }) => data.category === 'Auditions');
 
@@ -29,10 +30,14 @@ const breadcrumbSchema = buildBreadcrumbSchema([
   <Schema schema={breadcrumbSchema} />
 
   <PageHead
+    tone="purple"
     sign="Auditions"
     intro={auditioningNow.length > 0 ? undefined : 'No auditions are open right now. Here is how they usually work, and how to hear about the next one.'}
     lead={auditioningNow.length > 0 ? 'Auditions are open' : undefined}
-  />
+  >
+    {auditioningNow.length === 0 && auditionInterestFormUrl && <Button href={auditionInterestFormUrl} variant="marquee" size="lg" class="mt-5">Get Audition Updates</Button>}
+    {auditioningNow.length === 0 && auditionInterestFormUrl && <p class="font-body mt-3">{labels.ludusFormNote}</p>}
+  </PageHead>
 
   {auditioningNow.length > 0 && (
     <div class="mx-auto max-w-(--container-max) px-4 pt-12">
@@ -54,8 +59,24 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     </div>
   )}
 
-  <div class="mx-auto max-w-(--container-max) px-4 grid gap-x-14 gap-y-11 py-12 md:grid-cols-2 md:py-18">
-    <div data-reveal data-reveal-delay="0">
+  {auditionFaqs.length > 0 && (
+    <section class:list={['tone-yellow', auditioningNow.length > 0 && 'mt-14']}>
+      <div class="mx-auto max-w-(--container-max) px-4 py-11 md:py-16">
+        <h2 class="h-sign">{extras.firstAuditionTitle}</h2>
+        <div class="mt-6 grid gap-x-12 gap-y-7 md:grid-cols-3">
+          {auditionFaqs.map((faq) => (
+            <div>
+              <h3 class="font-marquee text-2xl leading-snug font-semibold text-balance">{faq.data.question}</h3>
+              <p class="font-body mt-2">{faq.data.answer}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <div class="grid md:grid-cols-2">
+    <div class="tone-red px-4 py-11 md:py-16 md:pr-10 md:pl-[max(1rem,calc((100vw-var(--container-max))/2+1rem))]">
       <DivisionAuditionPanel
         heading="Adults"
         description={adultOptp.description}
@@ -64,7 +85,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
         signUpUrl={auditionInterestFormUrl}
       />
     </div>
-    <div id="junior-optp" data-reveal data-reveal-delay="80">
+    <div id="junior-optp" class="tone-blue px-4 py-11 md:py-16 md:pl-10 md:pr-[max(1rem,calc((100vw-var(--container-max))/2+1rem))]">
       <DivisionAuditionPanel
         heading={`Junior OPTP, ${juniorOptp.ageRange.toLowerCase()}`}
         description={juniorOptp.description}
@@ -76,11 +97,4 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       />
     </div>
   </div>
-
-  {auditionFaqs.length > 0 && (
-    <div class="mx-auto max-w-(--container-max) px-4 pb-16">
-      <SectionHeading title="Audition questions" />
-      <div class="mt-5 max-w-(--container-narrow)"><FaqList faqs={auditionFaqs} /></div>
-    </div>
-  )}
 </DefaultLayout>
