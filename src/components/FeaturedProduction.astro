@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
-import Badge from '@components/Badge.astro';
 import Button from '@components/Button.astro';
 import ImagePlaceholder from '@components/ImagePlaceholder.astro';
 import TicketButton from '@components/TicketButton.astro';
@@ -33,45 +32,55 @@ const view = isShow(entry)
       posterAlt: entry.data.imageAlt ?? title,
       presenter: entry.data.host,
     };
+const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
 const { data: copy } = (await getEntry('labels', 'labels'))!;
 ---
 
-<section class="mx-auto max-w-(--container-max) px-4 py-14 md:py-16" data-reveal>
-  <p class="font-body text-primary mb-4 text-eyebrow font-semibold tracking-[0.09em] uppercase">Next on Stage</p>
-  <div class="grid gap-10 md:grid-cols-[0.85fr_1.15fr] md:items-center">
-    <div class="border-line relative aspect-[3/4] w-full overflow-hidden rounded-lg border shadow-card max-md:mx-auto max-md:max-w-sm">
+<section class="velvet overflow-hidden" aria-labelledby="next-on-stage">
+  <div class="valance" aria-hidden="true"></div>
+  <div class="mx-auto grid max-w-(--container-max) gap-x-14 gap-y-8 px-4 pt-8 pb-13 md:grid-cols-[0.85fr_1.15fr] md:items-center md:pt-10 md:pb-18">
+    <div class="spotlight mx-auto w-full max-w-64 sm:max-w-sm">
       {view.poster ? (
         <Image
           src={view.poster}
           alt={view.posterAlt}
           format="webp"
-          widths={[320, 480, 640, 960]}
-          sizes="(min-width: 1200px) 480px, (min-width: 768px) 40vw, min(384px, calc(100vw - 32px))"
-          class="h-full w-full object-cover"
+          widths={[256, 384, 512, 768]}
+          sizes="(min-width: 640px) 384px, 256px"
+          class="pinned w-full"
           loading="lazy"
         />
       ) : (
-        <ImagePlaceholder label="Poster coming soon" class="h-full w-full" />
+        <ImagePlaceholder label="Poster coming soon" class="pinned aspect-square w-full" />
       )}
     </div>
     <div>
-      <Badge status={sale.status ?? sale.dateStatus} />
-      <h2 class="font-heading text-base-content mt-4 text-display leading-[1.05] font-semibold tracking-[-0.01em] sm:text-display-lg">
-        {title}
-      </h2>
-      {view.subtitle && <p class="font-body text-base-content/70 mt-2 text-lead italic">{view.subtitle}</p>}
-      <p class="font-body text-base-content mt-5 max-w-130 text-lead">{view.synopsis}</p>
-      <p class="font-body text-base-content mt-5 text-sm font-medium">
-        {listedDates(entry)}
-        {view.presenter && ` · Presented by ${view.presenter}`}
-      </p>
-      {ticketPrice && (
-        <p class="font-body text-base-content/70 mt-1 text-sm">{formatPrice(ticketPrice, copy.ticketFeeNote)}</p>
-      )}
+      <p id="next-on-stage" class="font-marquee text-marquee-gold-hover text-2xl font-semibold">{homepage.nextOnStageLabel}</p>
+      <h2 class="h-sign mt-2 md:text-[4.25rem]">{title}</h2>
+      {view.subtitle && <p class="font-body mt-2 text-lead italic">{view.subtitle}</p>}
+      <p class="font-body mt-4 text-lead font-semibold">{listedDates(entry)}</p>
+      {view.presenter && <p class="font-body mt-1">Presented by {view.presenter}</p>}
+      {ticketPrice && <p class="font-body mt-1">{formatPrice(ticketPrice, copy.ticketFeeNote)}</p>}
+      <p class="font-body mt-4 max-w-130">{view.synopsis}</p>
       <div class="mt-7 flex flex-wrap gap-3">
-        <TicketButton state={sale.state} href={sale.ticketUrl} onSaleDate={ticketsOnSaleDate} expires={sale.expires} size="lg" />
-        <Button href={entryHref(entry)} variant="secondary" size="lg">Learn More<span class="sr-only"> about {title}</span></Button>
+        <TicketButton state={sale.state} href={sale.ticketUrl} onSaleDate={ticketsOnSaleDate} expires={sale.expires} size="lg" variant="marquee" />
+        <Button href={entryHref(entry)} variant="outline-inverse" size="lg">Learn More<span class="sr-only"> about {title}</span></Button>
       </div>
     </div>
   </div>
 </section>
+
+<style>
+  .spotlight {
+    position: relative;
+    z-index: 0;
+  }
+
+  .spotlight::before {
+    position: absolute;
+    z-index: -1;
+    inset: -34%;
+    background: radial-gradient(closest-side, rgb(255 236 180 / 0.6), rgb(255 236 180 / 0.28) 62%, rgb(255 236 180 / 0));
+    content: '';
+  }
+</style>

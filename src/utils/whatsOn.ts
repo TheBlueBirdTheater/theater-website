@@ -1,7 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { getCurrentSeason, getNextSeason } from '@utils/seasons';
 import { comesUpAt, getNextShowing, toUtcInstant, venueToday, type Showing } from '@utils/showings';
-import { entryHref, getSale, isGoingAhead } from '@utils/shows';
+import { entryHref, getSale, isGoingAhead, isShow } from '@utils/shows';
 import { isCarriedOver, soonestFirst, startsInSeason } from '@utils/schedule';
 
 export type WhatsOnItem =
@@ -109,6 +109,24 @@ export async function getUndatedWhatsOn(): Promise<WhatsOnItem[]> {
   const season = getCurrentSeason();
   const items = await Promise.all([getSeasonItems(season), getSeasonItems(getNextSeason()), getCarriedOverItems(season)]);
   return items.flat().filter((item) => firstDate(item) === undefined && item.entry.data.saleStatus !== 'cancelled');
+}
+
+/**
+ * Posters for the homepage wall: everything already performed in the newest season that has at least three
+ * posters, latest first, five at most. Undefined when no season has three.
+ */
+export async function getPosterWall(): Promise<{ season: string; items: WhatsOnItem[] } | undefined> {
+  const today = venueToday();
+  const current = Number(getCurrentSeason());
+  for (const season of [current, current - 1, current - 2].map(String)) {
+    const items = (await getSeasonItems(season))
+      .filter((item) => isPast(item, today) && item.entry.data.saleStatus !== 'cancelled')
+      .filter(({ entry }) => (isShow(entry) ? entry.data.posterImage : entry.data.image) !== undefined)
+      .sort((a, b) => lastDate(b)!.localeCompare(lastDate(a)!))
+      .slice(0, 5);
+    if (items.length >= 3) return { season, items };
+  }
+  return undefined;
 }
 
 export interface SiteWideNextShowing {

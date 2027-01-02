@@ -46,6 +46,9 @@ export async function getVenueContact(): Promise<VenueContact> {
 /** The ticket widget on the site's own /tickets/ page (the `#buy-online` block). */
 export const SITE_TICKETS_URL = '/tickets/#buy-online';
 
+/** True when a ticket link leaves the site for Ludus, so the button can say so. */
+export const isLudusUrl = (url: string): boolean => url.includes('.ludus.com/');
+
 /**
  * Authoritative ticket link for a show/event: its own Ludus show page when `ludusShowId` is
  * set (get this from the show's Ludus event page -> More -> Share -> Public Share Link),

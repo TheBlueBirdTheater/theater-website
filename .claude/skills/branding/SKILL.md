@@ -41,9 +41,14 @@ Import via the `@assets/*` alias.
 `#1F4E79` (`primary`). Base/background is a warm cream `#FAF7F2`, not white — this is a deliberate
 warm, traditional-theater palette, not a stark modern one.
 
-**Typography** — `Fraunces` (serif, `font-heading`) for headings/display type, `Inter` (sans,
-`font-body`) for body/UI text. Both self-hosted as woff2 (`public/fonts/`). Fraunces gives the brand
-its slightly classic, theatrical character — don't swap headings to a sans font.
+**Typography** — three self-hosted faces (`public/fonts/`). `Oswald` (`font-marquee`, `.h-sign`,
+`.h-sign-sm`) is the marquee's own lettering and carries page titles, section headings and tickets.
+`Fraunces` (`font-heading`) is for the theatre's name and the homepage opening section. `Inter` (`font-body`) is for everything people read or type.
+
+**The look: the poster wall** — the owner wants the theater to feel fun and rejected a restrained
+version. Whole blocks of poster color (`.tone-*`), tilted posters and ticket stubs, and the red velvet
+curtain wherever a show is presented. Forms, prices, FAQs and legal pages stay calm on cream. Rules and
+reasons: [12-concepts-round-3.md](../../../docs/maturation/12-concepts-round-3.md).
 
 ## Voice & tone
 

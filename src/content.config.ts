@@ -555,12 +555,14 @@ const getInvolved = defineCollection({
     /** Words on the volunteer button. They should say where signUpUrl goes. */
     signUpLabel: z.string(),
     signUpUrl: linkString,
+    /** Button to the contact form, with "Volunteering" already chosen. */
+    contactLabel: z.string(),
+    rolesTitle: z.string(),
     /** Heading for the standalone Get Involved / Volunteer page. */
     pageTitle: z.string(),
     /** Lead paragraph under `pageTitle` — optional since not every page needs one. */
     intro: z.string().optional(),
-    /** Eyebrow/title for the 3-card homepage teaser (GetInvolvedGrid) — a distinct, higher-altitude summary from `roles` below, not a duplicate of it. */
-    homeTeaserEyebrow: z.string(),
+    /** Names the homepage posters (GetInvolvedGrid) for screen readers; not visible. */
     homeTeaserTitle: z.string(),
     homeTeaserCards: z
       .array(
@@ -577,6 +579,8 @@ const getInvolved = defineCollection({
         title: z.string(),
         description: z.string(),
         commitment: z.string(),
+        /** Where the job leads. Empty: the contact form, with the job already filled in. */
+        href: linkString.optional(),
         icon: z.string().optional(),
       })
     ),
@@ -716,8 +720,7 @@ const rentals = defineCollection({
   schema: ({ image }) =>
     rejectPlaceholders(z.object({
       intro: z.string(),
-      /** Eyebrow/title for the homepage teaser (RentalsTeaser) that links to this page. */
-      teaserEyebrow: z.string(),
+      /** Line under the page title on /rentals/. */
       teaserTitle: z.string(),
       /** Intro sentence above the rental-inquiry form. */
       formIntro: z.string().optional(),
@@ -783,6 +786,8 @@ const extras = defineCollection({
   loader: glob({ pattern: '*.yaml', base: './src/content/extras' }),
   schema: rejectPlaceholders(z.object({
     alsoAtTheBlueBird: z.string(),
+    /** Over the audition questions on /auditions/. */
+    firstAuditionTitle: z.string(),
     /** General audition info for the adult company, shown on the Auditions page alongside Junior OPTP. */
     adultOptp: z.object({
       description: z.string(),
@@ -797,6 +802,10 @@ const extras = defineCollection({
       contactEmail: emailString,
       /** Title for the homepage banner (JuniorOptpBanner) — the rest of that component's copy comes from this same object. */
       bannerTitle: z.string(),
+      /** Headings and parents' text on /junior-optp/. */
+      stepsTitle: z.string(),
+      parentsTitle: z.string(),
+      parentsText: z.string(),
       /** Shown under the Junior OPTP sign-up button — parent/guardian must submit for minors. */
       parentNotice: z.string().optional(),
     }),
@@ -840,13 +849,10 @@ const siteSettings = defineCollection({
 const singleFile = (file: string) =>
   glob({ pattern: file, base: './src/content/siteCopy', generateId: literalFilenameId });
 
-/** Homepage hero, welcome section, history banner and "know before you go" strip. */
+/** Homepage hero, history banner and "know before you go" strip. */
 const homepage = defineCollection({
   loader: singleFile('homepage.yaml'),
   schema: rejectPlaceholders(z.object({
-    heroEyebrow: z.string(),
-    heroTitle: z.string(),
-    heroDescription: z.string(),
     /** Hero (MarqueeHero.astro). The title, dates and price come from the next show or event. */
     heroSignNext: z.string().max(16),
     heroSignPlaying: z.string().max(16),
@@ -863,9 +869,13 @@ const homepage = defineCollection({
     /** List under the hero. `{year}` is replaced with the current year. */
     comingUpTitle: z.string(),
     comingUp: z
-      .array(z.object({ when: z.string(), what: z.string(), href: linkString.optional(), hideAfter: dateString.optional() }))
+      .array(z.object({ when: z.string(), what: z.string(), href: linkString.optional(), hideAfter: dateString.optional(), performance: z.boolean().optional() }))
       .default([]),
-    historyBannerEyebrow: z.string(),
+    /** Above the next show's title (FeaturedProduction.astro). */
+    nextOnStageLabel: z.string(),
+    /** Last season's posters (PosterWall.astro). `{year}` is the season shown. */
+    posterWallTitle: z.string(),
+    posterWallButton: z.string(),
     historyBannerTitle: z.string(),
     venueInfoStripTitle: z.string(),
     /** Social-share image for the Home page. Falls back to the site default when omitted. */
@@ -889,12 +899,12 @@ const footer = defineCollection({
 const newsletter = defineCollection({
   loader: singleFile('newsletter.yaml'),
   schema: rejectPlaceholders(z.object({
-    newsletterEyebrow: z.string(),
     newsletterTitle: z.string(),
     newsletterDescription: z.string(),
     /** Homepage button linking to /newsletter/, where the Ludus signup widget loads. */
     newsletterCtaLabel: z.string(),
     /** Under the sign-up form, for when Ludus does not load. {email} and {phone} become links. */
+    newsletterFacebookLabel: z.string(),
     newsletterTrouble: z.string().refine((v) => v.includes('{email}') || v.includes('{phone}'), {
       message: 'Must include {email} or {phone}, so people can still reach you if the form does not load.',
     }),
@@ -915,6 +925,10 @@ const labels = defineCollection({
     }),
     /** In the ticket button's place while a dated show has no price, Ludus number or on-sale date. */
     ticketsTbaLabel: z.string(),
+    /** Ticket button that leaves the site for a show's own Ludus page. */
+    ludusTicketLabel: z.string(),
+    /** Under buttons that open a Ludus form. */
+    ludusFormNote: z.string(),
     /** Visually-hidden suffix announced on links that open in a new tab, e.g. "(opens in new tab)". */
     newTabLabel: z.string(),
     /** Screen-reader name for the embedded Ludus ticketing frame on /tickets (WCAG 4.1.2). */
@@ -925,6 +939,11 @@ const labels = defineCollection({
     buyOnlineNote: z.string().optional(),
     /** Under it, beside a direct link to Ludus, for when the ticket box does not load. */
     buyOnlineTrouble: z.string(),
+    /** The same line while nothing is on sale and the ticket box is left out. */
+    buyOnlineQuiet: z.string(),
+    /** Shown after a Contact or Rentals form is sent. {email} and {phone} become links. */
+    formThanksTitle: z.string(),
+    formThanksText: z.string(),
     /** Under a postponed or cancelled notice. {phone} and {email} become links. */
     ticketHolderNote: z.string().optional(),
     /** Legal pages: prefix before the effective date, e.g. "Effective". */

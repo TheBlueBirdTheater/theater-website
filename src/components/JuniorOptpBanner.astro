@@ -1,6 +1,5 @@
 ---
-import { Image } from 'astro:assets';
-import SectionHeading from '@components/SectionHeading.astro';
+import PhotoSplit from '@components/PhotoSplit.astro';
 import Button from '@components/Button.astro';
 import juniorPhoto from '@assets/images/junior/junior-optp.jpg';
 import { getEntry } from 'astro:content';
@@ -9,22 +8,6 @@ const { data: extras } = (await getEntry('extras', 'extras'))!;
 const { juniorOptp } = extras;
 ---
 
-<section class="bg-primary" data-reveal>
-  <div class="mx-auto grid max-w-(--container-max) items-center gap-12 px-4 py-16 md:grid-cols-[1.05fr_0.95fr]">
-    <div class="w-full overflow-hidden rounded-lg justify-self-center">
-      <Image
-        src={juniorPhoto}
-        alt="Junior OPTP performers on stage"
-        width={800}
-        height={489}
-        format="webp"
-        class="aspect-4/3 w-full object-cover"
-      />
-    </div>
-    <div>
-      <SectionHeading eyebrow={`Junior OPTP · ${juniorOptp.ageRange}`} title={juniorOptp.bannerTitle} onNavy />
-      <p class="font-body text-light-blue-tint mt-4 max-w-170 text-lead">{juniorOptp.description}</p>
-      <Button href="/auditions/#junior-optp" variant="inverse" class="mt-6">Junior OPTP Auditions</Button>
-    </div>
-  </div>
-</section>
+<PhotoSplit tone="green" image={juniorPhoto} alt="Junior OPTP performers on stage" title={juniorOptp.bannerTitle} text={juniorOptp.description}>
+  <Button href="/junior-optp/" variant="marquee" size="lg">About Junior OPTP</Button>
+</PhotoSplit>

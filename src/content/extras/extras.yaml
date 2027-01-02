@@ -1,4 +1,5 @@
 alsoAtTheBlueBird: "Beyond the OPTP's own season, the Blue Bird Theatre regularly hosts live music performances, dance recitals, beauty pageants, comedy acts, and more. It is also available as an affordable and intimate venue to rent for community events."
+firstAuditionTitle: "Never done this before?"
 adultOptp:
   description: "OPTP casts each production separately; there's no single ongoing audition list. All roles and backstage positions are open to the community, and no prior experience is necessary."
   auditionWindow: "Auditions are typically announced a few weeks before each show goes into rehearsal. Check this page or our Facebook for the next posting."
@@ -10,6 +11,9 @@ juniorOptp:
   performanceWindow: "The last weekend of July"
   contactEmail: optp1981@gmail.com
   bannerTitle: "Kids and teens take the stage every summer"
+  stepsTitle: "How a Junior summer works"
+  parentsTitle: "Questions from parents?"
+  parentsText: "Ask us about rehearsal times, cost, or whether your child is ready. You do not need to know anything about theater to ask."
   parentNotice: "Signing up someone under 18? A parent or guardian must complete the form."
 auditionSignUpSoon:
   title: "Sign-Ups Are Almost Ready"

@@ -1,0 +1,18 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  faqs: CollectionEntry<'faqs'>[];
+}
+
+const { faqs } = Astro.props as Props;
+---
+
+<div class="border-line border-b">
+  {faqs.map((faq) => (
+    <details class="collapse-arrow border-line collapse rounded-none border-t">
+      <summary class="font-body text-base-content collapse-title pl-0 font-semibold">{faq.data.question}</summary>
+      <div class="collapse-content px-0"><p class="font-body text-base-content max-w-[68ch]">{faq.data.answer}</p></div>
+    </details>
+  ))}
+</div>

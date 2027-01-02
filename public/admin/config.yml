@@ -362,7 +362,7 @@ collections:
         fields:
           - { label: "Sign: Words Above the Date", name: heroSignNext, widget: string, pattern: ["^.{1,16}$", "16 letters or fewer"], hint: "On the phone-size sign, above the date. Up to 16 letters, e.g. Next Show. The title, dates and price in the opening section come from the next show or event." }
           - { label: "Sign: Words During a Run", name: heroSignPlaying, widget: string, pattern: ["^.{1,16}$", "16 letters or fewer"], hint: "Replaces the words above once the run has opened, e.g. Now Playing. Up to 16 letters." }
-          - { label: "Opening Section: Ticket Button", name: heroTicketLabel, widget: string, hint: "The gold button. Keep it to two or three words." }
+          - { label: "Opening Section: Ticket Button", name: heroTicketLabel, widget: string, hint: "The gold button when tickets are sold on the Tickets page. A show with its own Ludus number uses Settings, Labels, Ticket Button: Opens Ludus." }
           - { label: "Opening Section: Button Before Tickets Go On Sale", name: heroDetailsLabel, widget: string }
           - { label: "Opening Section: Email List Link", name: heroNewsLabel, widget: string }
           - { label: "Opening Section: Words When There Is No Price", name: heroPriceTba, widget: string }
@@ -370,7 +370,8 @@ collections:
           - { label: "Between Shows: Sign, Right Side", name: heroQuietSignRight, widget: string, pattern: ["^.{1,40}$", "40 letters or fewer"], hint: "Tablets and computers only. Up to 40 letters." }
           - { label: "Between Shows: Heading", name: heroQuietTitle, widget: string }
           - { label: "Between Shows: Text", name: heroQuietText, widget: text }
-          - { label: "Between Shows: Past Shows Link", name: heroArchiveLabel, widget: string }
+          - { label: "Between Shows: Past Shows Link", name: heroArchiveLabel, widget: string, hint: "Shown only when the Coming Up list is empty. Otherwise this spot links to that list." }
+          - { label: "Next Show: Words Above the Title", name: nextOnStageLabel, widget: string, hint: "On the red curtain, above the next show's title. Shown only while a show or event has a date." }
           - { label: "Coming Up: Heading", name: comingUpTitle, widget: string, hint: "{year} is replaced with the current year." }
           - label: "Coming Up: Regular Dates"
             name: comingUp
@@ -383,10 +384,9 @@ collections:
               - { label: What, name: what, widget: string }
               - { label: Link, name: href, widget: string, required: false, pattern: ["^(https://|mailto:|/)", "Start with / for a page on this site (e.g. /contact/), or https://"] }
               - { label: Hide After, name: hideAfter, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false, hint: "Optional. The line disappears after this date." }
-          - { label: "Welcome Section: Small Heading", name: heroEyebrow, widget: string, hint: "e.g. OPTP · Est. 1981" }
-          - { label: "Welcome Section: Big Heading", name: heroTitle, widget: string }
-          - { label: "Welcome Section: Text", name: heroDescription, widget: text, hint: "One or two sentences." }
-          - { label: "History Section: Small Heading", name: historyBannerEyebrow, widget: string }
+              - { label: This Is a Performance, name: performance, widget: boolean, required: false, default: false, hint: "Turn on if people come to watch it. It then also shows on the Tickets page while no show has dates." }
+          - { label: "Poster Wall: Heading", name: posterWallTitle, widget: string, hint: "Over the posters of past shows. {year} is replaced with the season they are from. The posters are picked automatically: the latest season with at least three." }
+          - { label: "Poster Wall: Button", name: posterWallButton, widget: string }
           - { label: "History Section: Heading", name: historyBannerTitle, widget: string, hint: "Avoid claims you can't back up, such as 'the largest'. The paragraph under it comes from Pages → About Page: History." }
           - { label: "“Know Before You Go” Heading", name: venueInfoStripTitle, widget: string }
           - { label: "Advanced: Social Share Image", name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og, hint: "Optional. A wide picture (1200 × 630 pixels) for link previews of the homepage. Leave empty to use the theater's standard share picture." }
@@ -396,10 +396,10 @@ collections:
         description: "The newsletter section on the homepage and the Newsletter page, where the Ludus sign-up form appears."
         file: src/content/siteCopy/newsletter.yaml
         fields:
-          - { label: Small Heading, name: newsletterEyebrow, widget: string }
           - { label: Heading, name: newsletterTitle, widget: string }
           - { label: Text, name: newsletterDescription, widget: text }
           - { label: Homepage Button Text, name: newsletterCtaLabel, widget: string, hint: "The button on the homepage that opens the Newsletter page." }
+          - { label: Facebook Button Text, name: newsletterFacebookLabel, widget: string, hint: "Beside the button above. It opens the Facebook page listed under Contact." }
           - { label: If the Form Does Not Show, name: newsletterTrouble, widget: string, pattern: ["\\{(email|phone)\\}", "Include {email} or {phone}"], hint: "Under the sign-up form. {email} and {phone} are replaced with the box office details." }
           - { label: Newsletter Page Name, name: newsletterPageTitle, widget: string, hint: "Shown in the browser tab and the 'Home › …' trail on the Newsletter page." }
 
@@ -448,6 +448,7 @@ collections:
         description: "General audition information on the Auditions page, the Junior OPTP homepage banner, and the “Also at the Blue Bird” note on the Shows page."
         file: src/content/extras/extras.yaml
         fields:
+          - { label: "Auditions Page: Heading Over the Questions", name: firstAuditionTitle, widget: string, hint: "The questions under it are the FAQs in the Auditions category." }
           - label: Adult OPTP
             name: adultOptp
             widget: object
@@ -467,6 +468,9 @@ collections:
               - { label: When Performances Happen, name: performanceWindow, widget: string }
               - { label: Contact Email, name: contactEmail, widget: string, pattern: ["^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", "Enter a valid email address"] }
               - { label: Homepage Banner Heading, name: bannerTitle, widget: string }
+              - { label: "Junior Page: Heading Over the Three Steps", name: stepsTitle, widget: string, hint: "The steps use the audition and performance times above." }
+              - { label: "Junior Page: Parents Heading", name: parentsTitle, widget: string }
+              - { label: "Junior Page: Parents Text", name: parentsText, widget: text, hint: "When cost and rehearsal times are known, put them here: they are what parents ask first." }
               - { label: Parent/Guardian Notice, name: parentNotice, widget: string, required: false, hint: "Shown under the Junior OPTP sign-up button, e.g. 'A parent or guardian must complete the form.'" }
           - label: "“Sign-Ups Coming Soon” Page"
             name: auditionSignUpSoon
@@ -482,12 +486,14 @@ collections:
 
       - name: getInvolved
         label: "Get Involved Page"
-        description: "The Get Involved (volunteer) page, plus the three Get Involved cards on the homepage."
+        description: "The Get Involved (volunteer) page, plus the big color posters on the homepage."
         file: src/content/getInvolved/getInvolved.yaml
         fields:
           - { label: Page Heading, name: pageTitle, widget: string }
           - { label: Opening Text, name: intro, widget: text, required: false }
-          - { label: Volunteer Sign-Up Link, name: signUpUrl, widget: string, pattern: ["^(https://|mailto:|/)", "Use a full https:// link, a mailto: link, or a site page like /contact/"], hint: "Where the main button on the page goes." }
+          - { label: Volunteer Sign-Up Link, name: signUpUrl, widget: string, pattern: ["^(https://|mailto:|/)", "Use a full https:// link, a mailto: link, or a site page like /contact/"], hint: "Where the second button on the page goes." }
+          - { label: Main Button Text, name: contactLabel, widget: string, hint: "Opens the contact form with Volunteering already chosen." }
+          - { label: Roles Heading, name: rolesTitle, widget: string }
           - { label: Volunteer Button Text, name: signUpLabel, widget: string, hint: "Say where the link goes, e.g. Find Us on Facebook." }
           - label: Volunteer Roles
             name: roles
@@ -497,6 +503,7 @@ collections:
               - { label: Role, name: title, widget: string }
               - { label: Description, name: description, widget: text }
               - { label: Time Commitment, name: commitment, widget: string, hint: "e.g. 'One show night per production'" }
+              - { label: Link, name: href, widget: string, required: false, pattern: ["^(https://|/)", "Start with / for a page on this site (e.g. /auditions/), or https://"], hint: "Optional. Leave empty and the job opens the contact form with the job filled in." }
               - { label: "Advanced: Icon Name", name: icon, widget: string, required: false, hint: "Not shown on the website at the moment. Leave as is." }
           - label: How to Join (numbered steps)
             name: steps
@@ -508,19 +515,18 @@ collections:
               - { label: Details, name: description, widget: text }
           - { label: Membership Form Link, name: membershipFormUrl, widget: string, required: false, pattern: ["^(https://|/)", "Use a full https:// link or a site file like /files/membership.pdf"], hint: "Optional. Link to the printable membership form. The download link only appears when this is filled in." }
           - { label: Membership Form Link Text, name: membershipFormLabel, widget: string, required: false }
-          - { label: "Homepage Cards: Small Heading", name: homeTeaserEyebrow, widget: string, hint: "The small heading above the Get Involved section on the homepage." }
-          - { label: "Homepage Cards: Heading", name: homeTeaserTitle, widget: string }
-          - label: "Homepage Cards"
+          - { label: "Homepage Posters: Heading", name: homeTeaserTitle, widget: string, hint: "Read aloud by screen readers; not visible on the page." }
+          - label: "Homepage Posters"
             name: homeTeaserCards
             widget: list
             required: false
             summary: "{{fields.title}}"
-            hint: "The cards in the homepage Get Involved section (e.g. Audition, Volunteer, Donate)."
+            hint: "The big color posters on the homepage. Four fit best. Keep headings to two to four short words."
             fields:
               - { label: Heading, name: title, widget: string }
               - { label: Text, name: description, widget: text }
               - { label: Button Links To, name: href, widget: string, pattern: ["^(https://|/)", "Use a site page like /auditions/ or a full https:// link"] }
-              - { label: Button Text, name: buttonLabel, widget: string }
+              - { label: Link Text, name: buttonLabel, widget: string, hint: "The plain name of the page, e.g. Auditions." }
           - { label: "Advanced: Social Share Image", name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og, hint: "Optional. A wide picture (1200 × 630 pixels) for link previews of the Get Involved page." }
 
       - name: donate
@@ -664,8 +670,7 @@ collections:
                 hint: "Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other rental photos. (The Media tab at the top of the CMS only lists social share images; it can't show these.)"
               - { label: Photo Description (for screen readers), name: alt, widget: string, hint: "Describe what the photo shows, e.g. 'Auditorium seating facing the stage'." }
           - { label: Request Form Intro, name: formIntro, widget: text, required: false, hint: "The sentence above the rental request form." }
-          - { label: "Homepage Section: Small Heading", name: teaserEyebrow, widget: string }
-          - { label: "Homepage Section: Heading", name: teaserTitle, widget: string }
+          - { label: "Line Under the Page Title", name: teaserTitle, widget: string }
           - { label: "Advanced: Social Share Image", name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og, hint: "Optional. A wide picture (1200 × 630 pixels) for link previews of the Rentals page." }
 
       - name: pressKit
@@ -854,11 +859,16 @@ collections:
           - { label: Ticket Fee Note, name: ticketFeeNote, widget: string, hint: "Shown in brackets after every ticket price, e.g. plus Ludus service fees." }
           - { label: "“Tickets on Sale” Button Text", name: ticketsOnSaleLabel, widget: string, pattern: ["[{]date[}]", "Include {date} where the date should appear"], hint: "Shown instead of Get Tickets before the on-sale date. Keep {date} — it's replaced with the date." }
           - { label: "Ticket Button: No Ticket Details Yet", name: ticketsTbaLabel, widget: string, hint: "Replaces Get Tickets while a show has dates but no price, no Ludus show number and no on-sale date." }
+          - { label: "Ticket Button: Opens Ludus", name: ludusTicketLabel, widget: string, hint: "On ticket buttons that go straight to a show's page on Ludus." }
+          - { label: "Ludus Form Note", name: ludusFormNote, widget: string, hint: "Under buttons that open a Ludus sign-up form, such as audition updates." }
           - { label: "Screen Readers: New Tab Warning", name: newTabLabel, widget: string, hint: "Read aloud after links that open in a new tab, e.g. (opens in new tab). Not visible on screen." }
           - { label: "Screen Readers: Ticketing Frame Name", name: ludusWidgetTitle, widget: string, hint: "Read aloud for the Ludus ticket box on the Tickets page, e.g. Buy tickets through Ludus. Not visible on screen." }
           - { label: "Screen Readers: Email Sign-Up Frame Name", name: ludusSubscribeTitle, widget: string, hint: "Read aloud for the Ludus form on the Newsletter page. Not visible on screen." }
           - { label: "Tickets Page: How Buying Works", name: buyOnlineNote, widget: text, required: false, hint: "Above the Ludus ticket box. Say what to do and how tickets arrive." }
           - { label: "Tickets Page: If the Ticket Box Does Not Show", name: buyOnlineTrouble, widget: string, hint: "Followed by a link that opens Ludus directly." }
+          - { label: "Tickets Page: Online Ticketing Line (nothing on sale)", name: buyOnlineQuiet, widget: string, hint: "Comes before the link to Ludus while no show is on sale." }
+          - { label: "After a Form Is Sent: Heading", name: formThanksTitle, widget: string }
+          - { label: "After a Form Is Sent: Text", name: formThanksText, widget: string, hint: "{phone} and {email} are replaced with the box office details. Do not promise a reply time you cannot keep." }
           - { label: "Postponed or Cancelled: Ticket Holder Note", name: ticketHolderNote, widget: string, required: false, hint: "Shown on the page of a postponed or cancelled show. {phone} and {email} are replaced with the box office details." }
           - { label: "Privacy & Terms Pages: “Effective” Label", name: legalEffectiveLabel, widget: string }
           - { label: "Privacy & Terms Pages: “Version” Label", name: legalVersionLabel, widget: string }

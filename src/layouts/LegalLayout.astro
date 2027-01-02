@@ -39,13 +39,13 @@ const metaLine = page.effectiveDate
   <SkipLink />
   <NavBar />
   <div class="mx-auto grid max-w-(--container-max) gap-8 px-4 py-10 md:grid-cols-[1fr_240px]">
-    <main id="main-content" class="prose max-w-none">
-      <h1 class="font-heading text-base-content">{page.title}</h1>
-      {metaLine && <p class="text-base-content/70 text-sm not-prose -mt-4 mb-8">{metaLine}</p>}
+    <main id="main-content" class="legal-copy max-w-[72ch]">
+      <h1 class="h-sign text-base-content">{page.title}</h1>
+      {metaLine && <p class="text-base-content/70 text-sm">{metaLine}</p>}
       <slot />
-    </main>
+      <BackToTop />
+  </main>
     <TocSidebar headings={headings} />
   </div>
-  <BackToTop />
   <Footer />
 </BaseLayout>

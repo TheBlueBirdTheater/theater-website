@@ -1,54 +1,31 @@
 ---
 /**
- * "Coming up in 2027": the year at a glance, directly under the homepage hero. Dated shows and
+ * "Coming up in 2027": the year at a glance as a row of tickets, directly under the homepage hero. Dated shows and
  * events come from their own collections; regular dates such as board meetings and Junior OPTP
  * auditions come from the homepage entry (CMS: Pages → Homepage → Regular Dates).
  */
 import { getEntry } from 'astro:content';
-import { listedDates } from '@utils/run';
-import { SALE_STATUS_LABEL } from '@utils/schedule';
-import { entryHref, getSale } from '@utils/shows';
+import Ticket from '@components/Ticket.astro';
+import { getComingUp } from '@utils/comingUp';
 import { getCurrentSeason } from '@utils/seasons';
-import { venueToday } from '@utils/showings';
-import { getUndatedWhatsOn, getUpcomingWhatsOn } from '@utils/whatsOn';
 
+interface Props {
+  /** Leave out meetings and auditions (the Tickets page). */
+  performancesOnly?: boolean;
+}
+
+const { performancesOnly } = Astro.props as Props;
 const { data: copy } = (await getEntry('homepage', 'homepage'))!;
-const today = venueToday();
-
-const regular = copy.comingUp
-  .filter((entry) => !entry.hideAfter || entry.hideAfter >= today)
-  .map(({ when, what, href }) => ({ when, what, href, status: undefined as string | undefined }));
-const productions = [...(await getUpcomingWhatsOn(8)), ...(await getUndatedWhatsOn())].map(({ entry }) => {
-  const { status } = getSale(entry);
-  return {
-    when: listedDates(entry),
-    what: entry.data.title,
-    href: entryHref(entry),
-    status: status && SALE_STATUS_LABEL[status],
-  };
-});
-const rows = [...regular, ...productions];
+const rows = await getComingUp({ performancesOnly });
 ---
 
 {rows.length > 0 && (
-  <section class="mx-auto max-w-(--container-max) px-5 py-8 md:px-8 md:py-14" aria-labelledby="coming-up">
-    <h2 id="coming-up" class="font-heading text-base-content text-display-sm font-semibold tracking-[-0.01em]">
-      {copy.comingUpTitle.replace('{year}', getCurrentSeason())}
-    </h2>
-    <ul class="mt-4">
-      {rows.map((row) => (
-        <li class="border-line grid gap-x-6 border-t py-3.5 md:grid-cols-[290px_1fr] md:items-baseline">
-          <span class="font-heading text-primary text-xl font-semibold">{row.when}</span>
-          <span>
-          {row.href ? (
-            <a href={row.href} class="text-base-content py-0.5 text-[1.0625rem] underline decoration-1 underline-offset-4 hover:decoration-2">{row.what}</a>
-          ) : (
-            <span class="text-[1.0625rem]">{row.what}</span>
-          )}
-          {row.status && <strong class="ml-2 font-semibold">{row.status}</strong>}
-          </span>
-        </li>
-      ))}
-    </ul>
+  <section class="tone-yellow overflow-hidden" aria-labelledby="coming-up">
+    <div class="mx-auto max-w-(--container-max) px-4 pt-11 pb-14 md:pt-15 md:pb-20">
+      <h2 id="coming-up" class="h-sign">{copy.comingUpTitle.replace('{year}', getCurrentSeason())}</h2>
+      <ul class="mt-7 grid gap-4.5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
+        {rows.map((row, i) => <Ticket stub={row.when} title={row.what} href={row.href} status={row.status} index={i} />)}
+      </ul>
+    </div>
   </section>
 )}

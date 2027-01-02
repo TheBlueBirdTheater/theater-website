@@ -26,11 +26,14 @@ import Button from '@components/Button.astro';
 import photo from '@assets/images/hero/hero-bg-desktop.png';
 import signPhone from '@assets/images/hero/hero-sign-phone.png';
 import signWide from '@assets/images/hero/hero-sign-wide.png';
+import { isLudusUrl } from '@data/venue';
 import { formatDate } from '@utils/dates';
 import { PHONE, WIDE_LEFT, WIDE_RIGHT, breakTitle, layoutSign, signDates, type SignLine } from '@utils/marquee';
 import { formatPrice } from '@utils/price';
-import { summarizeRun } from '@utils/run';
+import { soldOutLine, summarizeRun } from '@utils/run';
 import { SALE_STATUS_LABEL } from '@utils/schedule';
+import { getComingUp } from '@utils/comingUp';
+import { getCurrentSeason } from '@utils/seasons';
 import { entryHref, getSale } from '@utils/shows';
 import type { WhatsOnItem } from '@utils/whatsOn';
 
@@ -55,6 +58,7 @@ const next = (() => {
 
   return {
     title,
+    soldOut: soldOutLine(entry),
     href: entryHref(entry),
     run,
     price: ticketPrice ? formatPrice(ticketPrice, labels.ticketFeeNote) : sale.state === 'soldOut' ? '' : copy.heroPriceTba,
@@ -74,6 +78,9 @@ const next = (() => {
     },
   };
 })();
+
+/** Between shows, the second link leads to the list of plans just below when there is one. */
+const comingUp = next ? [] : await getComingUp();
 
 const sign = next?.sign ?? {
   phone: breakTitle(copy.heroQuietSign, PHONE),
@@ -162,6 +169,7 @@ const phoneSizes = '64vw';
         ) : (
           <><span class="inline-block">{next.run.day}</span> <span class="inline-block">{next.run.at}</span></>
         )}
+        {next.soldOut && <><br />{next.soldOut}</>}
         {next.price && <><br />{next.price}</>}
         {next.note && <><br />{next.note}</>}
       </p>
@@ -172,12 +180,14 @@ const phoneSizes = '64vw';
       {!next ? (
         <>
           <Button href="/newsletter/" variant="marquee" size="lg">{copy.heroNewsLabel}</Button>
-          <a href="/shows/archive/" class="marquee-hero__more">{copy.heroArchiveLabel}</a>
+          {comingUp.length > 0
+            ? <a href="#coming-up" class="marquee-hero__more">{copy.comingUpTitle.replace('{year}', getCurrentSeason())}</a>
+            : <a href="/shows/archive/" class="marquee-hero__more">{copy.heroArchiveLabel}</a>}
         </>
       ) : (
         <>
           {next.state === 'onSale' ? (
-            <Button href={next.ticketUrl} variant="marquee" size="lg" data-expires={next.expires}>{copy.heroTicketLabel}</Button>
+            <Button href={next.ticketUrl} variant="marquee" size="lg" data-expires={next.expires}>{isLudusUrl(next.ticketUrl) ? labels.ludusTicketLabel : copy.heroTicketLabel}</Button>
           ) : (
             <Button href={next.href} variant="marquee" size="lg">{copy.heroDetailsLabel}</Button>
           )}
@@ -269,7 +279,7 @@ const phoneSizes = '64vw';
     width: 100%;
     max-width: 520px;
     margin-inline: auto;
-    padding: calc(var(--s) * 0.42) 20px 28px;
+    padding: calc(var(--s) * 0.42) 16px 28px;
     text-align: center;
   }
 
@@ -352,8 +362,8 @@ const phoneSizes = '64vw';
       grid-template-columns: 1fr auto;
       gap: 12px 32px;
       align-items: center;
-      max-width: min(1180px, 100%);
-      padding: calc(var(--s) * 0.186) 32px 36px;
+      max-width: min(var(--container-max), 100%);
+      padding: calc(var(--s) * 0.186) 16px 36px;
       text-align: left;
     }
 
@@ -372,7 +382,7 @@ const phoneSizes = '64vw';
     }
 
     .marquee-hero__actions :global(.btn) {
-      padding-inline: 32px;
+      padding-inline: 16px;
     }
   }
 

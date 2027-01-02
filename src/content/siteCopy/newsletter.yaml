@@ -1,7 +1,7 @@
 # Newsletter section (homepage) and /newsletter/ page. Edit in the CMS under Pages → Newsletter.
-newsletterEyebrow: "Stay In The Loop"
 newsletterTitle: "Get show announcements in your inbox"
 newsletterDescription: "New shows, ticket on-sales, and audition dates. No spam."
 newsletterCtaLabel: "Sign Up for Updates"
+newsletterFacebookLabel: "Follow Us on Facebook"
 newsletterTrouble: "Form not showing? Email {email} or call {phone} and ask to join the list."
 newsletterPageTitle: "Newsletter"

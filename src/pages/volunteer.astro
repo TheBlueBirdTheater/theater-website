@@ -1,13 +1,15 @@
 ---
+import PageHead from '@components/PageHead.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
+import Ticket from '@components/Ticket.astro';
 import SectionHeading from '@components/SectionHeading.astro';
 import Button from '@components/Button.astro';
 import { buildBreadcrumbSchema } from '@utils/schema';
 import { getEntry } from 'astro:content';
 
 const { data: getInvolved } = (await getEntry('getInvolved', 'getInvolved'))!;
-const { roles, steps, signUpUrl, signUpLabel, pageTitle, intro, ogImage, membershipFormUrl, membershipFormLabel } = getInvolved;
+const { roles, steps, signUpUrl, signUpLabel, contactLabel, rolesTitle, pageTitle, intro, ogImage, membershipFormUrl, membershipFormLabel } = getInvolved;
 
 const breadcrumbSchema = buildBreadcrumbSchema([
   { name: 'Home', url: '/' },
@@ -18,33 +20,28 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 <DefaultLayout title="Get Involved" description="Volunteer with OPTP: ushering, sets, costumes, box office, and more." image={ogImage} imageAlt="Blue Bird Theatre, home of the Orangeburg Part-Time Players in Orangeburg, SC">
   <Schema schema={breadcrumbSchema} />
 
-  <div class="mx-auto max-w-(--container-narrow) px-4 py-16 text-center">
-    <SectionHeading eyebrow="Get Involved" title={pageTitle} align="center" level="h1" />
-    {intro && <p class="font-body text-base-content mx-auto mt-4 max-w-160 text-lead">{intro}</p>}
-  </div>
+  <PageHead sign="Volunteer" tone="pink" lead={pageTitle} intro={intro}>
+    <Button href="/contact/?about=volunteer#message" size="lg" class="mt-5">{contactLabel}</Button>
+  </PageHead>
 
-  <div class="mx-auto max-w-250 px-4 pb-16">
-    <SectionHeading eyebrow="Behind The Scenes" title="Volunteer roles" />
-    <div class="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {roles.map((role) => (
-        <div class="border-line rounded-md border bg-base-100 p-5.5">
-          <h3 class="font-heading text-base-content font-semibold">{role.title}</h3>
-          <p class="font-body text-base-content/70 mt-2">{role.description}</p>
-          <p class="font-body text-primary mt-2 text-eyebrow">{role.commitment}</p>
-        </div>
-      ))}
+  <section class="tone-yellow overflow-hidden">
+    <div class="mx-auto max-w-(--container-max) px-4 pt-11 pb-14 md:pt-15 md:pb-19">
+      <h2 class="h-sign">{rolesTitle}</h2>
+      <ul class="mt-7 grid gap-4.5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+        {roles.map((role, i) => <Ticket stub={role.commitment} title={role.title} text={role.description} href={role.href ?? `/contact/?about=volunteer&job=${i + 1}#message`} index={i} headingLevel="h3" />)}
+      </ul>
     </div>
-  </div>
+  </section>
 
-  <div class="mx-auto max-w-250 px-4 pb-20">
-    <h2 class="font-heading text-base-content text-2xl font-bold">How to Get Involved</h2>
-    <ol class="mt-6 space-y-4">
+  <div class="mx-auto max-w-(--container-max) px-4 py-12 md:py-17">
+    <SectionHeading title="How to get involved" />
+    <ol class="mt-7 grid gap-x-14 gap-y-8 md:grid-cols-2">
       {steps.map((step, index) => (
-        <li class="flex gap-4">
-          <span class="font-heading text-primary text-xl font-bold">{index + 1}</span>
-          <div>
-            <p class="font-body text-base-content font-semibold">{step.title}</p>
-            <p class="font-body text-base-content/70">{step.description}</p>
+        <li class="flex gap-5">
+          <span class="font-marquee text-marquee-red w-[max(2.25rem,0.5em)] shrink-0 text-[min(4rem,18vw)] leading-[0.9] font-bold" aria-hidden="true">{index + 1}</span>
+          <div class="min-w-0">
+            <h3 class="font-marquee text-base-content text-2xl leading-snug font-semibold">{step.title}</h3>
+            <p class="font-body text-base-content mt-1 max-w-[56ch]">{step.description}</p>
           </div>
         </li>
       ))}
@@ -55,10 +52,10 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     )}
 
     <div class="mt-10 flex flex-wrap gap-3">
-      <Button href={signUpUrl} variant="primary">{signUpLabel}</Button>
-      <Button href="/contact/" variant="secondary">Call or Email Us</Button>
+      <Button href="/contact/?about=volunteer#message">{contactLabel}</Button>
+      <Button href={signUpUrl} variant="secondary">{signUpLabel}</Button>
     </div>
-    <p class="font-body text-base-content/70 mt-4 text-sm">
+    <p class="font-body text-base-content mt-5">
       Volunteering with a Junior OPTP production? See the <a href="/junior-optp/" class="link link-primary">Junior OPTP page</a>.
       Prefer to support financially instead, or as well? Visit <a href="/donate/" class="link link-primary">Donate</a>.
     </p>

@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getEntry } from 'astro:content';
+import { getCollection, getEntry } from 'astro:content';
 import { listedDates } from '@utils/run';
 import { SALE_STATUS_LABEL } from '@utils/schedule';
 import { entryHref, getSale } from '@utils/shows';
@@ -46,7 +46,7 @@ export const GET: APIRoute = async () => {
 
   const optionalLines = [
     link('Show Archive', '/shows/archive/', 'Past productions from previous seasons.'),
-    link('Gallery', '/gallery/', 'Photos from past productions and events.'),
+    ...((await getCollection('gallery')).length > 0 ? [link('Gallery', '/gallery/', 'Photos from past productions and events.')] : []),
   ];
 
   const { data: siteSettings } = (await getEntry('siteSettings', 'siteSettings'))!;

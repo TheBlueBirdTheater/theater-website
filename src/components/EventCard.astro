@@ -37,13 +37,13 @@ const showBadge = archived ? status === 'cancelled' : !(status === 'upcoming' &&
     muted && 'card-muted',
   ]}
 >
-  <div class="border-line relative aspect-4/3 overflow-hidden border-b">
+  <div class="border-line bg-base-200 relative aspect-square overflow-hidden border-b">
     {data.image ? (
       <Image
         src={data.image}
         alt={data.imageAlt ?? data.title}
         {...CARD_IMAGE}
-        class="h-full w-full object-cover object-top"
+        class="h-full w-full object-contain"
       />
     ) : (
       <ImagePlaceholder label="Poster coming soon" class="h-full w-full" />
@@ -53,15 +53,10 @@ const showBadge = archived ? status === 'cancelled' : !(status === 'upcoming' &&
         <Badge status={status} />
       </div>
     )}
-    <div class="absolute top-3.5 right-3.5">
-      <span class="bg-base-100/90 border-line text-base-content/70 font-body text-tag inline-flex items-center rounded-full border px-2.5 py-1 font-semibold tracking-[0.09em] uppercase">
-        Hosted Event
-      </span>
-    </div>
   </div>
   <div class="flex flex-col gap-2 px-5.5 pt-5.5 pb-6">
-    <TitleTag class="font-heading text-base-content text-card-title font-semibold tracking-[-0.01em]">{data.title}</TitleTag>
-    {data.host && <p class="font-body text-base-content/70 text-sm italic">Presented by {data.host}</p>}
+    <TitleTag class="font-marquee text-base-content text-2xl leading-tight font-semibold text-balance">{data.title}</TitleTag>
+    <p class="font-body text-base-content/70 text-sm italic">{data.host ? `Presented by ${data.host}` : 'Hosted event'}</p>
     <p class="font-body text-base-content mt-1 text-sm font-medium">
       {listedDates(event)}
       {singleDateTimes && singleDateTimes.length > 0 && ` · ${singleDateTimes.map((t) => formatTime(t.time)).join(' & ')}`}

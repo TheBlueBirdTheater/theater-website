@@ -1,4 +1,5 @@
 ---
+import PageHead from '@components/PageHead.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
 import NewsletterSignup from '@components/NewsletterSignup.astro';
@@ -15,5 +16,6 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 
 <DefaultLayout title={newsletter.newsletterPageTitle} description={newsletter.newsletterDescription}>
   <Schema schema={breadcrumbSchema} />
-  <NewsletterSignup embed level="h1" />
+  <PageHead tone="blue" sign={newsletter.newsletterPageTitle} lead={newsletter.newsletterTitle} intro={newsletter.newsletterDescription} />
+  <NewsletterSignup embed />
 </DefaultLayout>

@@ -1,30 +1,19 @@
 ---
-import { Image } from 'astro:assets';
-import SectionHeading from '@components/SectionHeading.astro';
+import PhotoSplit from '@components/PhotoSplit.astro';
 import Button from '@components/Button.astro';
-import theaterFront from '@assets/images/bluebird-front.png';
+import storefront from '@assets/images/rentals/venue-3.jpg';
 import { getEntry } from 'astro:content';
 
 const { data: history } = (await getEntry('history', 'history'))!;
 const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
 ---
 
-<section class="mx-auto max-w-(--container-max) px-4 py-16" data-reveal>
-  <div class="grid items-center gap-12 md:grid-cols-[1.1fr_0.9fr]">
-    <div>
-      {/* Faint decorative watermark. Drawn as CSS content so it isn't text: decoration is exempt
-          from contrast rules (WCAG 1.4.3), but automated checkers flag real text at 10% opacity. */}
-      <div
-        class="font-heading text-primary/10 mb-3 text-display-lg leading-none font-bold before:content-[attr(data-year)]"
-        data-year="1981"
-        aria-hidden="true"
-      ></div>
-      <SectionHeading eyebrow={homepage.historyBannerEyebrow} title={homepage.historyBannerTitle} />
-      <p class="font-body text-base-content mt-4 max-w-170 text-lead">{history.intro}</p>
-      <Button href="/about/" variant="primary" class="mt-6">Read Our Story</Button>
-    </div>
-    <div class="border-line overflow-hidden rounded-lg border shadow-card justify-self-center">
-      <Image src={theaterFront} alt="The Blue Bird Theatre marquee and storefront" format="webp" class="aspect-square w-full object-cover" />
-    </div>
-  </div>
-</section>
+<PhotoSplit
+  tone="red"
+  image={storefront}
+  alt="The Blue Bird Theatre's red marquee and front doors on Russell Street"
+  title={homepage.historyBannerTitle}
+  text={history.intro}
+>
+  <Button href="/about/" variant="marquee" size="lg">Read Our Story</Button>
+</PhotoSplit>

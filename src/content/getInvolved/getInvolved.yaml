@@ -1,19 +1,25 @@
 signUpUrl: "https://www.facebook.com/BluebirdtheatreOrangeburgSC"
 signUpLabel: "Find Us on Facebook"
+contactLabel: "Tell Us You Want to Help"
+rolesTitle: "Pick a job"
 pageTitle: "OPTP runs on volunteers"
 intro: "Each production at the Blue Bird is a labor of love, and volunteers keep the show going. No experience is necessary, and there is a place for every interest, both on stage and behind the scenes."
-homeTeaserEyebrow: "Get Involved"
 homeTeaserTitle: "There's a role for you at the Blue Bird"
+# The big color posters on the homepage. Keep each title to two to four short words.
 homeTeaserCards:
-  - title: Audition
+  - title: Get on stage
     description: "Join the cast or crew of an upcoming production. No experience necessary."
     href: /auditions/
     buttonLabel: Auditions
-  - title: Volunteer
+  - title: Lend a hand
     description: "Help backstage, front-of-house, or behind the scenes at the Blue Bird."
     href: /volunteer/
     buttonLabel: Volunteer
-  - title: Donate
+  - title: Rent the theatre
+    description: "Put your concert, recital, pageant, or community event under our marquee."
+    href: /rentals/
+    buttonLabel: Rentals
+  - title: Keep it going
     description: "Support the nonprofit that keeps this historic stage alive."
     href: /donate/
     buttonLabel: Donate
@@ -41,6 +47,7 @@ roles:
   - title: On Stage
     description: "Audition for a role and perform with the Orangeburg Part-Time Players. New performers of all experience levels are welcome."
     commitment: "Rehearsals plus the performance run"
+    href: /auditions/
     icon: star
 # Set membershipFormUrl to the printable form (PDF) to show a download link on /volunteer/.
 membershipFormLabel: "Download the printable membership form"
@@ -52,4 +59,4 @@ steps:
   - title: "Reach out or attend a meeting"
     description: "Contact us by phone, email, or Facebook, or drop in to an Executive Board meeting, held the first Thursday of every month at 7 p.m. at the theater. All are welcome."
   - title: "Join the OPTP"
-    description: "Become a member to support the theater and stay connected. Memberships can be purchased online or by mail."
+    description: "Become a member to support the theater and stay connected. Memberships can be purchased online or by mail. Call or email us for the form and current prices."

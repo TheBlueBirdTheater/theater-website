@@ -1,0 +1,35 @@
+---
+/** Homepage section: a photo to the edge of the screen, with its text beside it (below it on phones). */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import type { Tone } from '@utils/tones';
+
+interface Props {
+  image: ImageMetadata;
+  alt: string;
+  title: string;
+  text: string;
+  tone?: Tone;
+  /** CSS object-position, for photos whose subject is off-center. */
+  position?: string;
+}
+
+const { image, alt, title, text, tone = 'night', position } = Astro.props as Props;
+---
+
+<section class:list={['grid md:grid-cols-[1.2fr_1fr]', `tone-${tone}`]}>
+  <Image
+    src={image}
+    alt={alt}
+    format="webp"
+    widths={[420, 640, 860, 1200].filter((w) => w <= image.width)}
+    sizes="(min-width: 768px) 55vw, 100vw"
+    class="aspect-3/2 h-full w-full object-cover md:aspect-auto md:h-0 md:min-h-[max(100%,28rem)]"
+    style={position && `object-position: ${position}`}
+  />
+  <div class="self-center px-4 pt-8 pb-11 md:py-14 md:pr-[max(1rem,calc((100vw-var(--container-max))/2+1rem))] md:pl-[clamp(1.5rem,4vw,3.5rem)]">
+    <h2 class="h-sign">{title}</h2>
+    <p class="font-body mt-4 max-w-[60ch] text-lead">{text}</p>
+    <div class="mt-6"><slot /></div>
+  </div>
+</section>

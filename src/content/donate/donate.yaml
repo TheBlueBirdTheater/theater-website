@@ -1,6 +1,6 @@
 donationPlatformUrl: "https://optp.ludus.com/donate.php"
 pageTitle: "Keep the curtain up at the Blue Bird"
-amountHelperText: "Select an amount as a starting point; you'll choose the final amount on the giving platform."
+amountHelperText: "Giving happens on Ludus, our ticketing provider. Pick any level to open it, then choose your final amount there."
 # Confirmed current — payments go to the treasurer for deposit. Rendered on the Donate page
 # as a Cash App link (https://cash.app/<handle>).
 cashApp: "$OPTP1981"

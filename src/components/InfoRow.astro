@@ -1,34 +1,20 @@
 ---
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import Icon from '@components/Icon.astro';
-
 interface Props {
-  icon?: string;
-  iconDef?: IconDefinition;
   label: string;
   value: string;
   href?: string;
-  /** 'dark' for rows on a navy (bg-primary) card: the default charcoal text is unreadable there. */
-  tone?: 'light' | 'dark';
+  /** On a block of poster color: takes the text color of the block. */
+  onColor?: boolean;
 }
 
-const { icon = '◆', iconDef, label, value, href, tone = 'light' } = Astro.props as Props;
-const dark = tone === 'dark';
-const iconColor = dark ? 'text-secondary-accessible' : 'text-primary';
+const { label, value, href, onColor = false } = Astro.props as Props;
 ---
 
-<div class="font-body flex items-start gap-3">
-  {iconDef ? (
-    <Icon icon={iconDef} class={`${iconColor} mt-0.5 h-4.5 w-4.5 shrink-0`} />
+<div class="font-body">
+  <div class:list={['font-marquee text-xl leading-snug font-semibold', !onColor && 'text-primary']}>{label}</div>
+  {href ? (
+    <a href={href} class="link link-primary inline-block py-1 [overflow-wrap:anywhere]">{value}</a>
   ) : (
-    <span aria-hidden="true" class:list={[iconColor, 'w-5.5 shrink-0 text-center text-callout leading-[1.4]']}>{icon}</span>
+    <div class:list={[!onColor && 'text-base-content']}>{value}</div>
   )}
-  <div>
-    <div class:list={[dark ? 'text-secondary-accessible' : 'text-base-content/70', 'mb-0.5 text-eyebrow tracking-[0.09em] uppercase']}>{label}</div>
-    {href ? (
-      <a href={href} class:list={['link text-base font-medium', dark ? 'text-primary-content' : 'link-primary']}>{value}</a>
-    ) : (
-      <div class:list={[dark ? 'text-primary-content' : 'text-base-content', 'text-base font-medium']}>{value}</div>
-    )}
-  </div>
 </div>

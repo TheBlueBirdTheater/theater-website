@@ -1,4 +1,5 @@
 ---
+import PageHead from '@components/PageHead.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
 import ShowCard from '@components/ShowCard.astro';
@@ -53,9 +54,9 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 >
   <Schema schema={breadcrumbSchema} />
 
-  <div class="mx-auto max-w-(--container-max) px-4 py-14">
-    <SectionHeading eyebrow="Past Seasons" title="From the Archives" level="h1" />
+  <PageHead tone="purple" sign="Past Shows" intro="Shows and events from past seasons at the Blue Bird Theatre." />
 
+  <div class="mx-auto max-w-(--container-max) px-4 py-12 md:py-16">
     {seasonGroups.length === 0 ? (
       <p class="font-body text-base-content mt-4">
         No past seasons to show yet. Check back after the current season wraps up.
@@ -63,7 +64,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     ) : (
       seasonGroups.map((group, i) => (
         <div class:list={[i > 0 && 'mt-14']}>
-          <h2 class="font-heading text-base-content text-display-sm font-semibold">{group.season} Season</h2>
+          <SectionHeading title={`${group.season} season`} />
           <div class="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {group.shows.map((show, idx) => (
               <div data-reveal data-reveal-delay={Math.min(idx, 5) * 80}>

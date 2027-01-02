@@ -1,4 +1,5 @@
 ---
+import PageHead from '@components/PageHead.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
 import AuditionNotice from '@components/AuditionNotice.astro';
@@ -38,25 +39,15 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 >
   <Schema schema={breadcrumbSchema} />
 
-  <div class="mx-auto max-w-(--container-narrow) px-4 py-16 text-center">
-    <p class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Auditions</p>
-    <h1 class="font-heading text-base-content mt-2 text-display-sm font-semibold">Auditions for {data.title}</h1>
-  </div>
+  <PageHead sign="Audition" tone="purple" lead={data.title} intro={active ? undefined : 'This audition period has closed.'}>
+    {!active && <Button href="/auditions/" variant="marquee" size="lg" class="mt-5">See Current Auditions</Button>}
+  </PageHead>
 
-  <div class="mx-auto max-w-(--container-narrow) px-4 pb-20">
-    {active ? (
-      <AuditionNotice title={data.title} auditions={auditions} fallbackContactEmail={contact.email} />
-    ) : (
-      <div class="border-line rounded-lg border bg-base-100 p-8 text-center shadow-card">
-        <p class="font-body text-base-content">This audition period has closed.</p>
-        <p class="font-body text-base-content/70 mt-2">
-          Check the <a href="/auditions/" class="link">Auditions page</a> for current opportunities.
-        </p>
-      </div>
-    )}
+  <div class="mx-auto max-w-(--container-max) px-4 py-12 [&>*]:max-w-(--container-narrow)">
+    {active && <AuditionNotice title={data.title} auditions={auditions} fallbackContactEmail={contact.email} />}
 
-    <div class="mt-8 flex justify-center">
-      <Button href={entryHref(entry)} variant="ghost">More About {data.title}</Button>
+    <div class:list={['flex', active && 'mt-8']}>
+      <Button href={entryHref(entry)} variant="secondary">More About {data.title}</Button>
     </div>
   </div>
 </DefaultLayout>

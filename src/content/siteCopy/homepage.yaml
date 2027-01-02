@@ -1,9 +1,5 @@
-# Homepage text: opening section, welcome section, history banner and "know before you go" strip.
+# Homepage text: opening section, history banner and "know before you go" strip.
 # Edit in the CMS under Pages → Homepage.
-# Welcome section, above the numbers.
-heroEyebrow: "OPTP · Est. 1981"
-heroTitle: "Orangeburg’s Home for Live Theater"
-heroDescription: "The Orangeburg Part-Time Players have brought community-powered plays and musicals to Orangeburg since 1981, and today call the historic Blue Bird Theatre home."
 # Opening section. The title, dates and price on it come from the next show or event.
 heroSignNext: "Next Show"
 heroSignPlaying: "Now Playing"
@@ -12,16 +8,16 @@ heroDetailsLabel: "See show details"
 heroNewsLabel: "Email me show news"
 heroPriceTba: "Price to be announced"
 # Shown instead while no show or event has a date.
-heroQuietSign: "See You Next Season"
+heroQuietSign: "See You Soon"
 heroQuietSignRight: "Dates Coming Soon"
 heroQuietTitle: "The next show is being planned"
-heroQuietText: "No dates are on the calendar yet. Join our email list to hear when one is set."
+heroQuietText: "Orangeburg’s community theater has no dates on the calendar yet. Join our email list to hear when one is set."
 heroArchiveLabel: "Browse past shows"
+# Above the next show's title, on the red curtain.
+nextOnStageLabel: "Next on stage"
 # List under the opening section. Shows and events are added to it automatically.
 comingUpTitle: "Coming up in {year}"
 comingUp:
-  - when: "First Thursday, every month"
-    what: "Open board meeting, 7:00 PM. All are welcome."
   - when: "Late April or early May"
     what: "Junior OPTP auditions, ages 6 to 18"
     href: "/junior-optp/"
@@ -29,7 +25,12 @@ comingUp:
   - when: "Last weekend of July"
     what: "Junior OPTP summer production"
     href: "/junior-optp/"
+    performance: true
     hideAfter: "2027-08-01"
-historyBannerEyebrow: "OPTP Since 1981"
+  - when: "First Thursday, every month"
+    what: "Open board meeting, 7:00 PM. All are welcome."
+# Posters of the last season that has at least three. {year} is that season.
+posterWallTitle: "On our stage in {year}"
+posterWallButton: "Browse past shows"
 historyBannerTitle: "Community theater at the heart of Orangeburg"
-venueInfoStripTitle: "Everything you need to know before curtain"
+venueInfoStripTitle: "Before you come"

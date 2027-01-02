@@ -24,11 +24,11 @@ const tba = !auditions.auditionDates || auditions.auditionDates.length === 0;
 <div class="border-line hover-lift rounded-lg border bg-base-100 p-8 shadow-card">
   <p class="font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase">Auditioning Now</p>
   {href ? (
-    <h2 class="font-heading text-base-content mt-2 text-feature font-semibold">
+    <h2 class="h-sign-sm text-base-content mt-2">
       <a href={href} class="link link-hover">{title}</a>
     </h2>
   ) : (
-    <h2 class="font-heading text-base-content mt-2 text-feature font-semibold">{title}</h2>
+    <h2 class="h-sign-sm text-base-content mt-2">{title}</h2>
   )}
 
   <div class="mt-5 flex flex-col gap-3.5">

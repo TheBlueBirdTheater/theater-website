@@ -1,6 +1,7 @@
 ---
 import { hasTicketsOnSale } from '@utils/whatsOn';
 import { Image } from "astro:assets";
+import { getEntry } from "astro:content";
 import { faBars, faXmark } from "@fortawesome/free-solid-svg-icons";
 import Icon from "@components/Icon.astro";
 import Button from "@components/Button.astro";
@@ -24,6 +25,8 @@ const venueInfoLinks = [
   { href: "/rentals/", label: "Rentals" },
   { href: "/contact/", label: "Contact" },
 ];
+
+const { data: contact } = (await getEntry('contact', 'contact'))!;
 
 const currentPath = Astro.url.pathname;
 const isActive = (href: string) =>
@@ -60,19 +63,19 @@ const ticketsVariant = (await hasTicketsOnSale()) ? 'marquee' : 'outline-inverse
       <a
         href="/"
         class="flex min-h-11 items-center gap-2"
-        aria-label="Blue Bird Theatre home"
       >
         <Image
           src={logoMark}
-          alt="Blue Bird Theatre logo"
+          alt=""
           width={40}
           height={40}
           class="brightness-0 invert max-[22.4rem]:hidden"
         />
         <span
-          class="font-heading text-base-100 text-[min(1.125rem,5vw)] font-semibold whitespace-nowrap sm:text-[min(1.25rem,5vw)]"
+          class="font-heading text-base-100 text-[min(1.125rem,5vw)] leading-tight font-semibold whitespace-nowrap sm:text-[min(1.25rem,5vw)]"
         >
           Blue Bird Theatre
+          <span class="font-body text-light-blue-tint block text-[min(0.8125rem,3.75vw)] leading-tight font-medium">{contact.address.city}, {contact.address.state}</span>
         </span>
       </a>
     </div>
@@ -192,15 +195,15 @@ const ticketsVariant = (await hasTicketsOnSale()) ? 'marquee' : 'outline-inverse
       <Button href="/tickets/" variant={ticketsVariant} size="sm" class="min-h-11">Get Tickets</Button>
     </nav>
     <div class="navbar-end ml-auto w-auto gap-[min(0.5rem,2vw)] lg:hidden">
-      <Button href="/tickets/" variant={ticketsVariant} size="sm" class="[:has(>[data-mobile-menu][open])>&]:invisible min-h-11 max-sm:px-[min(0.75rem,3vw)] max-sm:text-[min(0.75rem,4vw)]">Tickets</Button>
+      <Button href="/tickets/" variant={ticketsVariant} size="sm" class="[:has(>[data-mobile-menu][open])>&]:invisible min-h-11 max-sm:px-[min(0.75rem,3vw)] max-sm:text-[min(0.875rem,4vw)]">Tickets</Button>
       <details class="group" data-mobile-menu>
         <summary
           class="btn btn-ghost btn-square text-base-100 hover:bg-base-100/10 hover:border-transparent focus-visible:bg-base-100/10 h-11 w-[min(2.75rem,14vw)] min-h-0 list-none flex-col gap-0.5 [&::-webkit-details-marker]:hidden"
         >
           <Icon icon={faBars} class="h-5 w-5 group-open:hidden" />
           <Icon icon={faXmark} class="hidden h-5 w-5 group-open:block" />
-          <span class="font-body text-[min(0.75rem,3.75vw)] leading-none font-semibold group-open:hidden">Menu</span>
-          <span class="font-body hidden text-[min(0.75rem,3.75vw)] leading-none font-semibold group-open:block">Close<span class="sr-only"> menu</span></span>
+          <span class="font-body text-[min(0.8125rem,3.75vw)] leading-none font-semibold group-open:hidden">Menu</span>
+          <span class="font-body hidden text-[min(0.8125rem,3.75vw)] leading-none font-semibold group-open:block">Close<span class="sr-only"> menu</span></span>
         </summary>
         {/* Hangs from the header, so the theatre's name stays in view. 100% here is the header's own height. */}
         <div data-menu-backdrop class="menu-panel absolute inset-x-0 top-full h-[calc(100dvh-100%)] sm:bg-hero-night/70">

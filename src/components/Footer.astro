@@ -19,17 +19,17 @@ const { line1, city, state, zip } = contact.address;
 const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(`${line1}, ${city}, ${state} ${zip}`)}`;
 
 const linkClass =
-  "text-light-blue-tint hover:text-secondary-accessible text-sm no-underline";
-const contactRowClass = `${linkClass} flex items-start gap-2.5`;
+  "text-light-blue-tint hover:text-secondary-accessible inline-block py-0.5 text-sm no-underline";
+const contactRowClass = `${linkClass.replace('inline-block ', '')} flex items-start gap-2.5`;
 const contactIconClass =
   "mt-0.5 h-3.5 w-3.5 shrink-0 text-secondary-accessible";
 ---
 
-<footer class="bg-primary text-primary-content">
+<footer class="bg-hero-night text-base-100">
   <div
-    class="mx-auto grid max-w-(--container-max) gap-10 px-4 pt-14 pb-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]"
+    class="mx-auto grid max-w-(--container-max) grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-x-4 gap-y-9 px-4 py-12 sm:grid-cols-2 sm:gap-10 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]"
   >
-    <div data-reveal data-reveal-delay="0">
+    <div class="col-span-full sm:col-span-1" data-reveal data-reveal-delay="0">
       <div class="mb-3.5 flex items-center gap-3.5">
         <Image src={logo} alt="Blue Bird Theatre logo" width={40} height={60} />
         <div>
@@ -50,13 +50,13 @@ const contactIconClass =
     <nav data-reveal data-reveal-delay="80" aria-labelledby="footer-nav-explore">
       <h2
         id="footer-nav-explore"
-        class="font-body mb-3.5 text-eyebrow font-semibold tracking-[0.09em] text-secondary-accessible uppercase"
+        class="font-marquee mb-3.5 text-xl font-semibold text-marquee-gold"
       >
         Explore
       </h2>
       <div class="flex flex-col gap-2">
         <a href="/" class={linkClass}>Home</a>
-        <a href="/shows/" class={linkClass}>Current Season</a>
+        <a href="/shows/" class={linkClass}>Shows</a>
         <a href="/tickets/" class={linkClass}>Tickets</a>
         <a href="/visit/" class={linkClass}>Visit</a>
         <a href="/rentals/" class={linkClass}>Rentals</a>
@@ -68,7 +68,7 @@ const contactIconClass =
     <nav data-reveal data-reveal-delay="160" aria-labelledby="footer-nav-involved">
       <h2
         id="footer-nav-involved"
-        class="font-body mb-3.5 text-eyebrow font-semibold tracking-[0.09em] text-secondary-accessible uppercase"
+        class="font-marquee mb-3.5 text-xl font-semibold text-marquee-gold"
       >
         Get Involved
       </h2>
@@ -76,14 +76,14 @@ const contactIconClass =
         <a href="/about/" class={linkClass}>About &amp; History</a>
         <a href="/junior-optp/" class={linkClass}>Junior OPTP</a>
         <a href="/auditions/" class={linkClass}>Auditions</a>
-        <a href="/volunteer/" class={linkClass}>Volunteering</a>
+        <a href="/volunteer/" class={linkClass}>Volunteer</a>
         <a href="/donate/" class={linkClass}>Donate</a>
       </div>
     </nav>
-    <nav data-reveal data-reveal-delay="240" aria-labelledby="footer-nav-contact">
+    <nav class="col-span-full sm:col-span-1" data-reveal data-reveal-delay="240" aria-labelledby="footer-nav-contact">
       <h2
         id="footer-nav-contact"
-        class="font-body text-eyebrow font-semibold tracking-[0.09em] text-secondary-accessible uppercase"
+        class="font-marquee text-xl font-semibold text-marquee-gold"
       >
         Contact
       </h2>
@@ -134,7 +134,7 @@ const contactIconClass =
       <span
         >© 1981–{currentYear} Orangeburg Part-Time Players, {footer.footerCopyrightNote}</span
       >
-      <div class="flex gap-5">
+      <div class="flex shrink-0 gap-5">
         <a href="/privacy/" class={linkClass}>Privacy Policy</a>
         <a href="/terms/" class={linkClass}>Terms</a>
       </div>

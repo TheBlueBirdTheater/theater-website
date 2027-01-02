@@ -1,23 +1,97 @@
 ---
-import SectionHeading from '@components/SectionHeading.astro';
-import Button from '@components/Button.astro';
+/**
+ * The homepage's doors: one poster per kind of visitor, each in letters as wide as the poster.
+ * Words, links and order come from the CMS (Pages → Get Involved → Homepage Cards).
+ */
 import { getEntry } from 'astro:content';
+import type { Tone } from '@utils/tones';
 
 const { data: getInvolved } = (await getEntry('getInvolved', 'getInvolved'))!;
 const cards = getInvolved.homeTeaserCards ?? [];
+/** The colors of the pages they open: Auditions, Volunteer, Rentals, Donate. */
+const tones: Tone[] = ['purple', 'pink', 'blue', 'red'];
+
+/** Letter size that lets the longest word fill the poster: a capital is about half as wide as it is tall. */
+const letterSize = (title: string) => Math.min(27, Math.floor(168 / Math.max(...title.split(/\s+/).map((word) => word.length))));
 ---
 
-<section class="bg-base-200">
-  <div class="mx-auto max-w-(--container-max) px-4 py-16">
-    <SectionHeading eyebrow={getInvolved.homeTeaserEyebrow} title={getInvolved.homeTeaserTitle} />
-    <div class="mt-8 grid gap-6 sm:grid-cols-3">
+{cards.length > 0 && (
+  <section aria-labelledby="doors">
+    <h2 id="doors" class="sr-only">{getInvolved.homeTeaserTitle}</h2>
+    <ul class="doors" style={`--columns: ${cards.length > 4 ? Math.ceil(cards.length / 2) : cards.length}`}>
       {cards.map((card, i) => (
-        <div class="border-line bg-base-100 hover-lift rounded-lg border p-6 shadow-card" data-reveal data-reveal-delay={i * 80}>
-          <h3 class="font-heading text-base-content text-lg font-semibold">{card.title}</h3>
-          <p class="font-body text-base-content/70 mt-2 text-sm">{card.description}</p>
-          <Button href={card.href} variant="secondary" size="sm" class="mt-4">{card.buttonLabel}</Button>
-        </div>
+        <li class={`door tone-${tones[i % tones.length]}`}>
+          <h3 class="letters" style={`--size: ${letterSize(card.title)}cqi`}><a href={card.href}>{card.title}</a></h3>
+          <div class="font-body mt-auto pt-6">
+            <p class="max-w-[34ch] sm:text-lead">{card.description}</p>
+            <p class="mt-3 font-semibold underline decoration-2 underline-offset-4" aria-hidden="true">{card.buttonLabel}</p>
+          </div>
+        </li>
       ))}
-    </div>
-  </div>
-</section>
+    </ul>
+  </section>
+)}
+
+<style>
+  .doors {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  }
+
+  @media (min-width: 640px) and (max-width: 1023.98px) {
+    .doors {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* No blank square beside an odd one out. */
+  @media (max-width: 1023.98px) {
+    .door:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .doors {
+      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    }
+  }
+
+  .door {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.75rem clamp(1rem, 2.2vw, 2rem) 2rem;
+    container-type: inline-size;
+  }
+
+  .letters {
+    font-family: var(--font-marquee);
+    font-size: min(var(--size), 8rem);
+    font-weight: 700;
+    line-height: 0.98;
+    text-transform: uppercase;
+    transform-origin: 0 100%;
+    transition: transform 250ms ease;
+  }
+
+  .door:is(:hover, :focus-within) .letters {
+    transform: rotate(-2deg) scale(1.02);
+  }
+
+  /* The whole poster is the link. */
+  .door a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  .door a:focus-visible {
+    outline: none;
+  }
+
+  .door:has(a:focus-visible) {
+    outline: 4px solid var(--on-tone);
+    outline-offset: -10px;
+  }
+</style>
