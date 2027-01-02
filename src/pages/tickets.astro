@@ -59,7 +59,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     {!anyOnSale && <Button href="/newsletter/" variant="marquee" size="lg" class="mt-5">{homepage.heroNewsLabel}</Button>}
   </PageHead>
 
-  <div class="mx-auto max-w-(--container-max) px-4 grid gap-x-14 gap-y-11 py-12 lg:grid-cols-[minmax(0,1fr)_21rem] lg:py-16">
+  <div class="mx-auto max-w-(--container-max) px-4 grid gap-x-14 gap-y-11 py-12 lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr] lg:py-16">
   <div class="min-w-0">
 
     {featured && featuredSale && (
@@ -124,7 +124,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 
     {/* Every ticket button without a Ludus show ID lands here (SITE_TICKETS_URL). With nothing on sale the
        box would be an empty frame, so only the link stays: Ludus can still sell classes or passes. */}
-    <div id="buy-online" class="mb-11">
+    <div id="buy-online">
       <h2 class="font-heading text-base-content text-2xl font-semibold mb-3">{anyOnSale ? 'Buy online' : 'Online ticketing'}</h2>
       {anyOnSale && labels.buyOnlineNote && <p class="font-body text-base-content mb-4">{labels.buyOnlineNote}</p>}
       <p class="font-body text-base-content">
@@ -133,16 +133,9 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       </p>
       {anyOnSale && <div class="mt-5"><LudusWidget sections="all" /></div>}
     </div>
-
-    {ticketFaqs.length > 0 && (
-      <div>
-        <h2 class="font-heading text-base-content text-2xl font-semibold mb-4">Ticket questions</h2>
-        <FaqList faqs={ticketFaqs} />
-      </div>
-    )}
   </div>
 
-  <aside class="bg-base-200 self-start rounded-md p-6">
+  <aside class="bg-base-200 self-start rounded-md p-6 lg:row-span-2">
     <h2 class="font-heading text-base-content text-2xl font-semibold">Prefer to call or email?</h2>
     <p class="font-body text-base-content mt-2">Reach the box office directly and we'll take care of you.</p>
     <div class="mt-4 grid gap-4">
@@ -150,5 +143,14 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       <InfoRow label="Email" value={contact.email} href={`mailto:${contact.email}`} />
     </div>
   </aside>
+
+  <div class="min-w-0">
+    {ticketFaqs.length > 0 && (
+      <div>
+        <h2 class="font-heading text-base-content text-2xl font-semibold mb-4">Ticket questions</h2>
+        <FaqList faqs={ticketFaqs} />
+      </div>
+    )}
+  </div>
   </div>
 </DefaultLayout>

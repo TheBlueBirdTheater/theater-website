@@ -1,4 +1,5 @@
 ---
+import { hasTicketsOnSale } from '@utils/whatsOn';
 import FaqList from '@components/FaqList.astro';
 import PageHead from '@components/PageHead.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
@@ -13,6 +14,7 @@ import { getVenueContact, THEATRE_NAME } from '@data/venue';
 import { getPinnedFaq } from '@utils/faqs';
 
 const contact = await getVenueContact();
+const anyOnSale = await hasTicketsOnSale();
 const parkingFaq = await getPinnedFaq('venue-parking');
 const showtimesFaq = await getPinnedFaq('tickets-showtimes');
 const venueFaqs = await getCollection('faqs', ({ data }) => data.category === 'Venue');
@@ -66,7 +68,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     </div>
 
     <div class="mt-10 flex flex-wrap gap-3">
-      <Button href="/tickets/" variant="primary">Get Tickets</Button>
+      <Button href={anyOnSale ? '/tickets/' : '/shows/'} variant="primary">{anyOnSale ? 'Get Tickets' : 'See What’s On'}</Button>
       <Button href="/contact/" variant="secondary">Contact the Box Office</Button>
     </div>
     </div>

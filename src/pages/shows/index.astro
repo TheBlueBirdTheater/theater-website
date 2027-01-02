@@ -29,6 +29,8 @@ const nextSeasonEvents = (await getCollection('events', ({ data }) => !data.draf
 
 const { data: extras } = (await getEntry('extras', 'extras'))!;
 const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
+/** With no dates the top of the page says so, and the line about other events moves down the page. */
+const anyDated = upcoming.some(({ entry }) => getSale(entry).showings.length > 0);
 const anyOnSale = await hasTicketsOnSale();
 
 const breadcrumbSchema = buildBreadcrumbSchema([
@@ -55,7 +57,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     />
   )}
 
-  <PageHead sign="What's On" intro={upcoming.some(({ entry }) => getSale(entry).showings.length > 0) ? extras.alsoAtTheBlueBird : homepage.heroQuietText}>
+  <PageHead sign="What's On" intro={anyDated ? extras.alsoAtTheBlueBird : homepage.heroQuietText}>
     {!anyOnSale && <Button href="/newsletter/" variant="marquee" size="lg" class="mt-5">{homepage.heroNewsLabel}</Button>}
   </PageHead>
 
@@ -121,7 +123,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       </div>
       <div>
         <h2 class="font-heading text-base-content text-2xl font-semibold">Your own event</h2>
-        <p class="font-body text-base-content mt-2 max-w-[60ch]">Interested in renting the Blue Bird Theatre for your own production or event?</p>
+        <p class="font-body text-base-content mt-2 max-w-[60ch]">{anyDated ? 'Interested in renting the Blue Bird Theatre for your own production or event?' : extras.alsoAtTheBlueBird}</p>
         <Button href="/rentals/" variant="secondary" class="mt-4">About Rentals</Button>
       </div>
     </div>

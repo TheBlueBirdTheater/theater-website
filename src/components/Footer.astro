@@ -19,8 +19,8 @@ const { line1, city, state, zip } = contact.address;
 const mapsUrl = `https://maps.google.com/?q=${encodeURIComponent(`${line1}, ${city}, ${state} ${zip}`)}`;
 
 const linkClass =
-  "text-light-blue-tint hover:text-secondary-accessible text-sm no-underline";
-const contactRowClass = `${linkClass} flex items-start gap-2.5`;
+  "text-light-blue-tint hover:text-secondary-accessible inline-block py-0.5 text-sm no-underline";
+const contactRowClass = `${linkClass.replace('inline-block ', '')} flex items-start gap-2.5`;
 const contactIconClass =
   "mt-0.5 h-3.5 w-3.5 shrink-0 text-secondary-accessible";
 ---
