@@ -1,5 +1,6 @@
 ---
-import Button from '@components/Button.astro';
+import NewsletterSignup from '@components/NewsletterSignup.astro';
+import PosterWall from '@components/PosterWall.astro';
 import PageHead from '@components/PageHead.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
@@ -35,8 +36,8 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 
   <PageHead tone="purple" sign="Gallery" intro={photos.length > 0 ? undefined : "Production photos coming soon."} />
 
+  {photos.length > 0 ? (
   <div class="mx-auto max-w-(--container-max) px-4 py-12">
-    {photos.length > 0 ? (
       <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
         {photos.map((photo, i) => (
           <button
@@ -58,10 +59,12 @@ const breadcrumbSchema = buildBreadcrumbSchema([
           </button>
         ))}
       </div>
-    ) : (
-      <Button href="/shows/archive/">See Past Shows</Button>
-    )}
   </div>
+  ) : (
+    <PosterWall />
+  )}
+
+  <NewsletterSignup />
 
   {photos.length > 0 && (
     <dialog id="gallery-lightbox" data-lightbox aria-label="Gallery photo, full size">

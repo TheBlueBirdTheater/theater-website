@@ -3,6 +3,8 @@ import { Image } from 'astro:assets';
 import storefront from '@assets/images/rentals/venue-3.jpg';
 import { hasTicketsOnSale } from '@utils/whatsOn';
 import FaqList from '@components/FaqList.astro';
+import NewsletterSignup from '@components/NewsletterSignup.astro';
+import PosterWall from '@components/PosterWall.astro';
 import PageHead from '@components/PageHead.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
@@ -84,4 +86,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       <div class="mt-5 max-w-(--container-narrow)"><FaqList faqs={venueFaqs} /></div>
     </div>
   )}
+
+  <PosterWall />
+  <NewsletterSignup />
 </DefaultLayout>

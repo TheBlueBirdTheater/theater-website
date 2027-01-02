@@ -6,10 +6,7 @@ import type { WhatsOnItem } from '@utils/whatsOn';
 
 interface Props {
   items: WhatsOnItem[];
-  class?: string;
 }
-
-const { class: className } = Astro.props as Props;
 
 const images = (Astro.props as Props).items
   .flatMap(({ entry }) => (isShow(entry) ? entry.data.posterImage : entry.data.image) ?? [])
@@ -17,7 +14,7 @@ const images = (Astro.props as Props).items
 ---
 
 {images.length === 3 && (
-  <div class:list={['fan', className]} aria-hidden="true">
+  <div class="fan" aria-hidden="true">
     {images.map((image, i) => (
       <Image src={image} alt="" format="webp" widths={[200, 320, 480]} sizes="(min-width: 768px) 240px, 42vw" loading="eager" class="pinned aspect-square bg-white object-cover object-top" style={`--tilt: ${[-9, 1, 9][i]}deg`} />
     ))}

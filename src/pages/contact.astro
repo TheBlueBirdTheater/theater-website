@@ -1,5 +1,6 @@
 ---
 import FaqList from '@components/FaqList.astro';
+import NewsletterSignup from '@components/NewsletterSignup.astro';
 import PageHead from '@components/PageHead.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
@@ -20,6 +21,7 @@ const FAQ_ORDER = ['Tickets', 'Auditions', 'Get Involved'];
 const faqs = (await getCollection('faqs', ({ data }) => data.category !== 'Venue')).sort(
   (a, b) => FAQ_ORDER.indexOf(a.data.category) - FAQ_ORDER.indexOf(b.data.category)
 );
+const { data: getInvolved } = (await getEntry('getInvolved', 'getInvolved'))!;
 /** What a message is about, so whoever opens the inbox can pass it on. Links elsewhere choose one with ?about=key. */
 const TOPICS = [
   { key: 'tickets', label: 'Tickets or a show' },
@@ -74,7 +76,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     </div>
     </div>
 
-    <div class="bg-base-200 self-start rounded-md p-6">
+    <div id="message" class="bg-base-200 self-start rounded-md p-6">
       <h2 class="h-sign-sm text-base-content">{contact.formHeading}</h2>
       <p class="font-body text-base-content mt-2">
         You can also call <a href={`tel:${contact.phone}`} class="link">{contact.phone}</a> or email{' '}
@@ -130,6 +132,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
           <textarea
             id="contact-inquiry-message"
             name="message"
+            data-jobs={JSON.stringify(getInvolved.roles.map((role) => role.title))}
             rows="4"
             required
             class="textarea w-full border-line-input text-base-content rounded-md"
@@ -147,10 +150,18 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     </p>
     <div class="mt-5 max-w-(--container-narrow)"><FaqList faqs={faqs} /></div>
   </div>
+
+  <NewsletterSignup />
 </DefaultLayout>
 
 <script>
-  const key = new URLSearchParams(location.search).get('about');
+  const params = new URLSearchParams(location.search);
+  const key = params.get('about');
   const option = [...document.querySelectorAll<HTMLOptionElement>('#contact-inquiry-about option')].find((o) => o.dataset.key === key);
   if (key && option) option.selected = true;
+
+  // From a job on the Volunteer page (?job=1 is the first): start the message, unless something is already typed.
+  const message = document.querySelector<HTMLTextAreaElement>('#contact-inquiry-message');
+  const job = (JSON.parse(message?.dataset.jobs ?? '[]') as string[])[Number(params.get('job')) - 1];
+  if (message && job && !message.value) message.value = `I would like to help with: ${job}\n\n`;
 </script>

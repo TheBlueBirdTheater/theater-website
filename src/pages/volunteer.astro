@@ -20,15 +20,15 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 <DefaultLayout title="Get Involved" description="Volunteer with OPTP: ushering, sets, costumes, box office, and more." image={ogImage} imageAlt="Blue Bird Theatre, home of the Orangeburg Part-Time Players in Orangeburg, SC">
   <Schema schema={breadcrumbSchema} />
 
-  <PageHead sign="Volunteer" tone="green" lead={pageTitle} intro={intro}>
-    <Button href="/contact/?about=volunteer" variant="marquee" size="lg" class="mt-5">{contactLabel}</Button>
+  <PageHead sign="Volunteer" tone="pink" lead={pageTitle} intro={intro}>
+    <Button href="/contact/?about=volunteer#message" size="lg" class="mt-5">{contactLabel}</Button>
   </PageHead>
 
   <section class="tone-yellow overflow-hidden">
     <div class="mx-auto max-w-(--container-max) px-4 pt-11 pb-14 md:pt-15 md:pb-19">
       <h2 class="h-sign">{rolesTitle}</h2>
       <ul class="mt-7 grid gap-4.5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-        {roles.map((role, i) => <Ticket stub={role.commitment} title={role.title} text={role.description} index={i} headingLevel="h3" />)}
+        {roles.map((role, i) => <Ticket stub={role.commitment} title={role.title} text={role.description} href={`/contact/?about=volunteer&job=${i + 1}#message`} index={i} headingLevel="h3" />)}
       </ul>
     </div>
   </section>
@@ -52,7 +52,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     )}
 
     <div class="mt-10 flex flex-wrap gap-3">
-      <Button href="/contact/?about=volunteer">{contactLabel}</Button>
+      <Button href="/contact/?about=volunteer#message">{contactLabel}</Button>
       <Button href={signUpUrl} variant="secondary">{signUpLabel}</Button>
     </div>
     <p class="font-body text-base-content mt-5">

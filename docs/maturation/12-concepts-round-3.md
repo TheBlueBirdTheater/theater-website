@@ -57,8 +57,8 @@ What would change this choice: a set of approved photographs of adults performin
 ## The rules of the look
 
 - **Color comes from the posters and the cast photo:** yellow `#FECC32`, red `#C3161F`, purple `#5D29A7`, blue `#1F5FA8`, green `#315E24`, pink `#F9C9D1`. Each is a `.tone-*` class that sets readable text with it.
-- **Each page has its own color.** Shows yellow, Tickets red, Auditions purple, Junior OPTP, Visit and Contact blue, Volunteer and Rentals green, Donate pink.
-- **Oswald, the marquee's lettering, is now the heading face.** Fraunces stays in the name, the opening section and short lead lines.
+- **Each page has its own color.** Shows yellow, Tickets red, Donate red, Auditions purple, Junior OPTP green, Rentals, Visit and Contact blue, Volunteer pink. The homepage doors use the color of the page they open.
+- **Oswald, the marquee's lettering, is now the heading face.** Fraunces stays in the name and the opening section.
 - **Tilt means "pinned up".** Posters, photos and tickets tilt. Text blocks, forms and prices do not.
 - **Calm where people read or type.** Forms, questions, prices and legal pages stay on cream.
 

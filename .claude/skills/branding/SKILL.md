@@ -43,8 +43,7 @@ warm, traditional-theater palette, not a stark modern one.
 
 **Typography** — three self-hosted faces (`public/fonts/`). `Oswald` (`font-marquee`, `.h-sign`,
 `.h-sign-sm`) is the marquee's own lettering and carries page titles, section headings and tickets.
-`Fraunces` (`font-heading`) is for the theatre's name, the homepage opening section and short lead
-lines. `Inter` (`font-body`) is for everything people read or type.
+`Fraunces` (`font-heading`) is for the theatre's name and the homepage opening section. `Inter` (`font-body`) is for everything people read or type.
 
 **The look: the poster wall** — the owner wants the theater to feel fun and rejected a restrained
 version. Whole blocks of poster color (`.tone-*`), tilted posters and ticket stubs, and the red velvet

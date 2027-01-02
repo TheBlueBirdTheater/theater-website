@@ -1,7 +1,7 @@
 ---
 /**
  * A ticket stub: a short line, a perforation, then the main line. Lies on its side on phones and
- * stands up from 640px. Put it in a <ul> and set --behind to the color behind it, which shows
+ * stands up from 640px, and also wherever lying down would squeeze its words (small phones, enlarged text). Put it in a <ul> and set --behind to the color behind it, which shows
  * through the punched holes.
  */
 import { toneFor } from '@utils/tones';
@@ -23,21 +23,29 @@ const TitleTag = headingLevel ?? 'p';
 const tilt = ['-1.2deg', '0.9deg', '-0.6deg', '1.3deg'][index % 4];
 ---
 
-<li class={`ticket tone-${toneFor(index)}`} style={`--tilt: ${tilt}`}>
+<li class="slot">
+<div class={`ticket tone-${toneFor(index)}`} style={`--tilt: ${tilt}`}>
   <p class="stub">{stub}</p>
   <div class="main">
     <TitleTag class="title">{href ? <a href={href}>{title}</a> : title}</TitleTag>
     {status && <p class="mt-1.5 font-semibold">{status}</p>}
     {text && <p class="mt-2">{text}</p>}
   </div>
+</div>
 </li>
 
 <style>
+  .slot {
+    container-type: inline-size;
+  }
+
   .ticket {
     position: relative;
     display: grid;
-    grid-template-columns: 36% minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    height: 100%;
     border-radius: 4px;
+    clip-path: inset(0);
     font-family: var(--font-body);
     transform: rotate(var(--tilt));
     transition: transform 200ms ease;
@@ -48,8 +56,8 @@ const tilt = ['-1.2deg', '0.9deg', '-0.6deg', '1.3deg'][index % 4];
   }
 
   .stub {
-    align-self: center;
-    padding: 1.125rem 0.875rem;
+    align-self: end;
+    padding: 1rem 1.25rem 0.875rem;
     font-weight: 500;
     line-height: 1.35;
     text-wrap: balance;
@@ -57,16 +65,16 @@ const tilt = ['-1.2deg', '0.9deg', '-0.6deg', '1.3deg'][index % 4];
 
   .main {
     position: relative;
-    align-self: stretch;
-    align-content: center;
-    padding: 1.125rem 1.125rem 1.25rem;
-    border-left: 2px dashed rgb(255 255 255 / 0.65);
+    padding: 1.125rem 1.25rem 1.5rem;
+    border-top: 2px dashed rgb(255 255 255 / 0.65);
   }
 
+  /* The punched holes at each end of the perforation. */
   .main::before,
   .main::after {
     position: absolute;
-    left: -11px;
+    top: -11px;
+    left: -10px;
     width: 20px;
     height: 20px;
     border-radius: 50%;
@@ -74,28 +82,17 @@ const tilt = ['-1.2deg', '0.9deg', '-0.6deg', '1.3deg'][index % 4];
     content: '';
   }
 
-  .main::before {
-    top: -10px;
-  }
-
   .main::after {
-    bottom: -10px;
+    right: -10px;
+    left: auto;
   }
 
   .title {
     font-family: var(--font-marquee);
-    font-size: 1.5rem;
+    font-size: min(1.5rem, 9cqi);
     font-weight: 600;
     line-height: 1.15;
     text-wrap: balance;
-  }
-
-  /* The whole ticket is the link. */
-  .title a::after {
-    position: absolute;
-    inset: 0;
-    left: -60%;
-    content: '';
   }
 
   .title a {
@@ -104,44 +101,53 @@ const tilt = ['-1.2deg', '0.9deg', '-0.6deg', '1.3deg'][index % 4];
     text-underline-offset: 5px;
   }
 
+  /* The whole ticket is the link: this reaches past .main to cover the stub, and the ticket clips it. */
+  .title a::after {
+    position: absolute;
+    inset: -12rem 0 0 -40cqi;
+    content: '';
+  }
+
   @media (min-width: 640px) {
-    .ticket {
-      grid-template-rows: auto 1fr;
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .stub {
-      align-self: end;
-      padding: 1.25rem 1.25rem 1rem;
-    }
-
     .main {
-      align-content: start;
       min-height: 8.5rem;
-      padding: 1.125rem 1.25rem 1.5rem;
-      border-top: 2px dashed rgb(255 255 255 / 0.65);
-      border-left: 0;
-    }
-
-    .main::before,
-    .main::after {
-      top: -11px;
-      bottom: auto;
-      left: -10px;
-    }
-
-    .main::after {
-      right: -10px;
-      left: auto;
     }
 
     .title {
-      font-size: 1.75rem;
+      font-size: min(1.75rem, 11cqi);
     }
+  }
 
-    .title a::after {
-      top: -60%;
-      left: 0;
+  @media (max-width: 639.98px) {
+    @container (min-width: 20rem) {
+      .ticket {
+        grid-template-rows: none;
+        grid-template-columns: 36% minmax(0, 1fr);
+      }
+
+      .stub {
+        align-self: center;
+        padding: 1.125rem 0.875rem;
+      }
+
+      .main {
+        align-content: center;
+        padding: 1.125rem 1.125rem 1.25rem;
+        border-top: 0;
+        border-left: 2px dashed rgb(255 255 255 / 0.65);
+      }
+
+      .main::before,
+      .main::after {
+        top: -10px;
+        right: auto;
+        left: -11px;
+      }
+
+      .main::after {
+        top: auto;
+        bottom: -10px;
+      }
     }
   }
 </style>

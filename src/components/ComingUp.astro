@@ -36,7 +36,7 @@ const rows = [...productions, ...regular];
   <section class="tone-yellow overflow-hidden" aria-labelledby="coming-up">
     <div class="mx-auto max-w-(--container-max) px-4 pt-11 pb-14 md:pt-15 md:pb-20">
       <h2 id="coming-up" class="h-sign">{copy.comingUpTitle.replace('{year}', getCurrentSeason())}</h2>
-      <ul class="mt-7 grid gap-4.5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-[repeat(auto-fit,minmax(15.5rem,1fr))]">
+      <ul class="mt-7 grid gap-4.5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-[repeat(auto-fit,minmax(14rem,1fr))]">
         {rows.map((row, i) => <Ticket stub={row.when} title={row.what} href={row.href} status={row.status} index={i} />)}
       </ul>
     </div>

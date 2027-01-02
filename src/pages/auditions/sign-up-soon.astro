@@ -1,6 +1,7 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import Schema from '@components/Schema.astro';
+import PageHead from '@components/PageHead.astro';
 import Button from '@components/Button.astro';
 import { buildBreadcrumbSchema } from '@utils/schema';
 import { getVenueContact } from '@data/venue';
@@ -26,15 +27,11 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 >
   <Schema schema={breadcrumbSchema} />
 
-  <div class="mx-auto max-w-xl px-4 py-24 text-center">
-    <h1 class="h-sign text-base-content">{signUpSoon?.title}</h1>
-    <p class="font-body text-base-content/70 mt-4">{signUpSoon?.description}</p>
-    <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
-      {auditionInterestFormUrl && (
-        <Button href={auditionInterestFormUrl} variant="primary">Get Notified When Sign-Ups Open</Button>
-      )}
-      <Button href="/auditions/" variant={auditionInterestFormUrl ? 'secondary' : 'primary'}>Back to Auditions</Button>
-      <Button href={`mailto:${contact.email}`} variant="secondary">Email Us</Button>
-    </div>
+  <PageHead sign="Auditions" tone="purple" lead={signUpSoon?.title} intro={signUpSoon?.description}>
+    {auditionInterestFormUrl && <Button href={auditionInterestFormUrl} variant="marquee" size="lg" class="mt-5">Get Notified When Sign-Ups Open</Button>}
+  </PageHead>
+  <div class="mx-auto flex max-w-(--container-max) flex-wrap gap-3 px-4 py-12">
+    <Button href="/auditions/">Back to Auditions</Button>
+    <Button href={`mailto:${contact.email}`} variant="secondary">Email Us</Button>
   </div>
 </DefaultLayout>

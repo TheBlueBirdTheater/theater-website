@@ -11,8 +11,11 @@ import SectionHeading from '@components/SectionHeading.astro';
 import CountdownBanner from '@components/CountdownBanner.astro';
 import { buildBreadcrumbSchema } from '@utils/schema';
 import { getCurrentSeason, getNextSeason } from '@utils/seasons';
-import { getPosterWall, getWhatsOnGroups, getNextShowingSiteWide, hasTicketsOnSale } from '@utils/whatsOn';
-import { getSale } from '@utils/shows';
+import { getPosterWall, getWhatsOnGroups, getFeaturedWhatsOn, getNextShowingSiteWide } from '@utils/whatsOn';
+import { Image } from 'astro:assets';
+import TicketButton from '@components/TicketButton.astro';
+import { listedDates } from '@utils/run';
+import { getSale, isShow } from '@utils/shows';
 import { startsInSeason } from '@utils/schedule';
 import { getCollection, getEntry } from 'astro:content';
 
@@ -30,9 +33,9 @@ const nextSeasonEvents = (await getCollection('events', ({ data }) => !data.draf
 
 const { data: extras } = (await getEntry('extras', 'extras'))!;
 const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
-/** With no dates the top of the page says so, and the line about other events moves down the page. */
-const anyDated = upcoming.some(({ entry }) => getSale(entry).showings.length > 0);
-const anyOnSale = await hasTicketsOnSale();
+const featured = await getFeaturedWhatsOn();
+const featuredSale = featured && getSale(featured.entry);
+const featuredPoster = featured && (isShow(featured.entry) ? featured.entry.data.posterImage : featured.entry.data.image);
 const wall = await getPosterWall();
 
 const breadcrumbSchema = buildBreadcrumbSchema([
@@ -53,15 +56,15 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       isPast={false}
       title={siteWideNext.showTitle}
       kind={siteWideNext.kind}
-      ticketUrl={siteWideNext.ticketUrl}
-      ticketPrice={siteWideNext.ticketPrice}
-      ticketsExpire={siteWideNext.expires}
     />
   )}
 
-  <PageHead sign="What's On" tone="yellow" intro={anyDated ? extras.alsoAtTheBlueBird : homepage.heroQuietText}>
-    {!anyOnSale && <Button href="/newsletter/" size="lg" class="mt-5">{homepage.heroNewsLabel}</Button>}
-    {wall && <PosterFan slot="art" items={wall.items} class={anyDated ? 'max-md:hidden' : undefined} />}
+  <PageHead sign="What's On" tone="yellow" lead={featured?.entry.data.title} intro={featured ? listedDates(featured.entry) : homepage.heroQuietText}>
+    {featured && featuredSale && <TicketButton state={featuredSale.state} href={featuredSale.ticketUrl} onSaleDate={featured.entry.data.ticketsOnSaleDate} expires={featuredSale.expires} size="lg" class="mt-5" />}
+    {!featured && <Button href="/newsletter/" size="lg" class="mt-5">{homepage.heroNewsLabel}</Button>}
+    {/* The show being announced, or last season's posters while nothing is dated. Never old posters beside a new title. */}
+    {featuredPoster && <Image slot="art" src={featuredPoster} alt="" format="webp" widths={[320, 480, 640]} sizes="(min-width: 768px) 320px, 224px" loading="eager" class="pinned mx-auto w-full max-w-56 md:max-w-80" />}
+    {!featured && wall && <PosterFan slot="art" items={wall.items} />}
   </PageHead>
 
   {upcoming.length > 0 && (
@@ -126,7 +129,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       </div>
       <div>
         <h2 class="h-sign-sm text-base-content">Your own event</h2>
-        <p class="font-body text-base-content mt-2 max-w-[60ch]">{anyDated ? 'Interested in renting the Blue Bird Theatre for your own production or event?' : extras.alsoAtTheBlueBird}</p>
+        <p class="font-body text-base-content mt-2 max-w-[60ch]">{extras.alsoAtTheBlueBird}</p>
         <Button href="/rentals/" variant="secondary" class="mt-4">About Rentals</Button>
       </div>
     </div>

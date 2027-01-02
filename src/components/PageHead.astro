@@ -10,14 +10,15 @@ interface Props {
   /** The h1. Keep it under about 22 characters. */
   sign: string;
   tone?: Tone;
-  /** Optional larger line above the intro. */
+  /** Optional larger line above the intro, in the same lettering as the title. */
   lead?: string;
   intro?: string;
 }
 
 const { sign, tone = 'red', lead, intro } = Astro.props as Props;
 /** Named slot "art": a photo or posters beside the title. */
-const hasArt = Astro.slots.has('art');
+const art = Astro.slots.has('art') ? (await Astro.slots.render('art')).trim() : '';
+const hasArt = art.length > 0;
 ---
 
 <div class={`tone-${tone} overflow-hidden`}>
@@ -25,11 +26,11 @@ const hasArt = Astro.slots.has('art');
   <div class:list={['head mx-auto max-w-(--container-max) px-4 pt-6 pb-11 md:pt-9 md:pb-14', hasArt && 'with-art']}>
     <h1 class="page-title">{sign}</h1>
     <div class="words max-w-[40rem] empty:hidden">
-      {lead && <p class="font-heading text-[1.625rem] leading-tight font-semibold text-balance md:text-display-sm">{lead}</p>}
+      {lead && <p class="font-marquee text-[1.625rem] leading-tight font-semibold text-balance md:text-display-sm">{lead}</p>}
       {intro && <p class:list={['font-body text-lead', lead && 'mt-3']}>{intro}</p>}
       <slot />
     </div>
-    {hasArt && <div class="art"><slot name="art" /></div>}
+    {hasArt && <div class="art"><Fragment set:html={art} /></div>}
   </div>
 </div>
 

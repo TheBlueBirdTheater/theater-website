@@ -8,7 +8,8 @@ import type { Tone } from '@utils/tones';
 
 const { data: getInvolved } = (await getEntry('getInvolved', 'getInvolved'))!;
 const cards = getInvolved.homeTeaserCards ?? [];
-const tones: Tone[] = ['purple', 'pink', 'green', 'red'];
+/** The colors of the pages they open: Auditions, Volunteer, Rentals, Donate. */
+const tones: Tone[] = ['purple', 'pink', 'blue', 'red'];
 
 /** Letter size that lets the longest word fill the poster: a capital is about half as wide as it is tall. */
 const letterSize = (title: string) => Math.min(27, Math.floor(168 / Math.max(...title.split(/\s+/).map((word) => word.length))));
@@ -17,7 +18,7 @@ const letterSize = (title: string) => Math.min(27, Math.floor(168 / Math.max(...
 {cards.length > 0 && (
   <section aria-labelledby="doors">
     <h2 id="doors" class="sr-only">{getInvolved.homeTeaserTitle}</h2>
-    <ul class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(17rem,1fr))]">
+    <ul class="doors" style={`--columns: ${cards.length > 4 ? Math.ceil(cards.length / 2) : cards.length}`}>
       {cards.map((card, i) => (
         <li class={`door tone-${tones[i % tones.length]}`}>
           <h3 class="letters" style={`--size: ${letterSize(card.title)}cqi`}><a href={card.href}>{card.title}</a></h3>
@@ -32,6 +33,30 @@ const letterSize = (title: string) => Math.min(27, Math.floor(168 / Math.max(...
 )}
 
 <style>
+  .doors {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  }
+
+  @media (min-width: 640px) and (max-width: 1023.98px) {
+    .doors {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* No blank square beside an odd one out. */
+  @media (max-width: 1023.98px) {
+    .door:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .doors {
+      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    }
+  }
+
   .door {
     position: relative;
     display: flex;

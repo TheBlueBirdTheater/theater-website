@@ -40,8 +40,8 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 <DefaultLayout title="Support Us" description="Support the Blue Bird Theatre by donating to the Orangeburg Part-Time Players, the nonprofit that operates it." image={ogImage} imageAlt="Blue Bird Theatre, home of the Orangeburg Part-Time Players in Orangeburg, SC">
   <Schema schema={breadcrumbSchema} />
 
-  <PageHead tone="pink" sign="Donate" lead={pageTitle}>
-    <Button href={donationPlatformUrl} size="lg" class="mt-5">Give Now</Button>
+  <PageHead tone="red" sign="Donate" lead={pageTitle}>
+    <Button href={donationPlatformUrl} variant="marquee" size="lg" class="mt-5">Give Now</Button>
   </PageHead>
 
   <div class="mx-auto max-w-(--container-max) px-4 pt-12 pb-14 md:pt-18">
@@ -55,8 +55,8 @@ const breadcrumbSchema = buildBreadcrumbSchema([
             data-reveal
             data-reveal-delay={Math.min(i, 5) * 80}
             class:list={[
-              'hover-lift w-full rounded-md p-7 text-left no-underline',
-              `tone-${toneFor(i)}`,
+              'hover-lift flex w-full flex-col rounded-md p-7 text-left no-underline',
+              `tone-${toneFor(i + 1)}`,
             ]}
           >
             <h3 class="font-marquee text-2xl font-semibold">{level.name}</h3>
@@ -64,6 +64,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
             <ul class="font-body mt-4 space-y-1.5">
               {level.perks.map((perk) => <li>{perk}</li>)}
             </ul>
+            <p class="font-body mt-auto pt-5 font-semibold underline decoration-2 underline-offset-4">Give {level.amount}</p>
           </a>
         );
       })}
@@ -93,7 +94,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
         <div class="mt-8 max-w-[68ch]" data-reveal>
           <h3 class="font-marquee text-base-content text-2xl leading-tight font-semibold">{otherWaysToGive.sponsorProduction.heading}</h3>
           <p class="font-body text-base-content mt-2">{otherWaysToGive.sponsorProduction.body}</p>
-          <a href={otherWaysToGive.sponsorProduction.ctaHref ?? '/contact/?about=giving'} class="link link-primary mt-3 inline-block font-semibold">
+          <a href={otherWaysToGive.sponsorProduction.ctaHref ?? '/contact/?about=giving#message'} class="link link-primary mt-3 inline-block font-semibold">
             Get in touch about sponsoring a show
           </a>
         </div>
@@ -147,6 +148,6 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 
   <div class="mx-auto max-w-(--container-max) px-4 py-12">
     {nonprofitNote && <p class="font-body text-base-content max-w-[80ch] text-sm">{nonprofitNote}</p>}
-    <Button href="/contact/?about=giving" variant="secondary" class="mt-6">Questions? Contact Us</Button>
+    <Button href="/contact/?about=giving#message" variant="secondary" class="mt-6">Questions? Contact Us</Button>
   </div>
 </DefaultLayout>

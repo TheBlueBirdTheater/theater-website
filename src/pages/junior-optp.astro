@@ -35,7 +35,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 >
   <Schema schema={breadcrumbSchema} />
 
-  <PageHead sign="Junior OPTP" tone="blue" lead={juniorOptp.bannerTitle} intro={juniorOptp.description}>
+  <PageHead sign="Junior OPTP" tone="green" lead={juniorOptp.bannerTitle} intro={juniorOptp.description}>
     <Button href={signUp} variant="marquee" size="lg" class="mt-5">Get Audition Updates</Button>
     {siteSettings.ludusAuditionInterestFormUrl && <p class="font-body mt-3">{labels.ludusFormNote}</p>}
     <Image slot="art" src={juniorPhoto} alt="Junior OPTP performers on stage" format="webp" widths={[420, 640, 900]} sizes="(min-width: 1200px) 500px, (min-width: 768px) 42vw, calc(100vw - 48px)" loading="eager" fetchpriority="high" class="pinned mx-auto aspect-3/2 w-full max-w-lg object-cover" style="--tilt: 2deg" />
@@ -57,7 +57,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       <p class="font-body text-base-content mt-3 max-w-[62ch]">{juniorOptp.parentsText}</p>
       {juniorOptp.parentNotice && <p class="font-body text-base-content mt-3 max-w-[62ch]">{juniorOptp.parentNotice}</p>}
       <div class="mt-6 flex flex-wrap gap-3">
-        <Button href="/contact/?about=junior">Ask a Question</Button>
+        <Button href="/contact/?about=junior#message">Ask a Question</Button>
         <Button href={`mailto:${juniorOptp.contactEmail}`} variant="secondary">{juniorOptp.contactEmail}</Button>
       </div>
     </div>

@@ -48,7 +48,7 @@ text-on-navy. On *light* backgrounds, `secondary` is also too faint for text (~2
   `text-fineprint`. These replaced one-off arbitrary `text-[...]` values; use the named token that
   matches the role instead of inventing a new arbitrary size.
 - Headings use `.h-sign` (section) or `.h-sign-sm` (sub-section), both Oswald; `font-marquee` for
-  smaller ones. `font-heading` (Fraunces) is only for lead lines and the theatre's name. Body and UI text
+  smaller ones. `font-heading` (Fraunces) is only for the theatre's name and the homepage opening section. Body and UI text
   use `font-body` (Inter). Don't fall back to Tailwind's default font stack.
 - `.tone-yellow/pink/red/purple/blue/green/night` — a block of poster color *and* its readable text
   color; never set a text color inside one. `src/utils/tones.ts` has the type and the ticket order.

@@ -1,4 +1,5 @@
 ---
+import ComingUp from '@components/ComingUp.astro';
 import FaqList from '@components/FaqList.astro';
 import PageHead from '@components/PageHead.astro';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
@@ -12,7 +13,7 @@ import { listedDates, showingLabel, upcomingShowings } from '@utils/run';
 import { SALE_STATUS_LABEL } from '@utils/schedule';
 import { buildBreadcrumbSchema } from '@utils/schema';
 import { entryHref, getSale, isShow } from '@utils/shows';
-import { getFeaturedWhatsOn, getUpcomingWhatsOn, hasTicketsOnSale } from '@utils/whatsOn';
+import { getFeaturedWhatsOn, getUndatedWhatsOn, getUpcomingWhatsOn, hasTicketsOnSale } from '@utils/whatsOn';
 import { getVenueContact, SITE_TICKETS_URL } from '@data/venue';
 import StatusNotice from '@components/StatusNotice.astro';
 import TicketButton from '@components/TicketButton.astro';
@@ -32,6 +33,9 @@ const ticketFaqs = await getCollection('faqs', ({ data }) => data.category === '
 // dozen entries total) makes a generous count effectively "all of them."
 const upcoming = await getUpcomingWhatsOn(20);
 const restOfUpcoming = upcoming.filter(({ entry }) => !featured || entryHref(entry) !== entryHref(featured));
+
+const undated = await getUndatedWhatsOn();
+const nothingDated = !featured && restOfUpcoming.length === 0;
 
 /** With nothing to pick, the page offers email news instead of telling people to pick a show. */
 const anyOnSale = await hasTicketsOnSale();
@@ -55,9 +59,12 @@ const breadcrumbSchema = buildBreadcrumbSchema([
   <Schema schema={breadcrumbSchema} />
 
   {/* Same message (Labels in the CMS) as the home page and /shows when nothing is listed. */}
-  <PageHead tone="red" sign="Tickets" intro={!featured && restOfUpcoming.length === 0 ? labels.noShowsMessage : undefined}>
+  <PageHead tone="red" sign="Tickets" intro={nothingDated ? (undated.length > 0 ? homepage.heroQuietText : labels.noShowsMessage) : undefined}>
     {!anyOnSale && <Button href="/newsletter/" variant="marquee" size="lg" class="mt-5">{homepage.heroNewsLabel}</Button>}
   </PageHead>
+
+  {/* Announced shows without dates, and the rest of the year: a quiet month is not an empty one. */}
+  {nothingDated && <ComingUp />}
 
   <div class="mx-auto max-w-(--container-max) px-4 grid gap-x-14 gap-y-11 py-12 lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_1fr] lg:py-16">
   <div class="min-w-0">
