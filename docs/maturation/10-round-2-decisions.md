@@ -22,6 +22,8 @@ January 1, 2027. The owner asked Claude to finish without stopping and to answer
 
 **Removed from the CMS**, because the design no longer shows them: the small headings above the History, Newsletter, Get Involved and Rentals sections, and the homepage Welcome section, which repeated the history text.
 
+**After the independent audit:** posters show whole on cards, ticket buttons that leave the site say "Get Tickets on Ludus", sold-out performances are named on the homepage and Tickets, and closed shows no longer carry a map. Results are in [11-release-readiness-round-2.md](11-release-readiness-round-2.md).
+
 ## Left for the theatre
 
 | Finding | Question |
