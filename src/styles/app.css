@@ -67,7 +67,7 @@
 
   /* Poster colors, taken from the theatre's own show posters and the Junior OPTP cast photo. Use them as
      whole blocks through the .tone-* classes, which set a readable text color with each: white on red
-     6.0:1, purple 8.7:1, blue 6.3:1, green 7.6:1; charcoal on yellow 10.6:1, pink 10.7:1. */
+     6.1:1, purple 9.0:1, blue 6.4:1, green 7.6:1; charcoal on yellow 10.4:1, pink 10.7:1. */
   --color-poster-yellow: #FECC32;
   --color-poster-red: #C3161F;
   --color-poster-purple: #5D29A7;

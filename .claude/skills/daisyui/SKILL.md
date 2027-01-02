@@ -47,8 +47,13 @@ text-on-navy. On *light* backgrounds, `secondary` is also too faint for text (~2
   `text-card-title`, `text-stat`, `text-display-sm`, `text-display`, `text-display-lg`, `text-tag`,
   `text-fineprint`. These replaced one-off arbitrary `text-[...]` values; use the named token that
   matches the role instead of inventing a new arbitrary size.
-- `font-heading` (Fraunces, serif) / `font-body` (Inter, sans) — every heading uses `font-heading`,
-  every paragraph/UI text uses `font-body`. Don't fall back to Tailwind's default font stack.
+- Headings use `.h-sign` (section) or `.h-sign-sm` (sub-section), both Oswald; `font-marquee` for
+  smaller ones. `font-heading` (Fraunces) is only for lead lines and the theatre's name. Body and UI text
+  use `font-body` (Inter). Don't fall back to Tailwind's default font stack.
+- `.tone-yellow/pink/red/purple/blue/green/night` — a block of poster color *and* its readable text
+  color; never set a text color inside one. `src/utils/tones.ts` has the type and the ticket order.
+- `.velvet` + `.valance` — the curtain and its scalloped edge. `.pinned` (with `--tilt`) — a poster or
+  photo pinned up at an angle. Buttons on dark tones and the curtain: `marquee` or `outline-inverse`.
 
 ## DaisyUI component classes actually in use
 
@@ -87,7 +92,7 @@ don't introduce one without checking whether an existing pattern already solves 
   app.css. Any new animation must follow the same pattern — don't add a one-off transition that
   ignores reduced-motion.
 - `a:focus-visible, button:focus-visible, summary:focus-visible` get a global 2px `outline` in
-  `primary`; inside dark sections (`bg-primary`/`bg-accent`/`bg-navy-*`/`bg-neutral`) an unlayered
+  `primary`; inside dark sections (`bg-primary`/`bg-accent`/`bg-navy-*`/`bg-neutral`/`.velvet`/dark `.tone-*`) an unlayered
   rule in app.css switches it to cream. Don't override focus styling per-component unless there's
   a real reason to — just use those background classes for dark sections so the rule applies.
 - Past/muted cards use `card-muted` (dims only the image), never whole-card `opacity-*`.
