@@ -36,16 +36,21 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     {rentals.photos && rentals.photos.length > 0 && (
       <div class="mx-auto max-w-(--container-max) px-4 pt-12 md:pt-16">
         <h2 class="sr-only">The venue</h2>
-        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 max-sm:[&>button:last-of-type:nth-of-type(odd)]:col-span-2">
-          {/* On phones an odd last photo spans both columns. */}
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 max-sm:[&>button:first-of-type:nth-last-of-type(odd)]:col-span-2">
+          {/* On phones, with an odd number of photos, the first spans both columns. It is on the first screen, so it loads first. */}
           {rentals.photos.map((photo, i) => (
             <PosterLightbox id={`rental-photo-${i}`} src={photo.photo} alt={photo.alt}>
               <Image
                 src={photo.photo}
                 alt={photo.alt}
                 format="webp"
+                widths={[320, 480, 640, 828]}
+                sizes={i === 0 && rentals.photos!.length % 2 === 1
+                  ? '(min-width: 1200px) 379px, (min-width: 640px) 33vw, calc(100vw - 32px)'
+                  : '(min-width: 1200px) 379px, (min-width: 640px) 33vw, 50vw'}
                 class="rounded-md aspect-3/2 w-full object-cover"
-                loading="lazy"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : undefined}
               />
             </PosterLightbox>
           ))}
