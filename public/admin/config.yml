@@ -362,7 +362,7 @@ collections:
         fields:
           - { label: "Sign: Words Above the Date", name: heroSignNext, widget: string, pattern: ["^.{1,16}$", "16 letters or fewer"], hint: "On the phone-size sign, above the date. Up to 16 letters, e.g. Next Show. The title, dates and price in the opening section come from the next show or event." }
           - { label: "Sign: Words During a Run", name: heroSignPlaying, widget: string, pattern: ["^.{1,16}$", "16 letters or fewer"], hint: "Replaces the words above once the run has opened, e.g. Now Playing. Up to 16 letters." }
-          - { label: "Opening Section: Ticket Button", name: heroTicketLabel, widget: string, hint: "The gold button. Keep it to two or three words." }
+          - { label: "Opening Section: Ticket Button", name: heroTicketLabel, widget: string, hint: "The gold button when tickets are sold on the Tickets page. A show with its own Ludus number uses Settings, Labels, Ticket Button: Opens Ludus." }
           - { label: "Opening Section: Button Before Tickets Go On Sale", name: heroDetailsLabel, widget: string }
           - { label: "Opening Section: Email List Link", name: heroNewsLabel, widget: string }
           - { label: "Opening Section: Words When There Is No Price", name: heroPriceTba, widget: string }
@@ -847,6 +847,8 @@ collections:
           - { label: Ticket Fee Note, name: ticketFeeNote, widget: string, hint: "Shown in brackets after every ticket price, e.g. plus Ludus service fees." }
           - { label: "“Tickets on Sale” Button Text", name: ticketsOnSaleLabel, widget: string, pattern: ["[{]date[}]", "Include {date} where the date should appear"], hint: "Shown instead of Get Tickets before the on-sale date. Keep {date} — it's replaced with the date." }
           - { label: "Ticket Button: No Ticket Details Yet", name: ticketsTbaLabel, widget: string, hint: "Replaces Get Tickets while a show has dates but no price, no Ludus show number and no on-sale date." }
+          - { label: "Ticket Button: Opens Ludus", name: ludusTicketLabel, widget: string, hint: "On ticket buttons that go straight to a show's page on Ludus." }
+          - { label: "Ludus Form Note", name: ludusFormNote, widget: string, hint: "Under buttons that open a Ludus sign-up form, such as audition updates." }
           - { label: "Screen Readers: New Tab Warning", name: newTabLabel, widget: string, hint: "Read aloud after links that open in a new tab, e.g. (opens in new tab). Not visible on screen." }
           - { label: "Screen Readers: Ticketing Frame Name", name: ludusWidgetTitle, widget: string, hint: "Read aloud for the Ludus ticket box on the Tickets page, e.g. Buy tickets through Ludus. Not visible on screen." }
           - { label: "Screen Readers: Email Sign-Up Frame Name", name: ludusSubscribeTitle, widget: string, hint: "Read aloud for the Ludus form on the Newsletter page. Not visible on screen." }

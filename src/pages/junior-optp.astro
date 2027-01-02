@@ -12,6 +12,7 @@ import { JR_OPTP_NAME } from '@data/venue';
 
 const { data: extras } = (await getEntry('extras', 'extras'))!;
 const { juniorOptp } = extras;
+const { data: labels } = (await getEntry('labels', 'labels'))!;
 const { data: siteSettings } = (await getEntry('siteSettings', 'siteSettings'))!;
 
 const breadcrumbSchema = buildBreadcrumbSchema([
@@ -39,6 +40,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
         <Button href={siteSettings.ludusAuditionInterestFormUrl ?? '/auditions/#junior-optp'}>Get Audition Updates</Button>
         <Button href={`mailto:${juniorOptp.contactEmail}`} variant="secondary">Ask a Question</Button>
       </div>
+      {siteSettings.ludusAuditionInterestFormUrl && <p class="font-body text-base-content mt-3 text-sm">{labels.ludusFormNote}</p>}
       {juniorOptp.parentNotice && <p class="font-body text-base-content mt-3 text-sm">{juniorOptp.parentNotice}</p>}
     </div>
     <div class="w-full overflow-hidden rounded-md">

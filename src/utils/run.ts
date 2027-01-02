@@ -1,7 +1,7 @@
 import { formatDate, formatDateRange, formatEventDates, formatTime } from '@utils/dates';
 import { CURRENT_WINDOW_DAYS } from '@utils/schedule';
 import { getSale, isShow, type EventEntry, type ShowEntry } from '@utils/shows';
-import { addDays, getNextShowing, isOff, remaining, venueToday } from '@utils/showings';
+import { addDays, getNextShowing, isOff, remaining, venueToday, type Showing } from '@utils/showings';
 
 const weekday = (date: string) =>
   new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
@@ -51,4 +51,35 @@ export function listedDates(entry: ShowEntry | EventEntry): string {
   const playing = showings.some((s) => !isOff(s)) ? showings.filter((s) => !isOff(s)) : showings;
   const days = [...new Set(playing.map((s) => s.date))].map((date) => ({ date }));
   return isShow(entry) ? formatDateRange(days) : formatEventDates(days);
+}
+
+/** One performance in words: "Saturday, March 20 at 7:30 PM". */
+export const showingLabel = ({ date, time }: Showing): string =>
+  `${weekday(date)}, ${formatDate(date).replace(/, \d{4}$/, '')}${time ? ` at ${formatTime(time)}` : ', time to be announced'}`;
+
+/** Performances still to come and going ahead, soonest first. */
+export const upcomingShowings = (entry: ShowEntry | EventEntry, today: Date = new Date()): Showing[] =>
+  remaining(getSale(entry, today).showings, today)
+    .filter((s) => !isOff(s))
+    .sort((a, b) => `${a.date}${a.time ?? '99'}`.localeCompare(`${b.date}${b.time ?? '99'}`));
+
+/**
+ * Remaining performances that are sold out while others still have seats, so nobody is sent to the
+ * seller to find out. Empty when the whole run is sold out: the status already says that.
+ */
+export function soldOutShowings(entry: ShowEntry | EventEntry, today: Date = new Date()): Showing[] {
+  const ahead = upcomingShowings(entry, today);
+  const gone = ahead.filter((s) => s.status === 'soldOut');
+  return gone.length < ahead.length ? gone : [];
+}
+
+/** "Sold out: Saturday, March 20", with the time only when that day has another performance; "" when none. */
+export function soldOutLine(entry: ShowEntry | EventEntry, today: Date = new Date()): string {
+  const gone = soldOutShowings(entry, today);
+  if (gone.length === 0) return '';
+  if (gone.length > 2) return `${gone.length} performances are sold out`;
+  const ahead = upcomingShowings(entry, today);
+  return `Sold out: ${gone
+    .map((s) => (ahead.filter((a) => a.date === s.date).length > 1 ? showingLabel(s) : showingLabel(s).replace(/( at |, time).*$/, '')))
+    .join('; ')}`;
 }

@@ -1,6 +1,7 @@
 ---
 import { getEntry } from 'astro:content';
 import Button from '@components/Button.astro';
+import { isLudusUrl } from '@data/venue';
 import { formatDate } from '@utils/dates';
 import { SALE_STATUS_LABEL } from '@utils/schedule';
 import type { TicketState } from '@utils/shows';
@@ -14,10 +15,9 @@ interface Props {
   variant?: 'primary' | 'secondary' | 'ghost' | 'inverse';
   size?: 'sm' | 'md' | 'lg';
   class?: string;
-  label?: string;
 }
 
-const { state, href, onSaleDate, expires, variant = 'primary', size = 'md', class: className, label = 'Get Tickets' } =
+const { state, href, onSaleDate, expires, variant = 'primary', size = 'md', class: className } =
   Astro.props as Props;
 
 const { data: copy } = (await getEntry('labels', 'labels'))!;
@@ -33,7 +33,7 @@ const insteadText =
 ---
 
 {state === 'onSale' && (
-  <Button href={href} variant={variant} size={size} class={className} data-expires={expires}>{label}</Button>
+  <Button href={href} variant={variant} size={size} class={className} data-expires={expires}>{isLudusUrl(href) ? copy.ludusTicketLabel : 'Get Tickets'}</Button>
 )}
 {/* Plain text in the button's place, not a greyed-out button: it is information worth reading. */}
 {insteadText && (

@@ -8,7 +8,8 @@ import InfoRow from '@components/InfoRow.astro';
 import LudusWidget from '@components/LudusWidget.astro';
 import { formatPrice } from '@utils/price';
 import { buildProductionSchemas } from '@utils/productionSchema';
-import { listedDates } from '@utils/run';
+import { listedDates, showingLabel, upcomingShowings } from '@utils/run';
+import { SALE_STATUS_LABEL } from '@utils/schedule';
 import { buildBreadcrumbSchema } from '@utils/schema';
 import { entryHref, getSale, isShow } from '@utils/shows';
 import { getFeaturedWhatsOn, getUpcomingWhatsOn, hasTicketsOnSale } from '@utils/whatsOn';
@@ -23,6 +24,7 @@ const { data: siteSettings } = (await getEntry('siteSettings', 'siteSettings'))!
 const { data: homepage } = (await getEntry('homepage', 'homepage'))!;
 const { data: labels } = (await getEntry('labels', 'labels'))!;
 const featuredSale = featured && getSale(featured);
+const featuredShowings = featured ? upcomingShowings(featured) : [];
 const ticketFaqs = await getCollection('faqs', ({ data }) => data.category === 'Tickets');
 
 // Every upcoming show/event, so this page never shows just one production while others are
@@ -64,9 +66,21 @@ const breadcrumbSchema = buildBreadcrumbSchema([
       <div class="mb-10">
         <h2 class="font-heading text-base-content text-[1.75rem] leading-tight font-semibold"><a href={entryHref(featured)} class="hover:underline">{featured.data.title}</a></h2>
         <p class="font-body text-base-content mt-2">{isShow(featured) ? featured.data.synopsis : featured.data.description}</p>
-        <div class="mt-4">
-          <InfoRow label="Dates" value={listedDates(featured)} />
-        </div>
+        {featuredShowings.length > 0 ? (
+          <div class="mt-5">
+            <h3 class="font-heading text-primary text-lg font-semibold">Performances</h3>
+            <ul class="font-body text-base-content mt-1 space-y-1">
+              {featuredShowings.map((s) => (
+                <li>
+                  {showingLabel(s)}
+                  {s.status && <strong class="font-semibold">{' '}{SALE_STATUS_LABEL[s.status]}</strong>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          <div class="mt-4"><InfoRow label="Dates" value={listedDates(featured)} /></div>
+        )}
         {featured.data.ticketPrice && (
           <p class="font-body text-base-content/70 mt-4 text-sm">
             {formatPrice(featured.data.ticketPrice, labels.ticketFeeNote)}
@@ -79,7 +93,6 @@ const breadcrumbSchema = buildBreadcrumbSchema([
           onSaleDate={featured.data.ticketsOnSaleDate}
           expires={featuredSale.expires}
           size="lg"
-          label="Buy Tickets"
           class="mt-6"
         />
       </div>

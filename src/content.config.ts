@@ -908,6 +908,10 @@ const labels = defineCollection({
     }),
     /** In the ticket button's place while a dated show has no price, Ludus number or on-sale date. */
     ticketsTbaLabel: z.string(),
+    /** Ticket button that leaves the site for a show's own Ludus page. */
+    ludusTicketLabel: z.string(),
+    /** Under buttons that open a Ludus form. */
+    ludusFormNote: z.string(),
     /** Visually-hidden suffix announced on links that open in a new tab, e.g. "(opens in new tab)". */
     newTabLabel: z.string(),
     /** Screen-reader name for the embedded Ludus ticketing frame on /tickets (WCAG 4.1.2). */

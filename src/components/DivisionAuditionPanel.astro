@@ -1,4 +1,5 @@
 ---
+import { getEntry } from 'astro:content';
 import InfoRow from '@components/InfoRow.astro';
 import Button from '@components/Button.astro';
 
@@ -14,6 +15,7 @@ interface Props {
   notice?: string;
 }
 
+const { data: labels } = (await getEntry('labels', 'labels'))!;
 const { heading, description, auditionWindow, performanceWindow, contactEmail, signUpUrl, notice } = Astro.props as Props;
 ---
 
@@ -27,6 +29,7 @@ const { heading, description, auditionWindow, performanceWindow, contactEmail, s
   <Button href={signUpUrl ?? `mailto:${contactEmail}`} class="mt-6">
     {signUpUrl ? 'Get Audition Updates' : `Ask About ${heading}`}
   </Button>
+  {signUpUrl && <p class="font-body text-base-content mt-3 text-sm">{labels.ludusFormNote}</p>}
   {signUpUrl && notice && <p class="font-body text-base-content mt-3 text-sm">{notice}</p>}
   {signUpUrl && (
     <p class="font-body text-base-content mt-3 text-sm">

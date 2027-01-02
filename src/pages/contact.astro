@@ -15,7 +15,11 @@ import { getCollection, getEntry } from 'astro:content';
 // pages' rendering, but only Visit needs to own the "venue" framing).
 // Filtered by category (not filename) so FAQs created in the CMS — whose filenames come from
 // the question text — land on the right page.
-const faqs = await getCollection('faqs', ({ data }) => data.category !== 'Venue');
+/** Most-asked first. */
+const FAQ_ORDER = ['Tickets', 'Auditions', 'Get Involved'];
+const faqs = (await getCollection('faqs', ({ data }) => data.category !== 'Venue')).sort(
+  (a, b) => FAQ_ORDER.indexOf(a.data.category) - FAQ_ORDER.indexOf(b.data.category)
+);
 const { data: contact } = (await getEntry('contact', 'contact'))!;
 
 const breadcrumbSchema = buildBreadcrumbSchema([

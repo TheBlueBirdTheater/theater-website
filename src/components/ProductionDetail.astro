@@ -67,7 +67,8 @@ const sale = getSale(entry);
 const { next, isPast } = getNextShowing(sale.showings);
 const run = summarizeRun(entry);
 const running = sale.state !== 'past' && sale.state !== 'cancelled';
-const bookable = remaining(sale.showings).filter((s) => !isOff(s));
+const ahead = remaining(sale.showings);
+const bookable = ahead.filter((s) => !isOff(s));
 
 const breadcrumbItems = [
   { name: 'Home', url: '/' },
@@ -173,6 +174,7 @@ const eyebrow = 'font-heading text-base-content text-2xl font-semibold';
               <span class:list={[isOff(s) && 'line-through']}>
                 {s.label && <span class="font-medium">{s.label}: </span>}{formatDate(s.date)}, {s.time ? formatTime(s.time) : 'Time TBA'}
               </span>
+              {running && !ahead.includes(s) && ' (past)'}
               {s.accessibilityTag && ` (${s.accessibilityTag})`}
               {s.status && <strong class="font-semibold"> {SALE_STATUS_LABEL[s.status]}</strong>}
             </li>
@@ -186,6 +188,8 @@ const eyebrow = 'font-heading text-base-content text-2xl font-semibold';
         {data.dressCode && <InfoRow label="Dress Code" value={data.dressCode} />}
       </div>
 
+      {/* A closed or cancelled production is a record, not a trip to plan. */}
+      {running && (<>
       <div class="mt-7">
         <VenueMap address={venueAddress} lat={contact.mapLat} lng={contact.mapLng} />
       </div>
@@ -201,6 +205,7 @@ const eyebrow = 'font-heading text-base-content text-2xl font-semibold';
           dressCode={data.dressCode}
         />
       </div>
+      </>)}
 
       {people.length > 0 && (
         <div class="mt-10">

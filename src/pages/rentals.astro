@@ -11,6 +11,8 @@ import { getEntry } from 'astro:content';
 
 const { data: rentals } = (await getEntry('rentals', 'rentals'))!;
 const { data: contact } = (await getEntry('contact', 'contact'))!;
+/** The number in the CMS capacity line ("Up to 175 guests"); no limit if it has none. */
+const maxGuests = rentals.capacity?.match(/\d+/)?.[0];
 
 const breadcrumbSchema = buildBreadcrumbSchema([
   { name: 'Home', url: '/' },
@@ -33,7 +35,8 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     {rentals.photos && rentals.photos.length > 0 && (
       <div class="mx-auto max-w-(--container-max) px-4 pt-12 md:pt-16">
         <h2 class="sr-only">The venue</h2>
-        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 max-sm:[&>button:last-of-type:nth-of-type(odd)]:col-span-2">
+          {/* On phones an odd last photo spans both columns. */}
           {rentals.photos.map((photo, i) => (
             <PosterLightbox id={`rental-photo-${i}`} src={photo.photo} alt={photo.alt}>
               <Image
@@ -200,6 +203,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
               type="number"
               name="attendance"
               min="1"
+              max={maxGuests}
               class="input w-full border-line-input text-base-content rounded-md"
               aria-describedby="rental-inquiry-capacity"
             />
@@ -236,7 +240,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
           </label>
         </fieldset>
         <div class="flex flex-col gap-1.5">
-          <label for="rental-inquiry-message" class="font-body text-base-content text-sm font-medium">Additional Details</label>
+          <label for="rental-inquiry-message" class="font-body text-base-content text-sm font-medium">About Your Event</label>
           <textarea
             id="rental-inquiry-message"
             name="message"

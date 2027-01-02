@@ -26,10 +26,11 @@ import Button from '@components/Button.astro';
 import photo from '@assets/images/hero/hero-bg-desktop.png';
 import signPhone from '@assets/images/hero/hero-sign-phone.png';
 import signWide from '@assets/images/hero/hero-sign-wide.png';
+import { isLudusUrl } from '@data/venue';
 import { formatDate } from '@utils/dates';
 import { PHONE, WIDE_LEFT, WIDE_RIGHT, breakTitle, layoutSign, signDates, type SignLine } from '@utils/marquee';
 import { formatPrice } from '@utils/price';
-import { summarizeRun } from '@utils/run';
+import { soldOutLine, summarizeRun } from '@utils/run';
 import { SALE_STATUS_LABEL } from '@utils/schedule';
 import { entryHref, getSale } from '@utils/shows';
 import type { WhatsOnItem } from '@utils/whatsOn';
@@ -55,6 +56,7 @@ const next = (() => {
 
   return {
     title,
+    soldOut: soldOutLine(entry),
     href: entryHref(entry),
     run,
     price: ticketPrice ? formatPrice(ticketPrice, labels.ticketFeeNote) : sale.state === 'soldOut' ? '' : copy.heroPriceTba,
@@ -162,6 +164,7 @@ const phoneSizes = '64vw';
         ) : (
           <><span class="inline-block">{next.run.day}</span> <span class="inline-block">{next.run.at}</span></>
         )}
+        {next.soldOut && <><br />{next.soldOut}</>}
         {next.price && <><br />{next.price}</>}
         {next.note && <><br />{next.note}</>}
       </p>
@@ -177,7 +180,7 @@ const phoneSizes = '64vw';
       ) : (
         <>
           {next.state === 'onSale' ? (
-            <Button href={next.ticketUrl} variant="marquee" size="lg" data-expires={next.expires}>{copy.heroTicketLabel}</Button>
+            <Button href={next.ticketUrl} variant="marquee" size="lg" data-expires={next.expires}>{isLudusUrl(next.ticketUrl) ? labels.ludusTicketLabel : copy.heroTicketLabel}</Button>
           ) : (
             <Button href={next.href} variant="marquee" size="lg">{copy.heroDetailsLabel}</Button>
           )}

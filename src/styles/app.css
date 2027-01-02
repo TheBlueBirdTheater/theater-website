@@ -193,6 +193,41 @@
   }
 }
 
+/* Privacy and Terms are written in Markdown, so their text has no classes of its own. */
+@layer components {
+  .legal-copy {
+    font-family: var(--font-body);
+    line-height: 1.65;
+  }
+
+  .legal-copy h2 {
+    margin-top: 2.25rem;
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .legal-copy :is(p, ul, ol) {
+    margin-top: 0.75rem;
+  }
+
+  .legal-copy :is(ul, ol) {
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+
+  .legal-copy p a {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+}
+
+/* DaisyUI's menu removes the focus outline from its links; the contents list needs it back. */
+aside .menu a:focus-visible {
+  outline: 2px solid var(--color-primary);
+}
+
 /* Small buttons are 32px tall: comfortable for a mouse, not for a thumb. */
 @media (pointer: coarse) {
   .btn-sm:not(.btn-square) {
