@@ -559,8 +559,7 @@ const getInvolved = defineCollection({
     pageTitle: z.string(),
     /** Lead paragraph under `pageTitle` — optional since not every page needs one. */
     intro: z.string().optional(),
-    /** Eyebrow/title for the 3-card homepage teaser (GetInvolvedGrid) — a distinct, higher-altitude summary from `roles` below, not a duplicate of it. */
-    homeTeaserEyebrow: z.string(),
+    /** Title for the homepage teaser (GetInvolvedGrid) — a distinct, higher-altitude summary from `roles` below, not a duplicate of it. */
     homeTeaserTitle: z.string(),
     homeTeaserCards: z
       .array(
@@ -716,8 +715,7 @@ const rentals = defineCollection({
   schema: ({ image }) =>
     rejectPlaceholders(z.object({
       intro: z.string(),
-      /** Eyebrow/title for the homepage teaser (RentalsTeaser) that links to this page. */
-      teaserEyebrow: z.string(),
+      /** Title for the homepage teaser (RentalsTeaser) that links to this page. */
       teaserTitle: z.string(),
       /** Intro sentence above the rental-inquiry form. */
       formIntro: z.string().optional(),
@@ -840,13 +838,10 @@ const siteSettings = defineCollection({
 const singleFile = (file: string) =>
   glob({ pattern: file, base: './src/content/siteCopy', generateId: literalFilenameId });
 
-/** Homepage hero, welcome section, history banner and "know before you go" strip. */
+/** Homepage hero, history banner and "know before you go" strip. */
 const homepage = defineCollection({
   loader: singleFile('homepage.yaml'),
   schema: rejectPlaceholders(z.object({
-    heroEyebrow: z.string(),
-    heroTitle: z.string(),
-    heroDescription: z.string(),
     /** Hero (MarqueeHero.astro). The title, dates and price come from the next show or event. */
     heroSignNext: z.string().max(16),
     heroSignPlaying: z.string().max(16),
@@ -865,7 +860,6 @@ const homepage = defineCollection({
     comingUp: z
       .array(z.object({ when: z.string(), what: z.string(), href: linkString.optional(), hideAfter: dateString.optional() }))
       .default([]),
-    historyBannerEyebrow: z.string(),
     historyBannerTitle: z.string(),
     venueInfoStripTitle: z.string(),
     /** Social-share image for the Home page. Falls back to the site default when omitted. */
@@ -889,7 +883,6 @@ const footer = defineCollection({
 const newsletter = defineCollection({
   loader: singleFile('newsletter.yaml'),
   schema: rejectPlaceholders(z.object({
-    newsletterEyebrow: z.string(),
     newsletterTitle: z.string(),
     newsletterDescription: z.string(),
     /** Homepage button linking to /newsletter/, where the Ludus signup widget loads. */
@@ -925,6 +918,11 @@ const labels = defineCollection({
     buyOnlineNote: z.string().optional(),
     /** Under it, beside a direct link to Ludus, for when the ticket box does not load. */
     buyOnlineTrouble: z.string(),
+    /** The same line while nothing is on sale and the ticket box is left out. */
+    buyOnlineQuiet: z.string(),
+    /** Shown after a Contact or Rentals form is sent. {email} and {phone} become links. */
+    formThanksTitle: z.string(),
+    formThanksText: z.string(),
     /** Under a postponed or cancelled notice. {phone} and {email} become links. */
     ticketHolderNote: z.string().optional(),
     /** Legal pages: prefix before the effective date, e.g. "Effective". */

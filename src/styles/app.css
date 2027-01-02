@@ -142,6 +142,15 @@
     border-radius: 2px;
   }
 
+  /* With doubled text, one long word can be wider than a phone: break it rather than push the page sideways. */
+  body {
+    overflow-wrap: break-word;
+  }
+
+  :where(.grid > *) {
+    min-width: 0;
+  }
+
   /* Email addresses and headings are the only text long enough to push a phone screen sideways when
      a visitor doubles the text size. They may break, but only when a word cannot fit on a line. */
   :is(h1, h2, h3, a[href^='mailto:']) {

@@ -5,7 +5,6 @@
  */
 import { Image } from 'astro:assets';
 import { getEntry } from 'astro:content';
-import { faShirt } from '@fortawesome/free-solid-svg-icons';
 import DefaultLayout from '@layouts/DefaultLayout.astro';
 import AddToCalendar from '@components/AddToCalendar.astro';
 import AuditionNotice from '@components/AuditionNotice.astro';
@@ -75,7 +74,7 @@ const breadcrumbItems = [
   { name: 'Shows', url: '/shows/' },
   { name: data.title, url: entryHref(entry) },
 ];
-const eyebrow = 'font-body text-primary text-eyebrow font-semibold tracking-[0.09em] uppercase';
+const eyebrow = 'font-heading text-base-content text-2xl font-semibold';
 ---
 
 <DefaultLayout
@@ -184,7 +183,7 @@ const eyebrow = 'font-body text-primary text-eyebrow font-semibold tracking-[0.0
       <div class="mt-5 grid gap-4.5 sm:grid-cols-2">
         <InfoRow label="Venue" value={venue} />
         {show && <InfoRow label="Presented By" value={presenter!} />}
-        {data.dressCode && <InfoRow label="Dress Code" value={data.dressCode} iconDef={faShirt} />}
+        {data.dressCode && <InfoRow label="Dress Code" value={data.dressCode} />}
       </div>
 
       <div class="mt-7">

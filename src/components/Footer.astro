@@ -27,9 +27,9 @@ const contactIconClass =
 
 <footer class="bg-primary text-primary-content">
   <div
-    class="mx-auto grid max-w-(--container-max) gap-10 px-4 pt-14 pb-14 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]"
+    class="mx-auto grid max-w-(--container-max) grid-cols-[repeat(auto-fit,minmax(min(100%,8.5rem),1fr))] gap-x-4 gap-y-9 px-4 py-12 sm:grid-cols-2 sm:gap-10 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]"
   >
-    <div data-reveal data-reveal-delay="0">
+    <div class="col-span-full sm:col-span-1" data-reveal data-reveal-delay="0">
       <div class="mb-3.5 flex items-center gap-3.5">
         <Image src={logo} alt="Blue Bird Theatre logo" width={40} height={60} />
         <div>
@@ -50,7 +50,7 @@ const contactIconClass =
     <nav data-reveal data-reveal-delay="80" aria-labelledby="footer-nav-explore">
       <h2
         id="footer-nav-explore"
-        class="font-body mb-3.5 text-eyebrow font-semibold tracking-[0.09em] text-secondary-accessible uppercase"
+        class="font-body mb-3.5 text-base font-semibold text-secondary-accessible"
       >
         Explore
       </h2>
@@ -68,7 +68,7 @@ const contactIconClass =
     <nav data-reveal data-reveal-delay="160" aria-labelledby="footer-nav-involved">
       <h2
         id="footer-nav-involved"
-        class="font-body mb-3.5 text-eyebrow font-semibold tracking-[0.09em] text-secondary-accessible uppercase"
+        class="font-body mb-3.5 text-base font-semibold text-secondary-accessible"
       >
         Get Involved
       </h2>
@@ -80,10 +80,10 @@ const contactIconClass =
         <a href="/donate/" class={linkClass}>Donate</a>
       </div>
     </nav>
-    <nav data-reveal data-reveal-delay="240" aria-labelledby="footer-nav-contact">
+    <nav class="col-span-full sm:col-span-1" data-reveal data-reveal-delay="240" aria-labelledby="footer-nav-contact">
       <h2
         id="footer-nav-contact"
-        class="font-body text-eyebrow font-semibold tracking-[0.09em] text-secondary-accessible uppercase"
+        class="font-body text-base font-semibold text-secondary-accessible"
       >
         Contact
       </h2>

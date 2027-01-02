@@ -383,10 +383,6 @@ collections:
               - { label: What, name: what, widget: string }
               - { label: Link, name: href, widget: string, required: false, pattern: ["^(https://|mailto:|/)", "Start with / for a page on this site (e.g. /contact/), or https://"] }
               - { label: Hide After, name: hideAfter, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, required: false, hint: "Optional. The line disappears after this date." }
-          - { label: "Welcome Section: Small Heading", name: heroEyebrow, widget: string, hint: "e.g. OPTP · Est. 1981" }
-          - { label: "Welcome Section: Big Heading", name: heroTitle, widget: string }
-          - { label: "Welcome Section: Text", name: heroDescription, widget: text, hint: "One or two sentences." }
-          - { label: "History Section: Small Heading", name: historyBannerEyebrow, widget: string }
           - { label: "History Section: Heading", name: historyBannerTitle, widget: string, hint: "Avoid claims you can't back up, such as 'the largest'. The paragraph under it comes from Pages → About Page: History." }
           - { label: "“Know Before You Go” Heading", name: venueInfoStripTitle, widget: string }
           - { label: "Advanced: Social Share Image", name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og, hint: "Optional. A wide picture (1200 × 630 pixels) for link previews of the homepage. Leave empty to use the theater's standard share picture." }
@@ -396,7 +392,6 @@ collections:
         description: "The newsletter section on the homepage and the Newsletter page, where the Ludus sign-up form appears."
         file: src/content/siteCopy/newsletter.yaml
         fields:
-          - { label: Small Heading, name: newsletterEyebrow, widget: string }
           - { label: Heading, name: newsletterTitle, widget: string }
           - { label: Text, name: newsletterDescription, widget: text }
           - { label: Homepage Button Text, name: newsletterCtaLabel, widget: string, hint: "The button on the homepage that opens the Newsletter page." }
@@ -508,7 +503,6 @@ collections:
               - { label: Details, name: description, widget: text }
           - { label: Membership Form Link, name: membershipFormUrl, widget: string, required: false, pattern: ["^(https://|/)", "Use a full https:// link or a site file like /files/membership.pdf"], hint: "Optional. Link to the printable membership form. The download link only appears when this is filled in." }
           - { label: Membership Form Link Text, name: membershipFormLabel, widget: string, required: false }
-          - { label: "Homepage Cards: Small Heading", name: homeTeaserEyebrow, widget: string, hint: "The small heading above the Get Involved section on the homepage." }
           - { label: "Homepage Cards: Heading", name: homeTeaserTitle, widget: string }
           - label: "Homepage Cards"
             name: homeTeaserCards
@@ -664,7 +658,6 @@ collections:
                 hint: "Click Choose an image to pick one already on the site or upload a new one. New uploads are stored with the other rental photos. (The Media tab at the top of the CMS only lists social share images; it can't show these.)"
               - { label: Photo Description (for screen readers), name: alt, widget: string, hint: "Describe what the photo shows, e.g. 'Auditorium seating facing the stage'." }
           - { label: Request Form Intro, name: formIntro, widget: text, required: false, hint: "The sentence above the rental request form." }
-          - { label: "Homepage Section: Small Heading", name: teaserEyebrow, widget: string }
           - { label: "Homepage Section: Heading", name: teaserTitle, widget: string }
           - { label: "Advanced: Social Share Image", name: ogImage, widget: image, required: false, media_folder: /public/images/og, public_folder: /images/og, hint: "Optional. A wide picture (1200 × 630 pixels) for link previews of the Rentals page." }
 
@@ -859,6 +852,9 @@ collections:
           - { label: "Screen Readers: Email Sign-Up Frame Name", name: ludusSubscribeTitle, widget: string, hint: "Read aloud for the Ludus form on the Newsletter page. Not visible on screen." }
           - { label: "Tickets Page: How Buying Works", name: buyOnlineNote, widget: text, required: false, hint: "Above the Ludus ticket box. Say what to do and how tickets arrive." }
           - { label: "Tickets Page: If the Ticket Box Does Not Show", name: buyOnlineTrouble, widget: string, hint: "Followed by a link that opens Ludus directly." }
+          - { label: "Tickets Page: Online Ticketing Line (nothing on sale)", name: buyOnlineQuiet, widget: string, hint: "Comes before the link to Ludus while no show is on sale." }
+          - { label: "After a Form Is Sent: Heading", name: formThanksTitle, widget: string }
+          - { label: "After a Form Is Sent: Text", name: formThanksText, widget: string, hint: "{phone} and {email} are replaced with the box office details. Do not promise a reply time you cannot keep." }
           - { label: "Postponed or Cancelled: Ticket Holder Note", name: ticketHolderNote, widget: string, required: false, hint: "Shown on the page of a postponed or cancelled show. {phone} and {email} are replaced with the box office details." }
           - { label: "Privacy & Terms Pages: “Effective” Label", name: legalEffectiveLabel, widget: string }
           - { label: "Privacy & Terms Pages: “Version” Label", name: legalVersionLabel, widget: string }

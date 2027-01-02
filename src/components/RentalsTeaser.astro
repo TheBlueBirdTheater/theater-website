@@ -1,16 +1,12 @@
 ---
-import SectionHeading from '@components/SectionHeading.astro';
+import PhotoSplit from '@components/PhotoSplit.astro';
 import Button from '@components/Button.astro';
+import house from '@assets/images/rentals/venue-1.jpg';
 import { getEntry } from 'astro:content';
 
-const { data: extras } = (await getEntry('extras', 'extras'))!;
 const { data: rentals } = (await getEntry('rentals', 'rentals'))!;
 ---
 
-<section class="bg-base-200" data-reveal>
-  <div class="mx-auto max-w-(--container-narrow) px-4 py-16 text-center">
-    <SectionHeading eyebrow={rentals.teaserEyebrow} title={rentals.teaserTitle} align="center" />
-    <p class="font-body text-base-content mx-auto mt-4 max-w-160 text-lead">{extras.alsoAtTheBlueBird}</p>
-    <Button href="/rentals/" variant="primary" class="mt-6">Rental Info & Rates</Button>
-  </div>
-</section>
+<PhotoSplit night image={house} alt="Rows of seats in the Blue Bird Theatre, seen from the stage" title={rentals.teaserTitle} text={rentals.intro}>
+  <Button href="/rentals/" variant="outline-inverse">Rental Info & Rates</Button>
+</PhotoSplit>

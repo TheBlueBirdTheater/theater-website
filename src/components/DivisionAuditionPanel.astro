@@ -3,7 +3,6 @@ import InfoRow from '@components/InfoRow.astro';
 import Button from '@components/Button.astro';
 
 interface Props {
-  eyebrow: string;
   heading: string;
   description: string;
   auditionWindow: string;
@@ -15,26 +14,23 @@ interface Props {
   notice?: string;
 }
 
-const { eyebrow, heading, description, auditionWindow, performanceWindow, contactEmail, signUpUrl, notice } = Astro.props as Props;
+const { heading, description, auditionWindow, performanceWindow, contactEmail, signUpUrl, notice } = Astro.props as Props;
 ---
 
-<div class="bg-primary text-primary-content hover-lift rounded-lg p-8">
-  <p class="font-body text-secondary-accessible text-eyebrow font-semibold tracking-[0.09em] uppercase">
-    {eyebrow}
-  </p>
-  <h2 class="font-heading mt-2 text-feature font-semibold">{heading}</h2>
-  <p class="font-body text-light-blue-tint mt-3">{description}</p>
-  <div class="mt-5 flex flex-col gap-3.5">
-    <InfoRow label="Auditions" value={auditionWindow} tone="dark" />
-    {performanceWindow && <InfoRow label="Performances" value={performanceWindow} tone="dark" />}
+<div>
+  <h2 class="font-heading text-base-content text-[1.75rem] leading-[1.15] font-semibold">{heading}</h2>
+  <p class="font-body text-base-content mt-3 max-w-[60ch]">{description}</p>
+  <div class="mt-5 flex flex-col gap-4">
+    <InfoRow label="Auditions" value={auditionWindow} />
+    {performanceWindow && <InfoRow label="Performances" value={performanceWindow} />}
   </div>
-  <Button href={signUpUrl ?? `mailto:${contactEmail}`} variant="inverse" class="mt-6">
-    {signUpUrl ? 'Get Audition Updates' : `Ask About ${eyebrow}`}
+  <Button href={signUpUrl ?? `mailto:${contactEmail}`} class="mt-6">
+    {signUpUrl ? 'Get Audition Updates' : `Ask About ${heading}`}
   </Button>
-  {signUpUrl && notice && <p class="font-body text-light-blue-tint mt-3 text-sm">{notice}</p>}
+  {signUpUrl && notice && <p class="font-body text-base-content mt-3 text-sm">{notice}</p>}
   {signUpUrl && (
-    <p class="font-body text-light-blue-tint mt-3 text-sm">
-      Questions? <a href={`mailto:${contactEmail}`} class="link">{contactEmail}</a>
+    <p class="font-body text-base-content mt-3 text-sm">
+      Questions? <a href={`mailto:${contactEmail}`} class="link link-primary inline-block py-1">{contactEmail}</a>
     </p>
   )}
 </div>

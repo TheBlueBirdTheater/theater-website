@@ -1,6 +1,7 @@
 ---
 import { hasTicketsOnSale } from '@utils/whatsOn';
 import { Image } from "astro:assets";
+import { getEntry } from "astro:content";
 import { faBars, faXmark } from "@fortawesome/free-solid-svg-icons";
 import Icon from "@components/Icon.astro";
 import Button from "@components/Button.astro";
@@ -24,6 +25,8 @@ const venueInfoLinks = [
   { href: "/rentals/", label: "Rentals" },
   { href: "/contact/", label: "Contact" },
 ];
+
+const { data: contact } = (await getEntry('contact', 'contact'))!;
 
 const currentPath = Astro.url.pathname;
 const isActive = (href: string) =>
@@ -60,19 +63,19 @@ const ticketsVariant = (await hasTicketsOnSale()) ? 'marquee' : 'outline-inverse
       <a
         href="/"
         class="flex min-h-11 items-center gap-2"
-        aria-label="Blue Bird Theatre home"
       >
         <Image
           src={logoMark}
-          alt="Blue Bird Theatre logo"
+          alt=""
           width={40}
           height={40}
           class="brightness-0 invert max-[22.4rem]:hidden"
         />
         <span
-          class="font-heading text-base-100 text-[min(1.125rem,5vw)] font-semibold whitespace-nowrap sm:text-[min(1.25rem,5vw)]"
+          class="font-heading text-base-100 text-[min(1.125rem,5vw)] leading-tight font-semibold whitespace-nowrap sm:text-[min(1.25rem,5vw)]"
         >
           Blue Bird Theatre
+          <span class="font-body text-light-blue-tint block text-[min(0.75rem,3.75vw)] leading-tight font-medium">{contact.address.city}, {contact.address.state}</span>
         </span>
       </a>
     </div>

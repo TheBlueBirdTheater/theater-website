@@ -269,7 +269,7 @@ const phoneSizes = '64vw';
     width: 100%;
     max-width: 520px;
     margin-inline: auto;
-    padding: calc(var(--s) * 0.42) 20px 28px;
+    padding: calc(var(--s) * 0.42) 16px 28px;
     text-align: center;
   }
 
@@ -352,8 +352,8 @@ const phoneSizes = '64vw';
       grid-template-columns: 1fr auto;
       gap: 12px 32px;
       align-items: center;
-      max-width: min(1180px, 100%);
-      padding: calc(var(--s) * 0.186) 32px 36px;
+      max-width: min(var(--container-max), 100%);
+      padding: calc(var(--s) * 0.186) 16px 36px;
       text-align: left;
     }
 
@@ -372,7 +372,7 @@ const phoneSizes = '64vw';
     }
 
     .marquee-hero__actions :global(.btn) {
-      padding-inline: 32px;
+      padding-inline: 16px;
     }
   }
 
